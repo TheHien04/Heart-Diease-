@@ -71,7 +71,6 @@ Our dataset contains **10 attributes**, categorized as follows:
 - **Dashboard:**  
 ![Domain 2](Image/Domain%202.png)  
 
----
 
 ### **Domain 3 – Blood Pressure vs Heart Disease**
 - **Goal:** Assess how blood pressure impacts disease likelihood.
@@ -82,7 +81,6 @@ Our dataset contains **10 attributes**, categorized as follows:
 - **Dashboard:**  
 ![Domain 3](Image/Domain%203.png)  
 
----
 
 ### **Domain 4 – Exercise Habits**
 - **Goal:** Analyze the protective effect of regular exercise.
@@ -93,7 +91,6 @@ Our dataset contains **10 attributes**, categorized as follows:
 - **Dashboard:**  
 ![Domain 4](Image/Domain%204.png)  
 
----
 
 ### **Domain 5 – Average Cholesterol Level**
 - **Goal:** Compare cholesterol levels between healthy and diseased groups.
@@ -104,7 +101,6 @@ Our dataset contains **10 attributes**, categorized as follows:
 - **Dashboard:**  
 ![Domain 5](Image/Domain%205.png)  
 
----
 
 ### **Domain 6 – Smoking**
 - **Goal:** Evaluate smoking as a risk factor.
@@ -115,7 +111,6 @@ Our dataset contains **10 attributes**, categorized as follows:
 - **Dashboard:**  
 ![Domain 6](Image/Domain%206.png)  
 
----
 
 ### **Domain 7 – Alcohol Consumption**
 - **Goal:** Assess the relationship between alcohol intake and disease.
@@ -126,7 +121,6 @@ Our dataset contains **10 attributes**, categorized as follows:
 - **Dashboard:**  
 ![Domain 7](Image/Domain%207.png)  
 
----
 
 ### **Domain 8 – Cholesterol Distribution by Gender**
 - **Goal:** Identify gender-based differences in cholesterol distribution.
@@ -157,7 +151,7 @@ This project applied the **Design Thinking methodology**, ensuring the dashboard
 ![Dark Mode Dashboard](Report/Dashboard%20overview%20dark.png)
 
 ---
-## 7.1.🔎 Cross-Domain Summary Insights
+## 8.🔎 Cross-Domain Summary Insights
 
 Bringing together insights from all 8 domains, we can highlight several overarching themes:
 
@@ -186,7 +180,7 @@ Together, these insights demonstrate the value of a **multi-dimensional, data-dr
 
 ---
 
-## 7.2.✅ Data-Driven Recommendations
+## 9.✅ Data-Driven Recommendations
 
 Based on insights across all domains, we propose targeted recommendations to different stakeholders:
 
@@ -219,7 +213,7 @@ Based on insights across all domains, we propose targeted recommendations to dif
 📊 These recommendations highlight how **data analytics bridges the gap between insights and action**.  
 By translating patterns into concrete strategies, we can shift healthcare from **reactive treatment → proactive prevention**.
 
-## 7.3 Conclusion & Recommendations
+## 10. Conclusion & Recommendations
 ![Healthy Actions](Image/HA-signs-symptoms-social1.png) 
 
 - **Lifestyle factors** (smoking, alcohol, inactivity) substantially elevate heart disease risk → target public health campaigns here.  
@@ -228,7 +222,7 @@ By translating patterns into concrete strategies, we can shift healthcare from *
 - Data-driven dashboards like this can help **health policymakers and practitioners** allocate resources effectively, focusing on **preventive measures** and **high-risk cohorts**.  
 
 ---
-## 8. Data Analytics Pipeline
+## 11. Data Analytics Pipeline
 
 The project follows a structured pipeline that reflects a **real-world data analytics workflow**:
 
@@ -256,7 +250,7 @@ The project follows a structured pipeline that reflects a **real-world data anal
    - Deploy as a **web-based decision-support tool** for patients and doctors.  
 
 
-## 9. Technology Stack
+## 12. Technology Stack
 - **Frontend:** HTML, CSS, JavaScript (D3.js)  
 - **Data Processing:** Python, Pandas  
 - **Visualization:** D3.js custom charts  
@@ -264,10 +258,10 @@ The project follows a structured pipeline that reflects a **real-world data anal
 
 ---
 
-## 10. Author
+## 13. Author
 👨‍💻 **Nguyen The Hien** – Data Analyst in training, passionate about turning data into actionable insights.
 
-## 11. Future Work
+## 14. Future Work
 This project currently focuses on **exploratory data analysis (EDA)** and **interactive visualization**.  
 Potential extensions include:
 
