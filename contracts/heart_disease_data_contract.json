@@ -1,0 +1,83 @@
+{
+  "dataset": {
+    "name": "heart_disease_preprocessed",
+    "path": "Code D3.js/Preprocessing_project_heart_disease.csv",
+    "description": "Preprocessed heart disease cohort used by dashboard and domain pages."
+  },
+  "constraints": {
+    "required_columns": [
+      "Age",
+      "Gender",
+      "Blood Pressure",
+      "Cholesterol Level",
+      "Exercise Habits",
+      "Smoking",
+      "Family Heart Disease",
+      "BMI",
+      "Alcohol Consumption",
+      "Stress Level",
+      "Heart Disease Status"
+    ],
+    "columns": {
+      "Age": {
+        "type": "number",
+        "nullable": false,
+        "min": 0,
+        "max": 120
+      },
+      "Gender": {
+        "type": "category",
+        "nullable": false,
+        "allowed": ["Male", "Female"]
+      },
+      "Blood Pressure": {
+        "type": "number",
+        "nullable": false,
+        "min": 70,
+        "max": 260
+      },
+      "Cholesterol Level": {
+        "type": "number",
+        "nullable": false,
+        "min": 80,
+        "max": 400
+      },
+      "Exercise Habits": {
+        "type": "category",
+        "nullable": false,
+        "allowed": ["Low", "Medium", "High"]
+      },
+      "Smoking": {
+        "type": "category",
+        "nullable": false,
+        "allowed": ["Yes", "No", "Smoker", "Non-Smoker"]
+      },
+      "Family Heart Disease": {
+        "type": "category",
+        "nullable": false,
+        "allowed": ["Yes", "No"]
+      },
+      "BMI": {
+        "type": "number",
+        "nullable": false,
+        "min": 10,
+        "max": 80
+      },
+      "Alcohol Consumption": {
+        "type": "category",
+        "nullable": false,
+        "allowed": ["Low", "Medium", "High"]
+      },
+      "Stress Level": {
+        "type": "category",
+        "nullable": false,
+        "allowed": ["Low", "Medium", "High"]
+      },
+      "Heart Disease Status": {
+        "type": "category",
+        "nullable": false,
+        "allowed": ["Yes", "No"]
+      }
+    }
+  }
+}

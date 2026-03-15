@@ -3,7 +3,6 @@
   font-family: "Segoe UI", sans-serif;
   font-size: 24px;
   margin: 20px 0;
-  color: #333;
 }
 
 .charts {
@@ -23,7 +22,6 @@ h2 {
   margin: 10px 0;
   font-family: "Segoe UI", sans-serif;
   font-size: 18px;
-  color: #444;
 }
 
 .pie_chart-container {
@@ -56,4 +54,16 @@ h2 {
   pointer-events: none;
   font-size: 12px;
   font-family: Arial, sans-serif;
+}
+
+#domain-status {
+  font-size: 13px;
+}
+
+#pie_male svg,
+#pie_female svg,
+#legend svg {
+  width: 100%;
+  height: auto;
+  max-width: 340px;
 }

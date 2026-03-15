@@ -3,15 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="../shared/domain-theme.css" />
   <link rel="stylesheet" href="task1.css" />
-  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <script src="https://d3js.org/d3.v7.min.js" integrity="sha384-CjloA8y00+1SDAUkjs099PVfnY2KmDC2BZnws9kh8D/lX1s46w6EPhpXdqMfjK6i" crossorigin="anonymous"></script>
+  <script src="../shared/chart-common.js"></script>
   <title>Heart Disease Prevalence by Age Group</title>
 </head>
 <body>
+  <a class="domain-back" href="../Dashboard/dashboard.html" aria-label="Back to dashboard">&larr; Back to Dashboard</a>
   <h1 class="title">Heart Disease Prevalence by Age Group</h1>
 
-  <!-- Bộ lọc -->
-  <div style="text-align: center; margin-bottom: 20px;">
+  <div class="filter-container">
     <label for="statusFilter">Filter by Heart Disease Status: </label>
     <select id="statusFilter">
       <option value="All">All</option>
@@ -20,8 +22,8 @@
     </select>
   </div>
 
-  <!-- Biểu đồ -->
-  <div id="bar_chart"></div>
+  <div id="domain-status" role="status" aria-live="polite">Loading data...</div>
+  <div id="bar_chart" role="img" aria-label="Bar chart of heart disease status across age groups"></div>
 
   <!-- Tooltip sẽ tự tạo bằng JS -->
   <script src="task1.js"></script>

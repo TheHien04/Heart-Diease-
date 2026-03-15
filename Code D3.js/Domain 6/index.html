@@ -2,14 +2,19 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Box Plot: BMI vs Heart Disease Status</title>
+    <link rel="stylesheet" href="../shared/domain-theme.css">
     <link rel="stylesheet" href="task6.css">
-    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <script src="https://d3js.org/d3.v7.min.js" integrity="sha384-CjloA8y00+1SDAUkjs099PVfnY2KmDC2BZnws9kh8D/lX1s46w6EPhpXdqMfjK6i" crossorigin="anonymous"></script>
+    <script src="../shared/chart-common.js"></script>
 </head>
 <body>
+    <a class="domain-back" href="../Dashboard/dashboard.html" aria-label="Back to dashboard">&larr; Back to Dashboard</a>
     <h1 class="title">BMI vs Heart Disease Status</h1>
+    <div id="domain-status" role="status" aria-live="polite">Loading data...</div>
     <div id="chart-6">
-        <svg width="400" height="400"></svg>
+        <svg width="400" height="400" role="img" aria-label="Box plot of BMI distribution by heart disease status"></svg>
         <div class="tooltip" style="opacity: 0; position: absolute; pointer-events: none;"></div>
     </div>
     <script src="task6.js"></script>

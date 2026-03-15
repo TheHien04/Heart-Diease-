@@ -1,5 +1,20 @@
+const COMMON = window.ChartCommon || {};
+const DATA_URL = COMMON.DATA_URL || "../Preprocessing_project_heart_disease.csv";
+const COLORS = COMMON.COLORS || { yes: "steelblue", no: "lightcoral" };
+
 const svg = d3.select("svg");
 const tooltip = d3.select(".tooltip");
+const domainStatusEl = document.getElementById("domain-status");
+
+function setDomainStatus(message, isError = false) {
+  if (COMMON.setDomainStatus) {
+    COMMON.setDomainStatus(domainStatusEl, message, isError);
+    return;
+  }
+  if (!domainStatusEl) return;
+  domainStatusEl.textContent = message;
+  domainStatusEl.style.color = isError ? "#c62828" : "#667";
+}
 
 const margin = { top: 40, right: 200, bottom: 100, left: 60 };
 const width = +svg.attr("width") - margin.left - margin.right;
@@ -11,12 +26,14 @@ const x0 = d3.scaleBand().padding(0.2).range([0, width]);
 const x1 = d3.scaleBand().padding(0.05);
 const y = d3.scaleLinear().range([height, 0]);
 
-const color = d3.scaleOrdinal().domain(["Yes", "No"]).range(["steelblue", "lightcoral"]);
+const color = d3.scaleOrdinal().domain(["Yes", "No"]).range([COLORS.yes, COLORS.no]);
 const keys = ["Yes", "No"];
 
 let fullData = [];
 
-d3.csv("../Preprocessing_project_heart_disease.csv").then(data => {
+setDomainStatus("Loading data...");
+
+d3.csv(DATA_URL).then(data => {
   // ✅ Chuẩn hóa dữ liệu Smoking
   data.forEach(d => {
     if (d.Smoking === "Smoker") d.Smoking = "Yes";
@@ -31,6 +48,10 @@ d3.csv("../Preprocessing_project_heart_disease.csv").then(data => {
   );
 
   updateChart("All");
+  setDomainStatus(`Loaded ${fullData.length.toLocaleString("en-US")} valid records.`);
+}).catch(error => {
+  setDomainStatus("Error loading data. Please refresh and try again.", true);
+  console.error("Error loading CSV in domain3.js:", error);
 });
 
 function updateChart(genderFilter) {
@@ -134,8 +155,8 @@ function updateChart(genderFilter) {
     .attr("transform", `translate(${width + margin.left + 10},${margin.top})`);
 
   const legendData = [
-    { label: "Heart Disease: Yes", color: "steelblue" },
-    { label: "Heart Disease: No", color: "lightcoral" }
+    { label: "Heart Disease: Yes", color: COLORS.yes },
+    { label: "Heart Disease: No", color: COLORS.no }
   ];
 
   legend.selectAll(".legend-item")

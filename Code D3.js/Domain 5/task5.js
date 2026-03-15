@@ -1,4 +1,22 @@
-d3.csv("../Preprocessing_project_heart_disease.csv").then(data => {
+const COMMON = window.ChartCommon || {};
+const DATA_URL = COMMON.DATA_URL || "../Preprocessing_project_heart_disease.csv";
+const COLORS = COMMON.COLORS || { yes: "steelblue", no: "lightcoral" };
+
+const domainStatusEl = document.getElementById("domain-status");
+function setDomainStatus(message, isError = false) {
+  if (COMMON.setDomainStatus) {
+    COMMON.setDomainStatus(domainStatusEl, message, isError);
+    return;
+  }
+  if (!domainStatusEl) return;
+  domainStatusEl.textContent = message;
+  domainStatusEl.style.color = isError ? "#c62828" : "#667";
+}
+
+setDomainStatus("Loading data...");
+
+d3.csv(DATA_URL).then(data => {
+  setDomainStatus(`Loaded ${data.length.toLocaleString("en-US")} records.`);
   data.forEach(d => d["Cholesterol Level"] = +d["Cholesterol Level"]);
 
   const avgData = d3.rollups(
@@ -35,7 +53,7 @@ d3.csv("../Preprocessing_project_heart_disease.csv").then(data => {
     .attr("y", d => y(d.avg))
     .attr("width", x.bandwidth())
     .attr("height", d => height - margin.bottom - y(d.avg))
-    .attr("fill", d => d.status === "Yes" ? "steelblue" : "lightcoral")
+    .attr("fill", d => d.status === "Yes" ? COLORS.yes : COLORS.no)
     .on("mouseover", (event, d) => {
       tooltip.style("opacity", 1)
         .html(`
@@ -78,8 +96,8 @@ d3.csv("../Preprocessing_project_heart_disease.csv").then(data => {
     .attr("transform", `translate(${width - margin.right + 10},${margin.top})`);
 
   const legendData = [
-    { label: "Heart Disease: Yes", color: "steelblue" },
-    { label: "Heart Disease: No", color: "lightcoral" }
+    { label: "Heart Disease: Yes", color: COLORS.yes },
+    { label: "Heart Disease: No", color: COLORS.no }
   ];
 
   legend.selectAll("g")
@@ -100,4 +118,7 @@ d3.csv("../Preprocessing_project_heart_disease.csv").then(data => {
         .attr("y", 12)
         .text(d.label);
     });
+}).catch(error => {
+  setDomainStatus("Error loading data. Please refresh and try again.", true);
+  console.error("Error loading CSV in domain5.js:", error);
 });

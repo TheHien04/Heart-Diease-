@@ -1,3 +1,7 @@
+const COMMON = window.ChartCommon || {};
+const DATA_URL = COMMON.DATA_URL || "../Preprocessing_project_heart_disease.csv";
+const COLORS = COMMON.COLORS || { yes: "steelblue", no: "lightcoral" };
+
 const svg = d3.select("svg"),
       margin = { top: 40, right: 200, bottom: 100, left: 60 },
       width = +svg.attr("width") - margin.left - margin.right,
@@ -5,16 +9,29 @@ const svg = d3.select("svg"),
 
 const g = svg.append("g").attr("transform", `translate(${margin.left},${margin.top})`);
 const tooltip = d3.select(".tooltip");
+const domainStatusEl = document.getElementById("domain-status");
+
+function setDomainStatus(message, isError = false) {
+  if (COMMON.setDomainStatus) {
+    COMMON.setDomainStatus(domainStatusEl, message, isError);
+    return;
+  }
+  if (!domainStatusEl) return;
+  domainStatusEl.textContent = message;
+  domainStatusEl.style.color = isError ? "#c62828" : "#667";
+}
 
 let fullData = [];
 let currentData = [];
 
 const x = d3.scaleBand().padding(0.4).range([0, width]);
 const y = d3.scaleLinear().range([height, 0]);
-const color = d3.scaleOrdinal().domain(["Yes", "No"]).range(["steelblue", "lightcoral"]);
+const color = d3.scaleOrdinal().domain(["Yes", "No"]).range([COLORS.yes, COLORS.no]);
 const keys = ["Yes", "No"];
 
-d3.csv("../Preprocessing_project_heart_disease.csv").then(data => {
+setDomainStatus("Loading data...");
+
+d3.csv(DATA_URL).then(data => {
   fullData = data.filter(d => 
     ["High", "Medium", "Low"].includes(d["Exercise Habits"]) &&
     d["Heart Disease Status"] &&
@@ -28,6 +45,10 @@ d3.csv("../Preprocessing_project_heart_disease.csv").then(data => {
     const selectedGender = this.value;
     updateChart(selectedGender);
   });
+  setDomainStatus(`Loaded ${fullData.length.toLocaleString("en-US")} valid records.`);
+}).catch(error => {
+  setDomainStatus("Error loading data. Please refresh and try again.", true);
+  console.error("Error loading CSV in domain4.js:", error);
 });
 
 function updateChart(selectedGender) {
@@ -150,8 +171,8 @@ function drawChart() {
 
   // Legend
   const legendData = [
-    { label: "Heart Disease: Yes", color: "steelblue" },
-    { label: "Heart Disease: No", color: "lightcoral" }
+    { label: "Heart Disease: Yes", color: COLORS.yes },
+    { label: "Heart Disease: No", color: COLORS.no }
   ];
 
   svg.selectAll(".legend").remove();

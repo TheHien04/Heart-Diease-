@@ -3,9 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="dashboard.css" />
-  <link rel="stylesheet" href="../Domain 1/task1.css" />
-  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <script src="https://d3js.org/d3.v7.min.js" integrity="sha384-CjloA8y00+1SDAUkjs099PVfnY2KmDC2BZnws9kh8D/lX1s46w6EPhpXdqMfjK6i" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" integrity="sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk" crossorigin="anonymous"></script>
   <title>Heart Disease Dashboard</title>
 </head>
 <body>
@@ -37,56 +40,388 @@
     </div>
 
     <div class="ib-footer">
+      <button id="layout-toggle" class="pill-toggle">↔ Horizontal View</button>
+      <button id="style-toggle" class="pill-toggle">Palette: Fresh Clinic</button>
       <button id="theme-toggle" class="pill-toggle">🌙 Toggle Theme</button>
       <div class="ib-credit">© Nguyen The Hien</div>
     </div>
   </aside>
 
   <div class="dashboard-container">
+    <section class="control-panel">
+      <div class="control-group">
+        <label for="global-age-filter">Age Group</label>
+        <select id="global-age-filter">
+          <option value="all">All</option>
+          <option value="<16">&lt;16</option>
+          <option value="16-24">16-24</option>
+          <option value="24-32">24-32</option>
+          <option value="32-40">32-40</option>
+          <option value="40-48">40-48</option>
+          <option value="48-56">48-56</option>
+          <option value="56-64">56-64</option>
+          <option value="64-72">64-72</option>
+          <option value="72-80">72-80</option>
+          <option value=">80">&gt;80</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label for="global-status-filter">Heart Disease</label>
+        <select id="global-status-filter">
+          <option value="all">All</option>
+          <option value="Yes">Yes</option>
+          <option value="No">No</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label for="global-gender-filter">Gender</label>
+        <select id="global-gender-filter">
+          <option value="all">All</option>
+          <option value="Male">Male</option>
+          <option value="Female">Female</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label for="global-smoking-filter">Smoking</label>
+        <select id="global-smoking-filter">
+          <option value="all">All</option>
+          <option value="Yes">Yes</option>
+          <option value="No">No</option>
+        </select>
+      </div>
+
+      <button id="global-reset-filter" class="pill-toggle">Reset Filters</button>
+    </section>
+
+    <section class="insight-panel" aria-label="Auto insights" aria-live="polite">
+      <article class="insight-card" id="insight-1">Loading insight...</article>
+      <article class="insight-card" id="insight-2">Loading insight...</article>
+      <article class="insight-card" id="insight-3">Loading insight...</article>
+    </section>
+
+    <section class="feature-grid" aria-label="Advanced dashboard tools">
+      <article class="feature-card">
+        <h4>Export Charts</h4>
+        <div class="feature-row">
+          <label for="export-chart-select">Target chart</label>
+          <select id="export-chart-select">
+            <option value="chart1">Chart 1 - Age</option>
+            <option value="chart2">Chart 2 - Gender</option>
+            <option value="chart3">Chart 3 - Smoking</option>
+            <option value="chart4">Chart 4 - Exercise</option>
+            <option value="chart5">Chart 5 - Cholesterol Avg</option>
+            <option value="chart6">Chart 6 - BMI Boxplot</option>
+            <option value="chart7">Chart 7 - Family History</option>
+            <option value="chart8">Chart 8 - Cholesterol Dist.</option>
+          </select>
+        </div>
+        <div class="feature-actions">
+          <button id="export-png-btn" class="pill-toggle">Export PNG</button>
+          <button id="export-pdf-btn" class="pill-toggle">Export PDF</button>
+        </div>
+      </article>
+
+      <article class="feature-card">
+        <h4>Story Mode</h4>
+        <div class="feature-actions">
+          <button id="story-play-btn" class="pill-toggle">Play Story</button>
+          <button id="story-stop-btn" class="pill-toggle">Stop</button>
+        </div>
+        <div id="story-status" class="story-status" aria-live="polite">Story ready. Press Play Story.</div>
+        <ol id="story-list" class="story-list"></ol>
+      </article>
+
+      <article class="feature-card benchmark-card" aria-label="Benchmark and data quality">
+        <h4>Benchmark &amp; Quality</h4>
+        <div class="benchmark-grid">
+          <div class="benchmark-item">
+            <span class="benchmark-label">Sample Size</span>
+            <span class="benchmark-value" id="benchmark-sample">-</span>
+          </div>
+          <div class="benchmark-item">
+            <span class="benchmark-label">Disease Rate</span>
+            <span class="benchmark-value" id="benchmark-prevalence">-</span>
+          </div>
+          <div class="benchmark-item">
+            <span class="benchmark-label">Smoking Effect</span>
+            <span class="benchmark-value" id="benchmark-risk-gap">-</span>
+          </div>
+          <div class="benchmark-item">
+            <span class="benchmark-label">Evidence Confidence</span>
+            <span class="benchmark-badge" id="benchmark-confidence">-</span>
+          </div>
+        </div>
+        <div class="benchmark-note" id="benchmark-note">Benchmark updates when filters or cohorts change.</div>
+      </article>
+
+      <article class="feature-card compare-card">
+        <h4>Compare Cohorts A/B</h4>
+        <div class="compare-controls">
+          <div class="compare-col">
+            <div class="compare-title">Cohort A</div>
+            <label for="cohort-a-gender">Gender</label>
+            <select id="cohort-a-gender">
+              <option value="all">All</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+            </select>
+            <label for="cohort-a-smoking">Smoking</label>
+            <select id="cohort-a-smoking">
+              <option value="all">All</option>
+              <option value="Yes">Yes</option>
+              <option value="No">No</option>
+            </select>
+          </div>
+
+          <div class="compare-col">
+            <div class="compare-title">Cohort B</div>
+            <label for="cohort-b-gender">Gender</label>
+            <select id="cohort-b-gender">
+              <option value="all">All</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+            </select>
+            <label for="cohort-b-smoking">Smoking</label>
+            <select id="cohort-b-smoking">
+              <option value="all">All</option>
+              <option value="Yes">Yes</option>
+              <option value="No">No</option>
+            </select>
+          </div>
+        </div>
+        <div class="feature-actions">
+          <button id="compare-run-btn" class="pill-toggle">Run Compare</button>
+        </div>
+        <div id="compare-summary" class="compare-summary" aria-live="polite">Pick cohorts and click Run Compare.</div>
+        <div id="compare-chart"></div>
+      </article>
+    </section>
+
+    <section class="feature-grid ai-grid" aria-label="AI assistant tools">
+      <article class="feature-card ai-card">
+        <h4>AI Ask Your Data</h4>
+        <div class="feature-row">
+          <label for="ai-query-input">Natural-language query</label>
+          <input id="ai-query-input" class="ai-input" type="text" placeholder="e.g. female smokers over 56 with heart disease" />
+        </div>
+        <div class="feature-actions">
+          <button id="ai-ask-btn" class="pill-toggle">Ask AI</button>
+        </div>
+        <div class="benchmark-note ai-hint">Tip: try "nam hút thuốc", "female non-smoker", "heart disease yes", "over 64".</div>
+        <div id="ai-query-result" class="ai-result" aria-live="polite">AI assistant ready.</div>
+      </article>
+
+      <article class="feature-card ai-card">
+        <h4>AI What-if Simulator</h4>
+        <div class="feature-row">
+          <label for="whatif-smoking-reduction">Smoking reduction scenario: <span id="whatif-smoking-value">20%</span></label>
+          <input id="whatif-smoking-reduction" type="range" min="0" max="80" step="5" value="20" />
+        </div>
+        <div class="feature-actions">
+          <button id="whatif-run-btn" class="pill-toggle">Run What-if</button>
+        </div>
+        <div id="whatif-result" class="ai-result" aria-live="polite">Simulator ready.</div>
+      </article>
+
+      <article class="feature-card ai-card">
+        <h4>AI Clinical Brief</h4>
+        <div class="feature-actions">
+          <button id="brief-generate-btn" class="pill-toggle">Generate Brief</button>
+          <button id="brief-export-btn" class="pill-toggle">Export Brief PDF</button>
+        </div>
+        <pre id="brief-output" class="brief-output" aria-live="polite">No brief generated yet.</pre>
+      </article>
+
+      <article class="feature-card ai-card">
+        <h4>AI Explain Chart</h4>
+        <div class="feature-row">
+          <label for="ai-explain-chart-select">Target chart</label>
+          <select id="ai-explain-chart-select">
+            <option value="chart1">Chart 1 - Age prevalence</option>
+            <option value="chart2">Chart 2 - Gender prevalence</option>
+            <option value="chart3">Chart 3 - Smoking vs status</option>
+            <option value="chart4">Chart 4 - Exercise vs status</option>
+            <option value="chart5">Chart 5 - Cholesterol average</option>
+            <option value="chart6">Chart 6 - BMI boxplot</option>
+            <option value="chart7">Chart 7 - Family history</option>
+            <option value="chart8">Chart 8 - Cholesterol distribution</option>
+          </select>
+        </div>
+        <div class="feature-actions">
+          <button id="ai-explain-btn" class="pill-toggle">Explain Now</button>
+        </div>
+        <div id="ai-explain-result" class="ai-result" aria-live="polite">Pick a chart and click Explain Now.</div>
+        <ul id="ai-explain-actions" class="ai-actions" aria-live="polite">
+          <li>Run Explain to get recommended actions.</li>
+        </ul>
+      </article>
+
+      <article class="feature-card ai-card">
+        <h4>Risk Matrix Heatmap</h4>
+        <div class="benchmark-note">Disease prevalence by age-group and smoking segment in active cohort.</div>
+        <div id="risk-matrix" class="risk-matrix" role="img" aria-label="Risk matrix heatmap for age and smoking">
+          <div id="risk-matrix-tooltip" class="risk-matrix-tooltip" aria-hidden="true"></div>
+        </div>
+        <div id="risk-matrix-legend" class="risk-matrix-legend" aria-hidden="true"></div>
+        <div class="feature-actions">
+          <button id="risk-matrix-clear-btn" class="pill-toggle">Clear Matrix Filter</button>
+        </div>
+        <div id="risk-matrix-summary" class="ai-result" aria-live="polite">Heatmap updates with filters.</div>
+      </article>
+
+      <article class="feature-card ai-card ai-card-scenario">
+        <h4>Scenario Manager</h4>
+        <div class="feature-row">
+          <label for="scenario-name-input">Scenario name</label>
+          <input id="scenario-name-input" class="ai-input" type="text" placeholder="e.g. Female non-smoker 56-64" />
+        </div>
+        <div class="feature-row">
+          <label for="scenario-select">Saved scenarios</label>
+          <select id="scenario-select">
+            <option value="">No scenario saved</option>
+          </select>
+        </div>
+        <div class="feature-row">
+          <label>Quick Pins</label>
+          <div id="scenario-pins" class="scenario-pins"></div>
+        </div>
+        <div class="feature-actions">
+          <button id="scenario-save-btn" class="pill-toggle">Save Current</button>
+          <button id="scenario-load-btn" class="pill-toggle">Load</button>
+          <button id="scenario-delete-btn" class="pill-toggle">Delete</button>
+        </div>
+        <div class="feature-actions">
+          <button id="scenario-rename-btn" class="pill-toggle">Rename</button>
+          <button id="scenario-duplicate-btn" class="pill-toggle">Duplicate</button>
+        </div>
+        <div class="feature-actions">
+          <button id="scenario-export-btn" class="pill-toggle">Export JSON</button>
+          <button id="scenario-import-btn" class="pill-toggle">Import JSON</button>
+          <input id="scenario-import-file" type="file" accept="application/json" hidden />
+        </div>
+        <div class="feature-row">
+          <label>Compare Saved Scenarios</label>
+          <div class="scenario-compare-grid">
+            <select id="scenario-compare-a">
+              <option value="">Scenario A</option>
+            </select>
+            <select id="scenario-compare-b">
+              <option value="">Scenario B</option>
+            </select>
+          </div>
+        </div>
+        <div class="feature-actions">
+          <button id="scenario-compare-btn" class="pill-toggle">Compare A vs B</button>
+        </div>
+        <div id="scenario-compare-result" class="ai-result" aria-live="polite">Pick two saved scenarios to compare rates and sample sizes.</div>
+        <div id="scenario-result" class="ai-result" aria-live="polite">Save your current filter state to compare later.</div>
+      </article>
+
+      <article class="feature-card ai-card ai-card-report">
+        <h4>One-click Report</h4>
+        <div class="feature-actions">
+          <button id="full-report-btn" class="pill-toggle">Generate Full Report PDF</button>
+        </div>
+        <div id="full-report-result" class="ai-result" aria-live="polite">Creates a single PDF with filters, KPI summary, insights, compare, what-if, and brief.</div>
+      </article>
+    </section>
+
+    <section class="support-grid" aria-label="Dashboard notes and data quality">
+      <section class="feature-card" aria-label="Clinical usage disclaimer">
+        <h4>Clinical Disclaimer</h4>
+        <div class="benchmark-note">
+          This dashboard is intended for educational and exploratory analytics only, not for clinical diagnosis.
+          Always confirm decisions with qualified medical professionals and validated clinical protocols.
+        </div>
+      </section>
+
+      <section class="feature-card trust-card" aria-label="Data provenance and quality">
+        <h4>Data Provenance & Quality</h4>
+        <div class="trust-grid">
+          <div class="trust-item">
+            <span class="trust-label">Data Source</span>
+            <span class="trust-value" id="trust-source">-</span>
+          </div>
+          <div class="trust-item">
+            <span class="trust-label">Records Loaded</span>
+            <span class="trust-value" id="trust-count">-</span>
+          </div>
+          <div class="trust-item">
+            <span class="trust-label">Missingness (key fields)</span>
+            <span class="trust-value" id="trust-missing">-</span>
+          </div>
+          <div class="trust-item">
+            <span class="trust-label">Run Timestamp</span>
+            <span class="trust-value" id="trust-updated">-</span>
+          </div>
+        </div>
+        <div class="benchmark-note" id="trust-note">Quality indicators update with active filters.</div>
+      </section>
+
+      <section class="feature-card glossary-card" aria-label="Metric glossary">
+        <h4>Metric Glossary</h4>
+        <details>
+          <summary>Disease Rate</summary>
+          <p>% of records in current cohort where <code>Heart Disease Status = Yes</code>.</p>
+        </details>
+        <details>
+          <summary>Smoking Effect</summary>
+          <p>Difference in disease-rate points between smokers and non-smokers in current filters.</p>
+        </details>
+        <details>
+          <summary>Evidence Confidence</summary>
+          <p>Heuristic by sample size: <code>High >= 3000</code>, <code>Medium >= 1000</code>, else <code>Low</code>.</p>
+        </details>
+      </section>
+    </section>
+
     <div class="charts-container">
-      <a href="../Domain 1/index.html" target="_blank" rel="noopener">
+      <a href="../Domain 1/index.html" target="_blank" rel="noopener" aria-label="Open Domain 1: Heart Disease Prevalence by Age Group">
         <div class="chart" id="chart1">
           <h3>Heart Disease Prevalence by Age Group</h3>
         </div>
       </a>
 
-      <a href="../Domain 2/index.html" target="_blank" rel="noopener">
+      <a href="../Domain 2/index.html" target="_blank" rel="noopener" aria-label="Open Domain 2: Gender vs Heart Disease Prevalence">
         <div class="chart" id="chart2">
           <h3>Gender vs Heart Disease Prevalence</h3>
         </div>
       </a>
 
-      <a href="../Domain 3/index.html" target="_blank" rel="noopener">
+      <a href="../Domain 3/index.html" target="_blank" rel="noopener" aria-label="Open Domain 3: Smoking Status vs Heart Disease Status">
         <div class="chart" id="chart3">
           <h3>Smoking Status vs Heart Disease Status</h3>
         </div>
       </a>
 
-      <a href="../Domain 4/index.html" target="_blank" rel="noopener">
+      <a href="../Domain 4/index.html" target="_blank" rel="noopener" aria-label="Open Domain 4: Exercise Habits vs Heart Disease Status">
         <div class="chart" id="chart4">
           <h3>Exercise Habits vs Heart Disease Status</h3>
         </div>
       </a>
 
-      <a href="../Domain 5/index.html" target="_blank" rel="noopener">
+      <a href="../Domain 5/index.html" target="_blank" rel="noopener" aria-label="Open Domain 5: Average Cholesterol Level by Heart Disease Status">
         <div class="chart" id="chart5">
           <h3>Average Cholesterol Level by Heart Disease Status</h3>
         </div>
       </a>
 
-      <a href="../Domain 6/index.html" target="_blank" rel="noopener">
+      <a href="../Domain 6/index.html" target="_blank" rel="noopener" aria-label="Open Domain 6: BMI vs Heart Disease Status">
         <div class="chart" id="chart6">
           <h3>BMI vs Heart Disease Status</h3>
         </div>
       </a>
 
-      <a href="../Domain 7/index.html" target="_blank" rel="noopener">
+      <a href="../Domain 7/index.html" target="_blank" rel="noopener" aria-label="Open Domain 7: Heart disease incidence by family history">
         <div class="chart" id="chart7">
           <h3>Heart disease incidence by family history</h3>
         </div>
       </a>
 
-      <a href="../Domain 8/index.html" target="_blank" rel="noopener">
+      <a href="../Domain 8/index.html" target="_blank" rel="noopener" aria-label="Open Domain 8: Cholesterol Level Distribution by Gender">
         <div class="chart" id="chart8">
           <h3>Cholesterol Level Distribution by Gender</h3>
         </div>

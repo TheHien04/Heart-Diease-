@@ -1,4 +1,22 @@
-d3.csv("../Preprocessing_project_heart_disease.csv").then((data) => {
+const COMMON = window.ChartCommon || {};
+const DATA_URL = COMMON.DATA_URL || "../Preprocessing_project_heart_disease.csv";
+const COLORS = COMMON.COLORS || { yes: "steelblue", no: "lightcoral" };
+
+const domainStatusEl = document.getElementById("domain-status");
+function setDomainStatus(message, isError = false) {
+    if (COMMON.setDomainStatus) {
+        COMMON.setDomainStatus(domainStatusEl, message, isError);
+        return;
+    }
+    if (!domainStatusEl) return;
+    domainStatusEl.textContent = message;
+    domainStatusEl.style.color = isError ? "#c62828" : "#667";
+}
+
+setDomainStatus("Loading data...");
+
+d3.csv(DATA_URL).then((data) => {
+    setDomainStatus(`Loaded ${data.length.toLocaleString("en-US")} records.`);
     // Nhóm dữ liệu theo giới tính và tình trạng bệnh
     const groupedData = d3.rollup(
         data,
@@ -41,7 +59,7 @@ d3.csv("../Preprocessing_project_heart_disease.csv").then((data) => {
 
         const color = d3.scaleOrdinal()
             .domain(["Yes", "No"])
-            .range(["steelblue", "lightcoral"]);
+            .range([COLORS.yes, COLORS.no]);
 
         const pie = d3.pie()
             .value(d => d.count)
@@ -107,7 +125,7 @@ d3.csv("../Preprocessing_project_heart_disease.csv").then((data) => {
         .attr("y", 0)
         .attr("width", 15)
         .attr("height", 15)
-        .attr("fill", "steelblue");
+        .attr("fill", COLORS.yes);
 
     legend.append("text")
         .attr("x", 120)
@@ -119,12 +137,15 @@ d3.csv("../Preprocessing_project_heart_disease.csv").then((data) => {
         .attr("y", 20)
         .attr("width", 15)
         .attr("height", 15)
-        .attr("fill", "lightcoral");
+        .attr("fill", COLORS.no);
 
     legend.append("text")
         .attr("x", 120)
         .attr("y", 32)
         .text("Heart Disease: No");
+}).catch((error) => {
+    setDomainStatus("Error loading data. Please refresh and try again.", true);
+    console.error("Error loading CSV in domain2.js:", error);
 });
 
 

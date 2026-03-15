@@ -2,13 +2,19 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Family History vs Heart Disease</title>
-  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <link rel="stylesheet" href="../shared/domain-theme.css" />
+  <script src="https://d3js.org/d3.v7.min.js" integrity="sha384-CjloA8y00+1SDAUkjs099PVfnY2KmDC2BZnws9kh8D/lX1s46w6EPhpXdqMfjK6i" crossorigin="anonymous"></script>
+  <script src="../shared/chart-common.js"></script>
   <link rel="stylesheet" href="task7.css" />
 </head>
 <body>
-  <div style="position: relative; text-align: center;">
-    <svg width="1100" height="500"></svg>
+  <a class="domain-back" href="../Dashboard/dashboard.html" aria-label="Back to dashboard">&larr; Back to Dashboard</a>
+  <h1 class="title">Family History vs Heart Disease</h1>
+  <div id="domain-status" role="status" aria-live="polite">Loading data...</div>
+  <div class="container">
+    <svg width="1100" height="500" role="img" aria-label="Dual pie chart of family history and heart disease prevalence"></svg>
     <div class="tooltip"></div>
   </div>
   <script src="task7.js"></script>

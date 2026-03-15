@@ -4,10 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Smoking Status and Heart Disease</title>
+  <link rel="stylesheet" href="../shared/domain-theme.css" />
   <link rel="stylesheet" href="task3.css">
-  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <script src="https://d3js.org/d3.v7.min.js" integrity="sha384-CjloA8y00+1SDAUkjs099PVfnY2KmDC2BZnws9kh8D/lX1s46w6EPhpXdqMfjK6i" crossorigin="anonymous"></script>
+  <script src="../shared/chart-common.js"></script>
 </head>
 <body>
+  <a class="domain-back" href="../Dashboard/dashboard.html" aria-label="Back to dashboard">&larr; Back to Dashboard</a>
   <h1 class="title">Smoking Status and Heart Disease</h1>
 
   <div class="filter-container">
@@ -19,8 +22,9 @@
     </select>
   </div>
 
+  <div id="domain-status" role="status" aria-live="polite">Loading data...</div>
   <div class="chart-wrapper">
-    <svg width="800" height="400"></svg>
+    <svg width="800" height="400" role="img" aria-label="Grouped bar chart for smoking status and heart disease"></svg>
     <div class="tooltip" style="opacity: 0;"></div>
   </div>
 

@@ -1,0 +1,63 @@
+name: Smoke Test
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Validate CSV data contract
+        run: |
+          python scripts/validate_data_contract.py \
+            --contract contracts/heart_disease_data_contract.json \
+            --csv "Code D3.js/Preprocessing_project_heart_disease.csv"
+
+      - name: Run statistical sanity checks
+        run: |
+          python scripts/check_statistical_sanity.py \
+            --csv "Code D3.js/Preprocessing_project_heart_disease.csv" \
+            --min-total 1000 \
+            --min-segment 100 \
+            --max-ci-width-pts 6
+
+      - name: Check notebook hygiene
+        run: |
+          bash scripts/check_notebook_hygiene.sh Report/statistical_validation_wilson_risk_diff.ipynb
+
+      - name: Install browser smoke dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+
+      - name: Start static server
+        run: |
+          python -m http.server 5500 --directory "$GITHUB_WORKSPACE" &
+          echo $! > server.pid
+          sleep 2
+
+      - name: Run smoke test
+        run: bash scripts/smoke-test.sh http://127.0.0.1:5500
+
+      - name: Run browser smoke test
+        run: |
+          python scripts/browser_smoke.py --base-url http://127.0.0.1:5500
+
+      - name: Stop static server
+        if: always()
+        run: |
+          if [ -f server.pid ]; then
+            kill "$(cat server.pid)" || true
+          fi

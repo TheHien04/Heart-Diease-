@@ -1,5 +1,23 @@
-d3.csv("../Preprocessing_project_heart_disease.csv").then(data => {
+const COMMON = window.ChartCommon || {};
+const DATA_URL = COMMON.DATA_URL || "../Preprocessing_project_heart_disease.csv";
+const COLORS = COMMON.COLORS || { yes: "steelblue", no: "lightcoral" };
+
+const domainStatusEl = document.getElementById("domain-status");
+function setDomainStatus(message, isError = false) {
+    if (COMMON.setDomainStatus) {
+        COMMON.setDomainStatus(domainStatusEl, message, isError);
+        return;
+    }
+    if (!domainStatusEl) return;
+    domainStatusEl.textContent = message;
+    domainStatusEl.style.color = isError ? "#c62828" : "#667";
+}
+
+setDomainStatus("Loading data...");
+
+d3.csv(DATA_URL).then(data => {
     console.log("CSV loaded for domain1, data length:", data.length);
+    setDomainStatus(`Loaded ${data.length.toLocaleString("en-US")} records.`);
 
     const ageBins = [16, 24, 32, 40, 48, 56, 64, 72, 80];
     const ageLabels = ["<16", "16-24", "24-32", "32-40", "40-48", "48-56", "56-64", "64-72", "72-80", ">80"];
@@ -89,7 +107,7 @@ d3.csv("../Preprocessing_project_heart_disease.csv").then(data => {
             .attr("y", d => y(d.Yes))
             .attr("width", x.bandwidth() / 2)
             .attr("height", d => height - margin.bottom - y(d.Yes))
-            .attr("fill", "steelblue")
+            .attr("fill", COLORS.yes)
             .on("mouseover", function(event, d) {
                 d3.select(this).attr("opacity", 0.8);
                 d3.select(".tooltip-bar_chart").transition().duration(200).style("opacity", 0.9);
@@ -113,7 +131,7 @@ d3.csv("../Preprocessing_project_heart_disease.csv").then(data => {
             .attr("y", d => y(d.No))
             .attr("width", x.bandwidth() / 2)
             .attr("height", d => height - margin.bottom - y(d.No))
-            .attr("fill", "lightcoral")
+            .attr("fill", COLORS.no)
             .on("mouseover", function(event, d) {
                 d3.select(this).attr("opacity", 0.8);
                 d3.select(".tooltip-bar_chart").transition().duration(200).style("opacity", 0.9);
@@ -171,10 +189,10 @@ d3.csv("../Preprocessing_project_heart_disease.csv").then(data => {
             .attr("class", "legend")
             .attr("transform", `translate(${width - margin.right - 10}, ${margin.top})`);
 
-        legend.append("rect").attr("x", 0).attr("y", 0).attr("width", 15).attr("height", 15).attr("fill", "steelblue");
+        legend.append("rect").attr("x", 0).attr("y", 0).attr("width", 15).attr("height", 15).attr("fill", COLORS.yes);
         legend.append("text").attr("x", 20).attr("y", 12).text("Heart Disease: Yes");
 
-        legend.append("rect").attr("x", 0).attr("y", 20).attr("width", 15).attr("height", 15).attr("fill", "lightcoral");
+        legend.append("rect").attr("x", 0).attr("y", 20).attr("width", 15).attr("height", 15).attr("fill", COLORS.no);
         legend.append("text").attr("x", 20).attr("y", 32).text("Heart Disease: No");
     }
 
@@ -187,5 +205,6 @@ d3.csv("../Preprocessing_project_heart_disease.csv").then(data => {
         renderChart(selected);
     });
 }).catch(error => {
+    setDomainStatus("Error loading data. Please refresh and try again.", true);
     console.error("Error loading CSV in domain1.js:", error);
 });

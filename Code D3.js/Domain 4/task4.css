@@ -1,15 +1,5 @@
-body {
-  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-  background-color: #fff;
-  color: #333;
-  text-align: center;
-  margin: 0;
-  padding: 20px;
-}
-
 .title {
   font-size: 24px;
-  color: #333;
   margin-bottom: 10px;
 }
 
@@ -42,4 +32,20 @@ svg {
 
 .legend-item {
   cursor: default;
+}
+
+#domain-status {
+  font-size: 13px;
+}
+
+svg {
+  width: 100%;
+  height: auto;
+  max-width: 980px;
+}
+
+@media (max-width: 768px) {
+  .title {
+    font-size: 22px;
+  }
 }

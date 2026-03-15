@@ -67,3 +67,19 @@ body.dark .tooltip {
   background: #eee;
   color: #111;
 }
+
+#domain-status {
+  font-size: 13px;
+}
+
+#bar_chart svg {
+  width: 100%;
+  height: auto;
+  max-width: 900px;
+}
+
+@media (max-width: 768px) {
+  .title {
+    font-size: 22px;
+  }
+}

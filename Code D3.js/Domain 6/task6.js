@@ -1,18 +1,36 @@
+const COMMON = window.ChartCommon || {};
+const DATA_URL = COMMON.DATA_URL || "../Preprocessing_project_heart_disease.csv";
+const COLORS = COMMON.COLORS || { yes: "steelblue", no: "lightcoral" };
+
 // Domain 6: BMI và tình trạng bệnh tim (Box Plot)
 function drawChart6() {
   const svg = d3.select("#chart-6 svg");
   const tooltip = d3.select("#chart-6 .tooltip");
+  const domainStatusEl = document.getElementById("domain-status");
   const baseWidth = 400;
   const baseHeight = 400;
   const margin = { top: 20, right: 60, bottom: 50, left: 40 };
   const chartWidth = baseWidth - margin.left - margin.right;
   const chartHeight = baseHeight - margin.top - margin.bottom;
+
+  function setDomainStatus(message, isError = false) {
+    if (COMMON.setDomainStatus) {
+      COMMON.setDomainStatus(domainStatusEl, message, isError);
+      return;
+    }
+    if (!domainStatusEl) return;
+    domainStatusEl.textContent = message;
+    domainStatusEl.style.color = isError ? "#c62828" : "#667";
+  }
+
+  setDomainStatus("Loading data...");
   
   // Create chart group
   const g = svg.append("g")
     .attr("transform", `translate(${margin.left},${margin.top})`);
 
-  d3.csv("../Preprocessing_project_heart_disease.csv").then(data => {
+  d3.csv(DATA_URL).then(data => {
+    setDomainStatus(`Loaded ${data.length.toLocaleString("en-US")} records.`);
     // Parse data
     data.forEach(d => {
       d.BMI = +d.BMI;
@@ -93,7 +111,7 @@ function drawChart6() {
         .attr("y", y(d.q3))
         .attr("width", boxWidth)
         .attr("height", y(d.q1) - y(d.q3))
-        .attr("fill", d.status === "Yes" ? "steelblue" : "lightcoral")
+        .attr("fill", d.status === "Yes" ? COLORS.yes : COLORS.no)
         .on("mouseover", function(event) {
           tooltip.style("opacity", 1)
             .html(`Status: ${d.status === "Yes" ? "Yes" : "No"}<br>Median: ${d.median.toFixed(1)}<br>Q1: ${d.q1.toFixed(1)}<br>Q3: ${d.q3.toFixed(1)}<br>Min: ${d.min.toFixed(1)}<br>Max: ${d.max.toFixed(1)}`)
@@ -120,7 +138,7 @@ function drawChart6() {
           .attr("cx", xPos + boxWidth / 2)
           .attr("cy", v => y(v))
           .attr("r", 2)
-          .attr("fill", d.status === "Yes" ? "steelblue" : "lightcoral")
+          .attr("fill", d.status === "Yes" ? COLORS.yes : COLORS.no)
           .attr("opacity", 0.6)
           .on("mouseover", function(event, v) {
             tooltip.style("opacity", 1)
@@ -162,6 +180,7 @@ function drawChart6() {
 
     // Add legend
     const legend = svg.append("g")
+      .attr("class", "legend")
       .attr("transform", `translate(${baseWidth - 120},${margin.top})`);
 
     legend.append("rect")
@@ -169,7 +188,7 @@ function drawChart6() {
       .attr("y", 0)
       .attr("width", 10)
       .attr("height", 10)
-      .attr("fill", "lightcoral");
+      .attr("fill", COLORS.no);
 
     legend.append("text")
       .attr("x", 15)
@@ -182,14 +201,15 @@ function drawChart6() {
       .attr("y", 15)
       .attr("width", 10)
       .attr("height", 10)
-      .attr("fill", "steelblue");
+      .attr("fill", COLORS.yes);
 
     legend.append("text")
       .attr("x", 15)
       .attr("y", 24)
       .style("font-size", "10px")
-      .text("Has diease");
+      .text("Has disease");
   }).catch(error => {
+    setDomainStatus("Error loading data. Please refresh and try again.", true);
     console.error("Error loading the CSV file:", error);
     svg.append("text")
       .attr("x", baseWidth / 2)

@@ -3,10 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link rel="stylesheet" href="../shared/domain-theme.css" />
   <link rel="stylesheet" href="task4.css" />
-  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <script src="https://d3js.org/d3.v7.min.js" integrity="sha384-CjloA8y00+1SDAUkjs099PVfnY2KmDC2BZnws9kh8D/lX1s46w6EPhpXdqMfjK6i" crossorigin="anonymous"></script>
+  <script src="../shared/chart-common.js"></script>
 </head>
 <body>
+  <a class="domain-back" href="../Dashboard/dashboard.html" aria-label="Back to dashboard">&larr; Back to Dashboard</a>
   <h1 class="title">Exercise Habits vs Heart Disease Status</h1>
 
   <div class="filter">
@@ -19,9 +22,10 @@
   </div>
 
 
+  <div id="domain-status" role="status" aria-live="polite">Loading data...</div>
   <div class="tooltip" style="opacity: 0;"></div>
 
-  <svg width="900" height="500"></svg>
+  <svg width="900" height="500" role="img" aria-label="Stacked bar chart for exercise habits and heart disease status"></svg>
 
   <script src="task4.js"></script>
 </body>

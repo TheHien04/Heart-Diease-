@@ -1,16 +1,7 @@
-body {
-  font-family: "Segoe UI", sans-serif;
-  background-color: #fff;
-  margin: 0;
-  padding: 20px;
-  color: #333;
-}
-
 .title {
   text-align: center;
   font-size: 28px;
   margin-bottom: 20px;
-  color: #333;
 }
 
 .filter-container {
@@ -47,4 +38,20 @@ body {
 .legend {
   font-size: 12px;
   fill: #000;
+}
+
+#domain-status {
+  font-size: 13px;
+}
+
+.chart-wrapper svg {
+  width: 100%;
+  height: auto;
+  max-width: 900px;
+}
+
+@media (max-width: 768px) {
+  .title {
+    font-size: 22px;
+  }
 }
