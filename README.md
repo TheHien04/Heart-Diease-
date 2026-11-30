@@ -189,10 +189,10 @@ This section follows a professional walkthrough order for review and presentatio
 ![Dashboard Filter Light Fresh Clinic](Report/figures/dashboard-fullpage-light.png)
 
 2. **Dashboard AI**
-![Dashboard AI](Image/Dashboard%20AI.jpg)
+![Dashboard AI](Report/figures/dashboard-analysis-tools.png)
 
 3. **Dashboard Compare A/B**
-![Dashboard Compare A_B](Report/figures/dashboard-desktop-horizontal-dark.png)
+![Dashboard Compare A_B](Report/figures/dashboard-compare-cohorts.png)
 
 4. **Dashboard Overview 1**
 ![Dashboard Overview 1](Report/figures/dashboard-fullpage-light.png)
@@ -204,16 +204,16 @@ This section follows a professional walkthrough order for review and presentatio
 
 <p align="center">
   <img src="Report/figures/dashboard-fullpage-light.png" alt="Dashboard filter light fresh clinic" width="32%" />
-  <img src="Image/Dashboard%20filter%20light%20-%20Youth%20Pop.jpg" alt="Dashboard filter light youth pop" width="32%" />
-  <img src="Image/Dashboard%20filter%20light%20-%20Neon%20Cardio.jpg" alt="Dashboard filter light neon cardio" width="32%" />
+  <img src="Report/figures/dashboard-light-soft-sage.png" alt="Dashboard filter light youth pop" width="32%" />
+  <img src="Report/figures/dashboard-light-ocean-blue.png" alt="Dashboard filter light neon cardio" width="32%" />
 </p>
 
 ### 7.2 Dark Theme Palette Comparison
 
 <p align="center">
-  <img src="Image/Dashboard%20dark%20-%20fresh%20clinic.jpg" alt="Dashboard dark fresh clinic" width="32%" />
-  <img src="Image/Dashboard%20dark%20-%20youth%20pop.jpg" alt="Dashboard dark youth pop" width="32%" />
-  <img src="Image/Dashboard%20dark%20-%20neon%20cardio.jpg" alt="Dashboard dark neon cardio" width="32%" />
+  <img src="Report/figures/dashboard-dark-fresh-clinic.png" alt="Dashboard dark fresh clinic" width="32%" />
+  <img src="Report/figures/dashboard-dark-soft-sage.png" alt="Dashboard dark youth pop" width="32%" />
+  <img src="Report/figures/dashboard-dark-ocean-blue.png" alt="Dashboard dark neon cardio" width="32%" />
 </p>
 
 ### 7.3 Dashboard and Website Functions (Purpose + Example)
