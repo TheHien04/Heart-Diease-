@@ -54,7 +54,7 @@
   }
 })();
 
-// ===== VISUAL STYLE TOGGLE: Fresh Clinic -> Youth Pop -> Neon Cardio =====
+// ===== VISUAL STYLE TOGGLE: Fresh Clinic -> Soft Sage -> Ocean Blue =====
 (function () {
   const key = "dashboard-style";
   const html = document.documentElement;
@@ -65,9 +65,9 @@
     const btn = document.getElementById("style-toggle");
     if (!btn) return;
     if (mode === "youth") {
-      btn.textContent = "Palette: Youth Pop";
+      btn.textContent = "Palette: Soft Sage";
     } else if (mode === "neon") {
-      btn.textContent = "Palette: Neon Cardio";
+      btn.textContent = "Palette: Ocean Blue";
     } else {
       btn.textContent = "Palette: Fresh Clinic";
     }
@@ -110,22 +110,22 @@ document.addEventListener("DOMContentLoaded", () => {
   // Danh sách các biểu đồ
   const charts = [
     { id: "chart1", title: "", type: "bar" },
-    { id: "chart2", title: "", type: "pie" },
+    { id: "chart2", title: "", type: "genderRate" },
     { id: "chart3", title: "", type: "groupedBar" },
     { id: "chart4", title: "", type: "stackedBar" },
     { id: "chart5", title: "", type: "cholesterolBar" },
     { id: "chart6", title: "", type: "boxPlot" },
-    { id: "chart7", title: "", type: "familyHistoryPie" },
+    { id: "chart7", title: "", type: "familyHistoryRate" },
     { id: "chart8", title: "", type: "histogram" }
   ];
 
   const VIZ = {
-    diseaseYes: "#E76F51",
-    diseaseNo: "#2A9D8F",
-    genderMale: "#2A9D8F",
-    genderFemale: "#E76F51",
-    cohortA: "#4E79A7",
-    cohortB: "#9C6ADE"
+    diseaseYes: "#E56F55",
+    diseaseNo: "#249C90",
+    genderMale: "#249C90",
+    genderFemale: "#E56F55",
+    cohortA: "#E56F55",
+    cohortB: "#249C90"
   };
 
   // ============ HÀM VẼ – GIỮ NGUYÊN LOGIC, CHỈ CHỈNH TOOLTIP CHUNG ============
@@ -135,7 +135,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const container = d3.select(`#${containerId}`);
     if (container.empty() || !data?.length) return;
 
-    let filteredData = data;
+    let filteredData = data.filter(d => d.Age !== null && d.Age !== undefined && String(d.Age).trim() !== "" && Number.isFinite(Number(d.Age)) && ["Yes", "No"].includes(d["Heart Disease Status"]));
     if (ageFilter !== "all") {
       filteredData = filteredData.filter(d => {
         const age = +d.Age;
@@ -150,26 +150,27 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const ageBins = [16, 24, 32, 40, 48, 56, 64, 72, 80];
-    const ageLabels = ["<16", "16-24", "24-32", "32-40", "40-48", "48-56", "56-64", "64-72", "72-80", ">80"];
+    const ageLabels = ["<16", "16-24", "24-32", "32-40", "40-48", "48-56", "56-64", "64-72", "72-80", "80+"];
 
     const getAgeGroup = (age) => {
       if (age < 16) return "<16";
-      if (age >= 80) return ">80";
+      if (age >= 80) return "80+";
       for (let i = 0; i < ageBins.length - 1; i++) {
         if (age >= ageBins[i] && age < ageBins[i + 1]) {
           return `${ageBins[i]}-${ageBins[i + 1]}`;
         }
       }
-      return ">80";
+      return "80+";
     };
 
-    filteredData.forEach(d => {
-      d.Age = +d.Age;
-      d.AgeGroup = getAgeGroup(d.Age);
-    });
+    const chartRows = filteredData.map(d => ({
+      ...d,
+      Age: Number(d.Age),
+      AgeGroup: getAgeGroup(Number(d.Age))
+    }));
 
     const groupedData = d3.rollup(
-      filteredData,
+      chartRows.filter(d => ["Yes", "No"].includes(d["Heart Disease Status"])),
       v => v.length,
       d => d.AgeGroup,
       d => d["Heart Disease Status"]
@@ -181,13 +182,17 @@ document.addEventListener("DOMContentLoaded", () => {
       processedData.push({
         ageGroup,
         Yes: statusMap.get("Yes") || 0,
-        No: statusMap.get("No") || 0
+        No: statusMap.get("No") || 0,
+        Total: (statusMap.get("Yes") || 0) + (statusMap.get("No") || 0)
       });
+    });
+    processedData.forEach(d => {
+      d.yesShare = d.Total ? (d.Yes / d.Total) * 100 : NaN;
     });
 
     const width = 400;
     const height = 340;
-    const margin = { top: 30, right: 20, bottom: 80, left: 40 };
+    const margin = { top: 30, right: 40, bottom: 80, left: 40 };
 
     container.selectAll("svg").remove();
     const svg = container
@@ -224,16 +229,16 @@ document.addEventListener("DOMContentLoaded", () => {
       .attr("width", x.bandwidth() / 2)
       .attr("height", d => height - margin.bottom - y(d.Yes))
       .attr("fill", VIZ.diseaseYes)
-      .attr("opacity", 0.7)
+      .attr("opacity", 1)
       .on("mouseover", function (event, d) {
-        d3.select(this).attr("opacity", 0.9);
+        d3.select(this).attr("opacity", 1);
         tooltip.transition().duration(200).style("opacity", 1);
-        tooltip.html(`Age Group: ${d.ageGroup}<br>Status: Yes<br>Count: ${d.Yes}`)
+        tooltip.html(`Age group: ${d.ageGroup}<br>Status Yes: ${d.Yes}<br>Valid group n: ${d.Total}<br>Observed Yes share: ${Number.isFinite(d.yesShare) ? `${d.yesShare.toFixed(1)}%` : "—"}`)
           .style("left", (event.pageX + 10) + "px")
           .style("top", (event.pageY - 10) + "px");
       })
       .on("mouseout", function () {
-        d3.select(this).attr("opacity", 0.7);
+        d3.select(this).attr("opacity", 1);
         tooltip.transition().duration(300).style("opacity", 0);
       });
 
@@ -247,16 +252,16 @@ document.addEventListener("DOMContentLoaded", () => {
       .attr("width", x.bandwidth() / 2)
       .attr("height", d => height - margin.bottom - y(d.No))
       .attr("fill", VIZ.diseaseNo)
-      .attr("opacity", 0.7)
+      .attr("opacity", 1)
       .on("mouseover", function (event, d) {
-        d3.select(this).attr("opacity", 0.9);
+        d3.select(this).attr("opacity", 1);
         tooltip.transition().duration(200).style("opacity", 1);
-        tooltip.html(`Age Group: ${d.ageGroup}<br>Status: No<br>Count: ${d.No}`)
+        tooltip.html(`Age group: ${d.ageGroup}<br>Status No: ${d.No}<br>Valid group n: ${d.Total}<br>Observed Yes share: ${Number.isFinite(d.yesShare) ? `${d.yesShare.toFixed(1)}%` : "—"}`)
           .style("left", (event.pageX + 10) + "px")
           .style("top", (event.pageY - 10) + "px");
       })
       .on("mouseout", function () {
-        d3.select(this).attr("opacity", 0.7);
+        d3.select(this).attr("opacity", 1);
         tooltip.transition().duration(300).style("opacity", 0);
       });
 
@@ -293,7 +298,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .attr("y", margin.left - 30)
       .style("font-size", "8px")
       .style("text-anchor", "middle")
-      .text("Number of Patients");
+      .text("Number of Records");
 
     svg.append("text")
       .attr("x", width / 2)
@@ -304,151 +309,22 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // Hàm vẽ biểu đồ tròn (Domain 2)
-  function drawPieChart(containerId, data, title, ageFilter = "all", statusFilter = "all") {
-    const container = d3.select(`#${containerId}`);
-    if (container.empty() || !data?.length) return;
-
-    let filteredData = data;
-    if (ageFilter !== "all") {
-      filteredData = filteredData.filter(d => {
-        const age = +d.Age;
-        if (ageFilter === "<16") return age < 16;
-        if (ageFilter === ">80") return age >= 80;
-        const [min, max] = ageFilter.split("-").map(Number);
-        return age >= min && age < max;
-      });
-    }
-    if (statusFilter !== "all") {
-      filteredData = filteredData.filter(d => d["Heart Disease Status"] === statusFilter);
-    }
-
-    const groupedData = d3.rollup(
-      filteredData,
-      v => v.length,
-      d => d.Gender,
-      d => d["Heart Disease Status"]
-    );
-
-    const maleData = [
-      { status: "Yes", count: groupedData.get("Male")?.get("Yes") || 0 },
-      { status: "No", count: groupedData.get("Male")?.get("No") || 0 }
-    ];
-    const femaleData = [
-      { status: "Yes", count: groupedData.get("Female")?.get("Yes") || 0 },
-      { status: "No", count: groupedData.get("Female")?.get("No") || 0 }
-    ];
-
-    const maleTotal = d3.sum(maleData, d => d.count);
-    const femaleTotal = d3.sum(femaleData, d => d.count);
-    maleData.forEach(d => d.percent = maleTotal > 0 ? (d.count / maleTotal * 100) : 0);
-    femaleData.forEach(d => d.percent = femaleTotal > 0 ? (d.count / femaleTotal * 100) : 0);
-
-    const width = 429, height = 340;
-    const radius = Math.min(width / 2, height - 80) / 2;
-
-    container.selectAll("svg").remove();
-    const svgContainer = container
-      .append("svg")
-      .attr("width", width)
-      .attr("height", height)
-      .attr("class", "pie_chart-container");
-
-    svgContainer.append("text")
-      .attr("x", width / 2)
-      .attr("y", 15)
-      .attr("text-anchor", "middle")
-      .style("font-size", "10px")
-      .text(title);
-
-    d3.select(`.tooltip-${containerId}`).remove();
-    const tooltip = d3.select("body")
-      .append("div")
-      .attr("class", `tooltip tooltip-${containerId}`)
-      .style("opacity", 0);
-
-    const maleSvg = svgContainer.append("g")
-      .attr("transform", `translate(${width / 4}, ${height / 2})`);
-
-    const femaleSvg = svgContainer.append("g")
-      .attr("transform", `translate(${3 * width / 4}, ${height / 2})`);
-
-    const color = d3.scaleOrdinal()
-      .domain(["Yes", "No"])
-      .range([VIZ.diseaseYes, VIZ.diseaseNo]);
-
-    const pie = d3.pie().value(d => d.count).sort(null);
-
-    const arc = d3.arc().innerRadius(0).outerRadius(radius);
-
-    const maleArcs = maleSvg.selectAll(".arc")
-      .data(pie(maleData))
-      .enter().append("g").attr("class", "arc");
-
-    maleArcs.append("path")
-      .attr("d", arc)
-      .attr("fill", d => color(d.data.status))
-      .attr("opacity", 0.7)
-      .on("mouseover", function (event, d) {
-        d3.select(this).attr("opacity", 0.9);
-        tooltip.transition().duration(200).style("opacity", 1);
-        tooltip.html(`Gender: Male<br>Status: ${d.data.status}<br>Count: ${d.data.count}<br>Percent: ${d.data.percent.toFixed(1)}%`)
-          .style("left", (event.pageX + 10) + "px")
-          .style("top", (event.pageY - 10) + "px");
-      })
-      .on("mouseout", function () {
-        d3.select(this).attr("opacity", 0.7);
-        tooltip.transition().duration(300).style("opacity", 0);
-      });
-
-    maleArcs.append("text")
-      .attr("transform", d => `translate(${arc.centroid(d)})`)
-      .attr("dy", ".35em")
-      .attr("text-anchor", "middle")
-      .attr("class", "label")
-      .style("font-size", "7px")
-      .text(d => d.data.percent > 0 ? `${d.data.percent.toFixed(1)}%` : "");
-
-    maleSvg.append("text")
-      .attr("x", 0)
-      .attr("y", -radius - 10)
-      .attr("text-anchor", "middle")
-      .style("font-size", "8px")
-      .text("Male");
-
-    const femaleArcs = femaleSvg.selectAll(".arc")
-      .data(pie(femaleData))
-      .enter().append("g").attr("class", "arc");
-
-    femaleArcs.append("path")
-      .attr("d", arc)
-      .attr("fill", d => color(d.data.status))
-      .attr("opacity", 0.7)
-      .on("mouseover", function (event, d) {
-        d3.select(this).attr("opacity", 0.9);
-        tooltip.transition().duration(200).style("opacity", 1);
-        tooltip.html(`Gender: Female<br>Status: ${d.data.status}<br>Count: ${d.data.count}<br>Percent: ${d.data.percent.toFixed(1)}%`)
-          .style("left", (event.pageX + 10) + "px")
-          .style("top", (event.pageY - 10) + "px");
-      })
-      .on("mouseout", function () {
-        d3.select(this).attr("opacity", 0.7);
-        tooltip.transition().duration(300).style("opacity", 0);
-      });
-
-    femaleArcs.append("text")
-      .attr("transform", d => `translate(${arc.centroid(d)})`)
-      .attr("dy", ".35em")
-      .attr("text-anchor", "middle")
-      .attr("class", "label")
-      .style("font-size", "7px")
-      .text(d => d.data.percent > 0 ? `${d.data.percent.toFixed(1)}%` : "");
-
-    femaleSvg.append("text")
-      .attr("x", 0)
-      .attr("y", -radius - 10)
-      .attr("text-anchor", "middle")
-      .style("font-size", "8px")
-      .text("Female");
+  function drawGenderRateChart(containerId, rows) {
+    return window.ChartCommon.renderRateChart(`#${containerId}`, rows, {
+      groupField: "Gender",
+      order: ["Male", "Female"],
+      groupLabel: "Recorded gender",
+      title: "Observed heart disease outcome share by gender",
+      subtitle: "Points show recorded Yes share; whiskers show pointwise 95% Wilson intervals",
+      axisLabel: "Observed outcome = Yes (%)",
+      note: "Share = records marked Yes / valid gender and outcome records. Intervals are nominal, pointwise and unadjusted; results describe this course file.",
+      width: 560,
+      height: 400,
+      rowHeight: 68,
+      margin: { top: 28, right: 132, bottom: 62, left: 104 },
+      maxShare: 0.3,
+      includeTable: false
+    });
   }
 
   // Hàm vẽ biểu đồ cột nhóm (Domain 3)
@@ -471,7 +347,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const originalData = d3.rollup(
-      filteredData.filter(d => d.Smoking === "Yes" || d.Smoking === "No"),
+      filteredData.filter(d => (d.Smoking === "Yes" || d.Smoking === "No") && ["Yes", "No"].includes(d["Heart Disease Status"])),
       v => ({
         Yes: v.filter(d => d["Heart Disease Status"] === "Yes").length,
         No: v.filter(d => d["Heart Disease Status"] === "No").length
@@ -488,8 +364,8 @@ document.addEventListener("DOMContentLoaded", () => {
       return order.indexOf(a.Smoking) - order.indexOf(b.Smoking);
     });
 
-    const margin = { top: 30, right: 100, bottom: 80, left: 70 };
-    const width = 500 - margin.left - margin.right;
+    const margin = { top: 30, right: 70, bottom: 80, left: 70 };
+    const width = 400 - margin.left - margin.right;
     const height = 340 - margin.top - margin.bottom;
 
     container.selectAll("svg").remove();
@@ -554,7 +430,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .attr("fill", "#000")
       .attr("text-anchor", "middle")
       .attr("font-size", "8px")
-      .text("Number of Patients");
+      .text("Number of Records");
 
     g.selectAll(".bar-group")
       .data(currentData)
@@ -569,18 +445,19 @@ document.addEventListener("DOMContentLoaded", () => {
       .attr("width", x1.bandwidth())
       .attr("height", d => height - y(d.value))
       .attr("fill", d => color(d.key))
-      .attr("opacity", 0.7)
+      .attr("opacity", 1)
       .on("mouseover", function (event, d) {
-        d3.select(this).attr("opacity", 0.9);
+        d3.select(this).attr("opacity", 1);
         g.selectAll("rect").filter(e => e !== d).attr("opacity", 0.3);
-        const percent = ((d.value / d.total) * 100).toFixed(1);
+        const withinGroup = d.total ? ((d.value / d.total) * 100).toFixed(1) : "—";
+        const yesShare = d.total ? ((d.key === "Yes" ? d.value : d.total - d.value) / d.total * 100).toFixed(1) : "—";
         tooltip.transition().duration(200).style("opacity", 1);
-        tooltip.html(`Smoking: ${d.smoking}<br/>Heart Disease: ${d.key}<br/>Count: ${d.value}<br/>Percentage: ${percent}%`)
+        tooltip.html(`Smoking group: ${d.smoking}<br/>Outcome: ${d.key}<br/>Count: ${d.value}<br/>Group n: ${d.total}<br/>Within-group share: ${withinGroup}%<br/>Observed Yes share: ${yesShare}%`)
           .style("left", (event.pageX + 10) + "px")
           .style("top", (event.pageY - 28) + "px");
       })
       .on("mouseout", function () {
-        g.selectAll("rect").attr("opacity", 0.7);
+        g.selectAll("rect").attr("opacity", 1);
         tooltip.transition().duration(300).style("opacity", 0);
       });
 
@@ -612,7 +489,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const originalData = d3.rollup(
-      filteredData.filter(d => ["High", "Medium", "Low"].includes(d["Exercise Habits"])),
+      filteredData.filter(d => ["High", "Medium", "Low"].includes(d["Exercise Habits"]) && ["Yes", "No"].includes(d["Heart Disease Status"])),
       v => ({
         Yes: v.filter(d => d["Heart Disease Status"] === "Yes").length,
         No: v.filter(d => d["Heart Disease Status"] === "No").length
@@ -629,14 +506,14 @@ document.addEventListener("DOMContentLoaded", () => {
       return order.indexOf(a.Exercise) - order.indexOf(b.Exercise);
     });
 
-    const margin = { top: 30, right: 100, bottom: 80, left: 90 };
-    const width = 530 - margin.left - margin.right;
+    const margin = { top: 30, right: 70, bottom: 80, left: 70 };
+    const width = 430 - margin.left - margin.right;
     const height = 340 - margin.top - margin.bottom;
 
     container.selectAll("svg").remove();
     const svg = container
       .append("svg")
-      .attr("width", 330)
+      .attr("width", 430)
       .attr("height", 340)
       .attr("class", "stacked_bar_chart-container");
 
@@ -693,7 +570,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .attr("fill", "#000")
       .attr("text-anchor", "middle")
       .attr("font-size", "8px")
-      .text("Number of Patients");
+      .text("Number of Records");
 
     const stack = d3.stack().keys(keys)(currentData);
     g.selectAll(".serie")
@@ -707,19 +584,20 @@ document.addEventListener("DOMContentLoaded", () => {
       .attr("y", d => y(d[1]))
       .attr("height", d => y(d[0]) - y(d[1]))
       .attr("width", x.bandwidth() * 0.5)
-      .attr("opacity", 0.7)
+      .attr("opacity", 1)
       .on("mouseover", function (event, d) {
-        d3.select(this).attr("opacity", 0.9);
+        d3.select(this).attr("opacity", 1);
         const key = d3.select(this.parentNode).datum().key;
         const count = d[1] - d[0];
-        const percent = d.data.Total ? ((count / d.data.Total) * 100).toFixed(1) : 0;
+        const withinGroup = d.data.Total ? ((count / d.data.Total) * 100).toFixed(1) : "—";
+        const yesShare = d.data.Total ? ((key === "Yes" ? count : d.data.Total - count) / d.data.Total * 100).toFixed(1) : "—";
         tooltip.transition().duration(200).style("opacity", 1);
-        tooltip.html(`Exercise: ${d.data.Exercise}<br/>Heart Disease: ${key}<br/>Count: ${count}<br/>Percentage: ${percent}%`)
+        tooltip.html(`Exercise group: ${d.data.Exercise}<br/>Outcome: ${key}<br/>Count: ${count}<br/>Group n: ${d.data.Total}<br/>Within-group share: ${withinGroup}%<br/>Observed Yes share: ${yesShare}%`)
           .style("left", (event.pageX + 10) + "px")
           .style("top", (event.pageY - 28) + "px");
       })
       .on("mouseout", function () {
-        d3.selectAll("rect").attr("opacity", 0.7);
+        d3.selectAll("rect").attr("opacity", 1);
         tooltip.transition().duration(300).style("opacity", 0);
       });
 
@@ -750,15 +628,22 @@ document.addEventListener("DOMContentLoaded", () => {
       filteredData = filteredData.filter(d => d["Heart Disease Status"] === statusFilter);
     }
 
-    filteredData.forEach(d => d["Cholesterol Level"] = +d["Cholesterol Level"]);
+    filteredData = filteredData
+      .filter(d => d["Cholesterol Level"] !== null && d["Cholesterol Level"] !== undefined && String(d["Cholesterol Level"]).trim() !== "" && Number.isFinite(Number(d["Cholesterol Level"])) && ["Yes", "No"].includes(d["Heart Disease Status"]))
+      .map(d => ({ ...d, "Cholesterol Level": Number(d["Cholesterol Level"]) }));
 
     const avgData = d3.rollups(
       filteredData,
-      v => d3.mean(v, d => d["Cholesterol Level"]),
+      v => ({
+        avg: d3.mean(v, d => d["Cholesterol Level"]),
+        sd: d3.deviation(v, d => d["Cholesterol Level"]),
+        n: v.length
+      }),
       d => d["Heart Disease Status"]
-    ).map(([status, avg]) => ({ status, avg }));
+    ).map(([status, stats]) => ({ status, ...stats }))
+      .sort((a, b) => ["Yes", "No"].indexOf(a.status) - ["Yes", "No"].indexOf(b.status));
 
-    const margin = { top: 30, right: 20, bottom: 60, left: 60 };
+    const margin = { top: 30, right: 60, bottom: 60, left: 60 };
     const width = 330 - margin.left - margin.right;
     const height = 340 - margin.top - margin.bottom;
 
@@ -795,16 +680,16 @@ document.addEventListener("DOMContentLoaded", () => {
       .attr("width", x.bandwidth())
       .attr("height", d => height - y(d.avg))
       .attr("fill", d => d.status === "Yes" ? VIZ.diseaseYes : VIZ.diseaseNo)
-      .attr("opacity", 0.7)
+      .attr("opacity", 1)
       .on("mouseover", function (event, d) {
-        d3.select(this).attr("opacity", 0.9);
+        d3.select(this).attr("opacity", 1);
         tooltip.transition().duration(200).style("opacity", 1);
-        tooltip.html(`Status: ${d.status}<br>Avg Cholesterol: ${d.avg.toFixed(1)}`)
+        tooltip.html(`Outcome status: ${d.status}<br>Mean cholesterol: ${d.avg.toFixed(1)} mg/dL<br>Sample SD: ${Number.isFinite(d.sd) ? `${d.sd.toFixed(1)} mg/dL` : "—"}<br>Valid measurements n: ${d.n}`)
           .style("left", (event.pageX + 10) + "px")
           .style("top", (event.pageY - 10) + "px");
       })
       .on("mouseout", function () {
-        d3.select(this).attr("opacity", 0.7);
+        d3.select(this).attr("opacity", 1);
         tooltip.transition().duration(300).style("opacity", 0);
       });
 
@@ -859,10 +744,9 @@ document.addEventListener("DOMContentLoaded", () => {
       filteredData = filteredData.filter(d => d["Heart Disease Status"] === statusFilter);
     }
 
-    filteredData.forEach(d => {
-      d.BMI = +d.BMI;
-      d.status = d["Heart Disease Status"];
-    });
+    filteredData = filteredData
+      .filter(d => d.BMI !== null && d.BMI !== undefined && String(d.BMI).trim() !== "" && Number.isFinite(Number(d.BMI)) && ["Yes", "No"].includes(d["Heart Disease Status"]))
+      .map(d => ({ ...d, BMI: Number(d.BMI), status: d["Heart Disease Status"] }));
 
     const groupedData = d3.group(filteredData, d => d.status);
     const statuses = ["No", "Yes"];
@@ -872,20 +756,23 @@ document.addEventListener("DOMContentLoaded", () => {
       const median = d3.quantile(values, 0.5);
       const q3 = d3.quantile(values, 0.75);
       const iqr = q3 - q1;
-      const min = Math.max(q1 - 1.5 * iqr, d3.min(values));
-      const max = Math.min(q3 + 1.5 * iqr, d3.max(values));
-      const outliers = values.filter(v => v < min || v > max);
-      return { status, q1, median, q3, min, max, outliers, values };
+      const lowerFence = q1 - 1.5 * iqr;
+      const upperFence = q3 + 1.5 * iqr;
+      const inliers = values.filter(v => v >= lowerFence && v <= upperFence);
+      const min = d3.min(inliers) ?? d3.min(values);
+      const max = d3.max(inliers) ?? d3.max(values);
+      const outliers = values.filter(v => v < lowerFence || v > upperFence);
+      return { status, q1, median, q3, min, max, outliers, values, n: values.length };
     });
 
-    const margin = { top: 30, right: 50, bottom: 60, left: 60 };
+    const margin = { top: 30, right: 60, bottom: 60, left: 60 };
     const width = 430 - margin.left - margin.right;
     const height = 340 - margin.top - margin.bottom;
 
     container.selectAll("svg").remove();
     const svg = container
       .append("svg")
-      .attr("width", 330)
+      .attr("width", 430)
       .attr("height", 340)
       .attr("class", "box_plot_chart-container");
 
@@ -935,16 +822,16 @@ document.addEventListener("DOMContentLoaded", () => {
         .attr("x", xPos).attr("y", y(d.q3))
         .attr("width", boxWidth).attr("height", y(d.q1) - y(d.q3))
         .attr("fill", d.status === "Yes" ? VIZ.diseaseYes : VIZ.diseaseNo)
-        .attr("opacity", 0.7)
+        .attr("opacity", 1)
         .on("mouseover", function (event) {
-          d3.select(this).attr("opacity", 0.9);
+          d3.select(this).attr("opacity", 1);
           tooltip.style("opacity", 1)
-            .html(`Status: ${d.status}<br>Median: ${d.median.toFixed(1)}<br>Q1: ${d.q1.toFixed(1)}<br>Q3: ${d.q3.toFixed(1)}<br>Min: ${d.min.toFixed(1)}<br>Max: ${d.max.toFixed(1)}`)
+            .html(`Outcome status: ${d.status}<br>Median BMI: ${d.median.toFixed(1)}<br>Q1–Q3: ${d.q1.toFixed(1)}–${d.q3.toFixed(1)}<br>Whiskers: ${d.min.toFixed(1)}–${d.max.toFixed(1)}<br>Potential outliers (1.5×IQR rule): ${d.outliers.length}<br>Valid measurements n: ${d.n}`)
             .style("left", (event.pageX + 5) + "px")
             .style("top", (event.pageY - 10) + "px");
         })
         .on("mouseout", function () {
-          d3.select(this).attr("opacity", 0.7);
+          d3.select(this).attr("opacity", 1);
           tooltip.style("opacity", 0);
         });
 
@@ -964,7 +851,7 @@ document.addEventListener("DOMContentLoaded", () => {
           .on("mouseover", function (event, v) {
             d3.select(this).attr("opacity", 1);
             tooltip.style("opacity", 1)
-              .html(`Status: ${d.status}<br>Exotic BMI: ${v.toFixed(1)}`)
+              .html(`Outcome status: ${d.status}<br>Potential outlier under 1.5×IQR rule: BMI ${v.toFixed(1)}<br>Group n: ${d.n}`)
               .style("left", (event.pageX + 5) + "px")
               .style("top", (event.pageY - 10) + "px");
           })
@@ -1000,7 +887,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .text("BMI");
 
     svg.append("text")
-      .attr("x", 330 / 2)
+      .attr("x", 430 / 2)
       .attr("y", 15)
       .attr("text-anchor", "middle")
       .style("font-size", "10px")
@@ -1008,142 +895,22 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // Hàm vẽ biểu đồ tròn theo tiền sử gia đình (Domain 7)
-  function drawFamilyHistoryPieChart(containerId, data, title, ageFilter = "all", statusFilter = "all") {
-    const container = d3.select(`#${containerId}`);
-    if (container.empty() || !data?.length) return;
-
-    let filteredData = data;
-    if (ageFilter !== "all") {
-      filteredData = filteredData.filter(d => {
-        const age = +d.Age;
-        if (isNaN(age)) return false;
-        if (ageFilter === "<16") return age < 16;
-        if (ageFilter === ">80") return age >= 80;
-        const [min, max] = ageFilter.split("-").map(Number);
-        return age >= min && age < max;
-      });
-    }
-    if (statusFilter !== "all") {
-      filteredData = filteredData.filter(d => d["Heart Disease Status"] === statusFilter);
-    }
-
-    const originalData = d3.rollup(
-      filteredData.filter(d => d["Family Heart Disease"] === "Yes" || d["Family Heart Disease"] === "No"),
-      v => {
-        const yesCount = v.filter(d => d["Heart Disease Status"] === "Yes").length;
-        const noCount = v.filter(d => d["Heart Disease Status"] === "No").length;
-        const total = yesCount + noCount;
-        return {
-          Yes: total > 0 ? (yesCount / total * 100) : 0,
-          No: total > 0 ? (noCount / total * 100) : 0,
-          YesCount: yesCount,
-          NoCount: noCount,
-          Total: total
-        };
-      },
-      d => d["Family Heart Disease"]
-    );
-
-    const currentData = Array.from(originalData, ([FamilyHistory, counts]) => ({
-      FamilyHistory,
-      ...counts
-    }));
-
-    const margin = { top: 30, right: -100, bottom: 60, left: 30 };
-    const width = 290 - margin.left - margin.right;
-    const height = 340 - margin.top - margin.bottom;
-
-    container.selectAll("svg").remove();
-    const svg = container
-      .append("svg")
-      .attr("width", 490)
-      .attr("height", 340)
-      .attr("class", "pie_chart-container");
-
-    const g = svg.append("g")
-      .attr("transform", `translate(${margin.left},${margin.top})`);
-
-    d3.select(`.tooltip-${containerId}`).remove();
-    const tooltip = d3.select("body")
-      .append("div")
-      .attr("class", `tooltip tooltip-${containerId}`)
-      .style("opacity", 0);
-
-    if (currentData.length === 0 || currentData.every(d => d.Total === 0)) {
-      g.append("text").attr("x", width / 2).attr("y", height / 2)
-        .attr("text-anchor", "middle").text("Không có dữ liệu hợp lệ để hiển thị.");
-      return;
-    }
-
-    const radius = Math.min(width / 2, height) / 2;
-    const color = d3.scaleOrdinal().domain(["Yes", "No"]).range([VIZ.diseaseYes, VIZ.diseaseNo]);
-    const keys = ["Yes", "No"];
-
-    const pie = d3.pie().sort(null).value(d => d.value);
-    const arc = d3.arc().innerRadius(0).outerRadius(radius - 10);
-    const labelArc = d3.arc().innerRadius(radius - 40).outerRadius(radius - 40);
-
-    const piePositions = [
-      { x: width / 4, y: height / 2, label: "Yes" },
-      { x: 3 * width / 4, y: height / 2, label: "No" }
-    ];
-
-    piePositions.forEach((pos) => {
-      const dataItem = currentData.find(d => d.FamilyHistory === pos.label);
-      if (!dataItem || dataItem.Total === 0) return;
-
-      const pieData = pie(keys.map(key => ({
-        key: key,
-        value: dataItem[key],
-        count: dataItem[key === "Yes" ? "YesCount" : "NoCount"]
-      })));
-
-      const pieGroup = g.append("g").attr("transform", `translate(${pos.x},${pos.y})`);
-
-      pieGroup.selectAll(".arc")
-        .data(pieData)
-        .enter().append("path")
-        .attr("class", "arc")
-        .attr("d", arc)
-        .attr("fill", d => color(d.data.key))
-        .attr("opacity", 0.7)
-        .on("mouseover", function (event, d) {
-          d3.select(this).attr("opacity", 0.9);
-          tooltip.style("opacity", 1)
-            .html(`Status: ${d.data.key === "Yes" ? "Has disease" : "No disease"}<br>Percentage: ${d.data.value.toFixed(1)}%<br>Count: ${d.data.count}`)
-            .style("left", (event.pageX + 5) + "px")
-            .style("top", (event.pageY - 10) + "px");
-        })
-        .on("mouseout", function () {
-          d3.select(this).attr("opacity", 0.7);
-          tooltip.style("opacity", 0);
-        });
-
-      pieGroup.selectAll(".label")
-        .data(pieData)
-        .enter().append("text")
-        .attr("transform", d => `translate(${labelArc.centroid(d)})`)
-        .attr("dy", ".35em")
-        .attr("text-anchor", "middle")
-        .attr("fill", d => d.data.key === "No" ? "#fff" : "#000")
-        .style("font-size", "10px")
-        .style("font-weight", "bold")
-        .text(d => d.data.value.toFixed(1) + "%");
-
-      pieGroup.append("text")
-        .attr("y", radius + 20)
-        .attr("text-anchor", "middle")
-        .attr("font-size", "10px")
-        .attr("font-weight", "bold")
-        .text(pos.label);
+  function drawFamilyHistoryRateChart(containerId, rows) {
+    return window.ChartCommon.renderRateChart(`#${containerId}`, rows, {
+      groupField: "Family Heart Disease",
+      order: ["Yes", "No"],
+      groupLabel: "Recorded family history",
+      title: "Observed heart disease outcome share by family history",
+      subtitle: "Points show recorded Yes share; whiskers show pointwise 95% Wilson intervals",
+      axisLabel: "Observed outcome = Yes (%)",
+      note: "Share = records marked Yes / valid family-history and outcome records. Intervals are nominal, pointwise and unadjusted; results describe this course file.",
+      width: 560,
+      height: 400,
+      rowHeight: 68,
+      margin: { top: 28, right: 132, bottom: 62, left: 104 },
+      maxShare: 0.3,
+      includeTable: false
     });
-
-    svg.append("text")
-      .attr("x", 290 / 2)
-      .attr("y", 15)
-      .attr("text-anchor", "middle")
-      .style("font-size", "10px")
-      .text(title);
   }
 
   // Hàm vẽ biểu đồ histogram (Domain 8)
@@ -1174,14 +941,14 @@ document.addEventListener("DOMContentLoaded", () => {
       }))
       .filter(d => !isNaN(d.Cholesterol) && d.Cholesterol > 0);
 
-    const margin = { top: 30, right: 50, bottom: 60, left: 40 };
-    const width = 500 - margin.left - margin.right;
+    const margin = { top: 30, right: 50, bottom: 60, left: 50 };
+    const width = 490 - margin.left - margin.right;
     const height = 340 - margin.top - margin.bottom;
 
     container.selectAll("svg").remove();
     const svg = container
       .append("svg")
-      .attr("width", 420)
+      .attr("width", 490)
       .attr("height", 340)
       .attr("class", "histogram_chart-container");
 
@@ -1200,13 +967,26 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    const rawExtent = d3.extent(filteredData, d => d.Cholesterol);
-    const cholesterolExtent = [rawExtent[0], 320];
-    const binWidth = 10;
-    const thresholds = d3.range(Math.floor(cholesterolExtent[0]), cholesterolExtent[1] + binWidth, binWidth);
+    const aboveRangeCounts = {
+      Male: filteredData.filter(d => d.Gender === "Male" && d.Cholesterol > 320).length,
+      Female: filteredData.filter(d => d.Gender === "Female" && d.Cholesterol > 320).length
+    };
+    const chartableData = filteredData.filter(d => d.Cholesterol <= 320);
+    if (!chartableData.length) {
+      g.append("text").attr("x", width / 2).attr("y", height / 2)
+        .attr("text-anchor", "middle").text("No valid measurements fall within the plotted range (≤320).");
+      return;
+    }
 
-    const maleData = filteredData.filter(d => d.Gender === "Male");
-    const femaleData = filteredData.filter(d => d.Gender === "Female");
+    const rawExtent = d3.extent(chartableData, d => d.Cholesterol);
+    const binWidth = 10;
+    const domainStart = rawExtent[0] >= 320 ? 310 : Math.floor(rawExtent[0] / binWidth) * binWidth;
+    const cholesterolExtent = [domainStart, 320];
+    const thresholds = d3.range(domainStart, cholesterolExtent[1] + binWidth, binWidth);
+
+    const maleData = chartableData.filter(d => d.Gender === "Male");
+    const femaleData = chartableData.filter(d => d.Gender === "Female");
+    const genderTotals = { Male: maleData.length, Female: femaleData.length };
 
     const maleBins = d3.histogram().value(d => d.Cholesterol).domain(cholesterolExtent).thresholds(thresholds)(maleData);
     const femaleBins = d3.histogram().value(d => d.Cholesterol).domain(cholesterolExtent).thresholds(thresholds)(femaleData);
@@ -1230,7 +1010,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .attr("transform", `translate(0,${height})`)
       .call(d3.axisBottom(x0)
         .tickFormat(d => `${d}-${d + binWidth}`)
-        .tickValues(thresholds.filter(d => d !== 320 && d !== 310)))
+        .tickValues(binData.filter((_, index) => index % Math.max(1, Math.ceil(binData.length / 8)) === 0).map(d => d.x0)))
       .selectAll("text")
       .style("font-size", "7px")
       .attr("transform", "rotate(-30)")
@@ -1262,21 +1042,23 @@ document.addEventListener("DOMContentLoaded", () => {
       .attr("width", x1.bandwidth())
       .attr("height", d => height - y(d.value))
       .attr("fill", d => color(d.key))
-      .attr("opacity", 0.7)
+      .attr("opacity", 1)
       .on("mouseover", function (event, d) {
-        d3.select(this).attr("opacity", 0.9);
+        d3.select(this).attr("opacity", 1);
+        const groupN = genderTotals[d.key] || 0;
+        const withinGenderShare = groupN ? ((d.value / groupN) * 100).toFixed(1) : "—";
         tooltip.style("opacity", 1)
-          .html(`<strong>${d.key}:</strong> ${d.value} people<br><strong>Range:</strong> ${d.x0}–${d.x1} mg/dL`)
+          .html(`<strong>${d.key}</strong><br>Cholesterol bin: ${d.x0}–${d.x1} mg/dL<br>Records in bin: ${d.value}<br>Valid ${d.key} measurements in plotted range n: ${groupN}<br>Within-range share: ${withinGenderShare}%<br>Above 320 and omitted from plot: ${aboveRangeCounts[d.key] || 0}`)
           .style("left", (event.pageX + 5) + "px")
           .style("top", (event.pageY - 10) + "px");
       })
       .on("mouseout", function () {
-        d3.select(this).attr("opacity", 0.7);
+        d3.select(this).attr("opacity", 1);
         tooltip.style("opacity", 0);
       });
 
     svg.append("text")
-      .attr("x", 330 / 2)
+      .attr("x", 490 / 2)
       .attr("y", 15)
       .attr("text-anchor", "middle")
       .style("font-size", "10px")
@@ -1286,6 +1068,17 @@ document.addEventListener("DOMContentLoaded", () => {
   // ================== KPI helpers ==================
   const fmtInt = (n) => n.toLocaleString("en-US");
   const fmt1 = (n) => (isFinite(n) ? n.toFixed(1) : "—");
+
+  function validNumericValues(rows, field) {
+    return rows
+      .map(row => {
+        const raw = row[field];
+        if (raw === null || raw === undefined || String(raw).trim() === "") return null;
+        const value = Number(raw);
+        return Number.isFinite(value) ? value : null;
+      })
+      .filter(value => value !== null);
+  }
 
   // Wilson interval gives a more stable CI for proportions than naive normal approximation.
   function proportionCI(successes, total, z = 1.96) {
@@ -1300,27 +1093,25 @@ document.addEventListener("DOMContentLoaded", () => {
     return { p, low, high, width: high - low };
   }
 
-  // Wald CI for risk difference between two independent proportions.
+  // Newcombe hybrid-score interval combines separate Wilson limits.
+  // It assumes independent, non-overlapping binomial cohorts.
   function riskDifferenceCI(successA, totalA, successB, totalB, z = 1.96) {
     if (!totalA || !totalB) {
-      return { diff: 0, low: 0, high: 0, valid: false };
+      return { diff: NaN, low: NaN, high: NaN, valid: false };
     }
-    const pA = successA / totalA;
-    const pB = successB / totalB;
-    const diff = pA - pB;
-    const se = Math.sqrt((pA * (1 - pA)) / totalA + (pB * (1 - pB)) / totalB);
-    const low = diff - z * se;
-    const high = diff + z * se;
-    return {
-      diff,
-      low,
-      high,
-      valid: Number.isFinite(low) && Number.isFinite(high)
-    };
+    const ciA = proportionCI(successA, totalA, z);
+    const ciB = proportionCI(successB, totalB, z);
+    const diff = ciA.p - ciB.p;
+    const lowerSpread = Math.sqrt((ciA.p - ciA.low) ** 2 + (ciB.high - ciB.p) ** 2);
+    const upperSpread = Math.sqrt((ciA.high - ciA.p) ** 2 + (ciB.p - ciB.low) ** 2);
+    const low = diff - lowerSpread;
+    const high = diff + upperSpread;
+    return { diff, low, high, valid: Number.isFinite(low) && Number.isFinite(high) };
   }
 
   function matchAgeFilter(age, ageFilter) {
     if (ageFilter === "all") return true;
+    if (age === null || age === undefined || String(age).trim() === "") return false;
     const value = +age;
     if (Number.isNaN(value)) return false;
     if (ageFilter === "<16") return value < 16;
@@ -1340,7 +1131,6 @@ document.addEventListener("DOMContentLoaded", () => {
       const smoking = normalizeSmoking(d.Smoking);
       return (
         matchAgeFilter(d.Age, filters.age) &&
-        (filters.status === "all" || d["Heart Disease Status"] === filters.status) &&
         (filters.gender === "all" || d.Gender === filters.gender) &&
         (filters.smoking === "all" || smoking === filters.smoking)
       );
@@ -1349,19 +1139,39 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function updateKpis(filtered) {
     const total = filtered.length;
-    const yesCount = filtered.filter(d => d["Heart Disease Status"] === "Yes").length;
-    const rate = total ? (yesCount / total) * 100 : 0;
-    const cholVals = filtered
-      .map(d => +d["Cholesterol Level"])
-      .filter(v => !Number.isNaN(v) && v > 0);
+    const outcomeRows = filtered.filter(d => ["Yes", "No"].includes(d["Heart Disease Status"]));
+    const yesCount = outcomeRows.filter(d => d["Heart Disease Status"] === "Yes").length;
+    const rate = outcomeRows.length ? (yesCount / outcomeRows.length) * 100 : NaN;
+    const cholVals = validNumericValues(filtered, "Cholesterol Level").filter(v => v > 0);
     const avgChol = cholVals.length ? d3.mean(cholVals) : NaN;
 
     const elTotal = document.getElementById("kpi-total");
     const elRate = document.getElementById("kpi-rate");
+    const elRateN = document.getElementById("kpi-rate-n");
     const elChol = document.getElementById("kpi-chol");
+    const elCholN = document.getElementById("kpi-chol-n");
     if (elTotal) elTotal.textContent = fmtInt(total);
-    if (elRate) elRate.textContent = fmt1(rate) + "%";
+    if (elRate) elRate.textContent = Number.isFinite(rate) ? fmt1(rate) + "%" : "—";
+    if (elRateN) elRateN.textContent = `Outcome n=${fmtInt(outcomeRows.length)}`;
     if (elChol) elChol.textContent = fmt1(avgChol) + " mg/dL";
+    if (elCholN) elCholN.textContent = `Valid n=${fmtInt(cholVals.length)}`;
+  }
+
+  function setInsightCard(card, question, finding, evidence, caveat) {
+    if (!card) return;
+    const content = [
+      ["insight-question", question],
+      ["insight-finding", finding],
+      ["insight-evidence", evidence],
+      ["insight-caveat", caveat]
+    ];
+    card.replaceChildren();
+    content.forEach(([className, text]) => {
+      const line = document.createElement(className === "insight-finding" ? "strong" : "span");
+      line.className = className;
+      line.textContent = text;
+      card.appendChild(line);
+    });
   }
 
   function updateInsights(filtered) {
@@ -1370,131 +1180,153 @@ document.addEventListener("DOMContentLoaded", () => {
     const insight3 = document.getElementById("insight-3");
 
     if (!filtered.length) {
-      if (insight1) insight1.textContent = "No data for current filters. Try broadening conditions.";
-      if (insight2) insight2.textContent = "Tip: Reset filters to view complete population patterns.";
-      if (insight3) insight3.textContent = "No risk insight can be computed with an empty cohort.";
+      setInsightCard(insight1, "Age pattern", "No records in this cohort.", "No numerator, denominator, or interval can be calculated.", "Broaden the filters to view the file's descriptive summaries.");
+      setInsightCard(insight2, "Smoking comparison", "No records in this cohort.", "No group comparison is available.", "Broaden the filters to view the file's descriptive summaries.");
+      setInsightCard(insight3, "Cholesterol comparison", "No records in this cohort.", "No valid measurements are available.", "Broaden the filters to view the file's descriptive summaries.");
       return;
     }
 
+    const ageRows = filtered.filter(d =>
+      d.Age !== null && d.Age !== undefined && String(d.Age).trim() !== "" && Number.isFinite(Number(d.Age)) && ["Yes", "No"].includes(d["Heart Disease Status"])
+    );
     const byAge = d3.rollup(
-      filtered,
+      ageRows,
       v => {
         const yes = v.filter(d => d["Heart Disease Status"] === "Yes").length;
-        return v.length ? (yes / v.length) * 100 : 0;
+        return { n: v.length, yes, rate: v.length ? (yes / v.length) * 100 : 0 };
       },
       d => {
-        const a = +d.Age;
+        const a = Number(d.Age);
         if (a < 16) return "<16";
-        if (a >= 80) return ">80";
+        if (a >= 80) return "80+";
         const bins = [16, 24, 32, 40, 48, 56, 64, 72, 80];
         for (let i = 0; i < bins.length - 1; i++) {
           if (a >= bins[i] && a < bins[i + 1]) return `${bins[i]}-${bins[i + 1]}`;
         }
-        return ">80";
+        return "80+";
       }
     );
 
-    const bestAge = Array.from(byAge.entries()).sort((a, b) => b[1] - a[1])[0];
+    const ageRanking = Array.from(byAge.entries()).sort((a, b) => b[1].rate - a[1].rate || b[1].n - a[1].n);
+    const bestAge = ageRanking[0];
+    const nextAge = ageRanking[1];
 
-    const smoker = filtered.filter(d => normalizeSmoking(d.Smoking) === "Yes");
-    const nonsmoker = filtered.filter(d => normalizeSmoking(d.Smoking) === "No");
+    const smokingRows = filtered.filter(d => ["Yes", "No"].includes(d["Heart Disease Status"]) && ["Yes", "No"].includes(normalizeSmoking(d.Smoking)));
+    const smoker = smokingRows.filter(d => normalizeSmoking(d.Smoking) === "Yes");
+    const nonsmoker = smokingRows.filter(d => normalizeSmoking(d.Smoking) === "No");
     const smokerRate = smoker.length
       ? (smoker.filter(d => d["Heart Disease Status"] === "Yes").length / smoker.length) * 100
-      : 0;
+      : NaN;
     const nonSmokerRate = nonsmoker.length
       ? (nonsmoker.filter(d => d["Heart Disease Status"] === "Yes").length / nonsmoker.length) * 100
-      : 0;
+      : NaN;
+    const smokerYes = smoker.filter(d => d["Heart Disease Status"] === "Yes").length;
+    const nonSmokerYes = nonsmoker.filter(d => d["Heart Disease Status"] === "Yes").length;
+    const smokingCI = riskDifferenceCI(smokerYes, smoker.length, nonSmokerYes, nonsmoker.length);
 
-    const cholYes = filtered
-      .filter(d => d["Heart Disease Status"] === "Yes")
-      .map(d => +d["Cholesterol Level"])
-      .filter(v => !Number.isNaN(v));
-    const cholNo = filtered
-      .filter(d => d["Heart Disease Status"] === "No")
-      .map(d => +d["Cholesterol Level"])
-      .filter(v => !Number.isNaN(v));
+    const cholYes = validNumericValues(
+      filtered.filter(d => d["Heart Disease Status"] === "Yes"),
+      "Cholesterol Level"
+    ).filter(value => value > 0);
+    const cholNo = validNumericValues(
+      filtered.filter(d => d["Heart Disease Status"] === "No"),
+      "Cholesterol Level"
+    ).filter(value => value > 0);
 
-    const meanYes = cholYes.length ? d3.mean(cholYes) : 0;
-    const meanNo = cholNo.length ? d3.mean(cholNo) : 0;
-    const delta = meanYes - meanNo;
+    const meanYes = cholYes.length ? d3.mean(cholYes) : NaN;
+    const meanNo = cholNo.length ? d3.mean(cholNo) : NaN;
+    const cholesterolGap = Number.isFinite(meanYes) && Number.isFinite(meanNo) ? meanYes - meanNo : NaN;
 
-    if (insight1) {
-      insight1.textContent = bestAge
-        ? `Highest risk age bin: ${bestAge[0]} (${bestAge[1].toFixed(1)}% Heart Disease).`
-        : "Age bin insight unavailable for this filter set.";
+    if (bestAge) {
+      const ci = proportionCI(bestAge[1].yes, bestAge[1].n);
+      setInsightCard(
+        insight1,
+        "Age pattern · active cohort",
+        `${bestAge[0]} has the highest observed Yes share among the populated age bands (${bestAge[1].rate.toFixed(1)}%).`,
+        `${bestAge[1].yes}/${bestAge[1].n} records · 95% Wilson CI ${(ci.low * 100).toFixed(1)}–${(ci.high * 100).toFixed(1)}%${nextAge ? ` · next band ${nextAge[0]}: ${nextAge[1].rate.toFixed(1)}% (gap ${(bestAge[1].rate - nextAge[1].rate).toFixed(2)} pp)` : ""}`,
+        `Exploratory rank across ${ageRanking.length} populated bands; intervals are pointwise and unadjusted. This does not establish an age trend or causal relationship.`
+      );
+    } else {
+      setInsightCard(insight1, "Age pattern · active cohort", "No valid age records.", "The age denominator is 0.", "Broaden the filters to view this summary.");
     }
 
-    if (insight2) {
-      insight2.textContent = `Smoking risk contrast: Smoker ${smokerRate.toFixed(1)}% vs Non-smoker ${nonSmokerRate.toFixed(1)}%.`;
+    if (smoker.length && nonsmoker.length && smokingCI.valid) {
+      const gap = smokerRate - nonSmokerRate;
+      const crossesZero = smokingCI.low <= 0 && smokingCI.high >= 0;
+      setInsightCard(
+        insight2,
+        "Smoking comparison · active cohort",
+        `Yes-share difference: ${gap >= 0 ? "+" : ""}${gap.toFixed(1)} percentage points.`,
+        `Smokers ${smokerYes}/${smoker.length} (${smokerRate.toFixed(1)}%) · non-smokers ${nonSmokerYes}/${nonsmoker.length} (${nonSmokerRate.toFixed(1)}%) · 95% Newcombe CI ${(smokingCI.low * 100).toFixed(1)} to ${(smokingCI.high * 100).toFixed(1)} pp`,
+        `${crossesZero ? "Interval includes zero." : "Interval excludes zero."} Unadjusted and descriptive; sampling design is unknown.`
+      );
+    } else {
+      setInsightCard(insight2, "Smoking comparison · active cohort", "Both smoking groups are needed.", `Smokers n=${smoker.length} · non-smokers n=${nonsmoker.length}`, "The difference interval is unavailable for an empty group.");
     }
 
-    if (insight3) {
-      insight3.textContent = `Cholesterol gap (Yes - No): ${delta.toFixed(1)} mg/dL (${meanYes.toFixed(1)} vs ${meanNo.toFixed(1)}).`;
+    if (Number.isFinite(cholesterolGap)) {
+      setInsightCard(
+        insight3,
+        "Cholesterol · active cohort",
+        `Mean gap (Yes − No): ${cholesterolGap >= 0 ? "+" : ""}${cholesterolGap.toFixed(1)} mg/dL.`,
+        `Status Yes ${meanYes.toFixed(1)} mg/dL (n=${cholYes.length}) · Status No ${meanNo.toFixed(1)} mg/dL (n=${cholNo.length})`,
+        "Uses non-missing measurements; no uncertainty interval is estimated for these means."
+      );
+    } else {
+      setInsightCard(insight3, "Cholesterol · active cohort", "Both outcome groups need valid measurements.", `Status Yes n=${cholYes.length} · Status No n=${cholNo.length}`, "The mean difference is unavailable for an empty group.");
     }
   }
 
   function updateBenchmarks(filtered) {
     const elSample = document.getElementById("benchmark-sample");
-    const elPrev = document.getElementById("benchmark-prevalence");
-    const elGap = document.getElementById("benchmark-risk-gap");
-    const elConf = document.getElementById("benchmark-confidence");
+    const elOutcomeShare = document.getElementById("benchmark-outcome-share");
+    const elSmokingGap = document.getElementById("benchmark-smoking-gap");
     const elNote = document.getElementById("benchmark-note");
 
-    if (!elSample || !elPrev || !elGap || !elConf || !elNote) return;
+    if (!elSample || !elOutcomeShare || !elSmokingGap || !elNote) return;
 
     if (!filtered.length) {
       elSample.textContent = "0 records";
-      elPrev.textContent = "-";
-      elGap.textContent = "-";
-      elConf.textContent = "Low";
-      elConf.className = "benchmark-badge low";
-      elNote.textContent = "No records match current filters. Reset filters for stronger evidence.";
+      elOutcomeShare.textContent = "-";
+      elSmokingGap.textContent = "-";
+      const elWidth = document.getElementById("benchmark-ci-width");
+      if (elWidth) elWidth.textContent = "-";
+      elNote.textContent = "No records match current filters. Widen the filters to view descriptive statistics.";
       return;
     }
 
     const total = filtered.length;
-    const yes = filtered.filter(d => d["Heart Disease Status"] === "Yes").length;
-    const prevalence = total ? (yes / total) * 100 : 0;
-    const prevalenceCI = proportionCI(yes, total);
+    const outcomeRows = filtered.filter(d => ["Yes", "No"].includes(d["Heart Disease Status"]));
+    const yes = outcomeRows.filter(d => d["Heart Disease Status"] === "Yes").length;
+    const observedShare = outcomeRows.length ? (yes / outcomeRows.length) * 100 : NaN;
+    const observedShareCI = proportionCI(yes, outcomeRows.length);
 
-    const smokers = filtered.filter(d => normalizeSmoking(d.Smoking) === "Yes");
-    const nonsmokers = filtered.filter(d => normalizeSmoking(d.Smoking) === "No");
+    const smokers = outcomeRows.filter(d => normalizeSmoking(d.Smoking) === "Yes");
+    const nonsmokers = outcomeRows.filter(d => normalizeSmoking(d.Smoking) === "No");
     const smokerYes = smokers.filter(d => d["Heart Disease Status"] === "Yes").length;
     const nonSmokerYes = nonsmokers.filter(d => d["Heart Disease Status"] === "Yes").length;
-    const smokerRate = smokers.length
-      ? (smokerYes / smokers.length) * 100
-      : 0;
-    const nonSmokerRate = nonsmokers.length
-      ? (nonSmokerYes / nonsmokers.length) * 100
-      : 0;
-    const riskGapCI = riskDifferenceCI(smokerYes, smokers.length, nonSmokerYes, nonsmokers.length);
-    const gap = smokerRate - nonSmokerRate;
+    const smokerRate = smokers.length ? (smokerYes / smokers.length) * 100 : NaN;
+    const nonSmokerRate = nonsmokers.length ? (nonSmokerYes / nonsmokers.length) * 100 : NaN;
+    const smokingDifferenceCI = riskDifferenceCI(smokerYes, smokers.length, nonSmokerYes, nonsmokers.length);
+    const smokingGap = Number.isFinite(smokerRate) && Number.isFinite(nonSmokerRate)
+      ? smokerRate - nonSmokerRate
+      : NaN;
+    const ciWidthPct = outcomeRows.length ? observedShareCI.width * 100 : NaN;
 
-    let confidence = "Low";
-    let confClass = "benchmark-badge low";
-    const ciWidthPct = prevalenceCI.width * 100;
-    if (total >= 3000 && ciWidthPct <= 3) {
-      confidence = "High";
-      confClass = "benchmark-badge";
-    } else if (total >= 1000 && ciWidthPct <= 6) {
-      confidence = "Medium";
-      confClass = "benchmark-badge medium";
-    }
-
-    const direction = gap > 0 ? "higher" : (gap < 0 ? "lower" : "equal");
-
-    elSample.textContent = `${fmtInt(total)} records`;
-    elPrev.textContent = `${prevalence.toFixed(1)}% (95% CI ${
-      (prevalenceCI.low * 100).toFixed(1)
-    }-${(prevalenceCI.high * 100).toFixed(1)})`;
-    elGap.textContent = riskGapCI.valid
-      ? `${Math.abs(gap).toFixed(1)} pts (${direction}; 95% CI ${
-        (riskGapCI.low * 100).toFixed(1)
-      } to ${(riskGapCI.high * 100).toFixed(1)})`
-      : `${Math.abs(gap).toFixed(1)} pts (${direction})`;
-    elConf.textContent = confidence;
-    elConf.className = confClass;
-    elNote.textContent = `Smoker risk ${smokerRate.toFixed(1)}% vs non-smoker ${nonSmokerRate.toFixed(1)}% in current filtered cohort. Cohort prevalence CI width: ${ciWidthPct.toFixed(1)} pts.`;
+    elSample.textContent = `${fmtInt(total)} records (${fmtInt(outcomeRows.length)} with known outcome)`;
+    elOutcomeShare.textContent = Number.isFinite(observedShare)
+      ? `${observedShare.toFixed(1)}% (95% CI ${
+        (observedShareCI.low * 100).toFixed(1)
+      }–${(observedShareCI.high * 100).toFixed(1)}%)`
+      : "Not available";
+    elSmokingGap.textContent = smokingDifferenceCI.valid
+      ? `${smokingGap.toFixed(1)} pp (smoker − non-smoker; 95% Newcombe-Wilson CI ${(smokingDifferenceCI.low * 100).toFixed(1)} to ${(smokingDifferenceCI.high * 100).toFixed(1)} pp)`
+      : "Not available for one or both groups";
+    const elWidth = document.getElementById("benchmark-ci-width");
+    if (elWidth) elWidth.textContent = Number.isFinite(ciWidthPct) ? `${ciWidthPct.toFixed(1)} percentage points` : "Not available";
+    const smokerText = Number.isFinite(smokerRate) ? `${smokerRate.toFixed(1)}% (n=${smokers.length})` : "not available";
+    const nonSmokerText = Number.isFinite(nonSmokerRate) ? `${nonSmokerRate.toFixed(1)}% (n=${nonsmokers.length})` : "not available";
+    elNote.textContent = `* Wilson/Newcombe-Wilson intervals assume independent binomial sampling. Descriptive, unadjusted comparison: smoker ${smokerText} vs non-smoker ${nonSmokerText}. The dataset sampling design and target population are undocumented.`;
   }
 
   function updateTrustPanel(fullData, filtered) {
@@ -1503,32 +1335,313 @@ document.addEventListener("DOMContentLoaded", () => {
     const elMissing = document.getElementById("trust-missing");
     const elUpdated = document.getElementById("trust-updated");
     const elNote = document.getElementById("trust-note");
+    const elFieldQuality = document.getElementById("trust-field-quality");
     if (!elSource || !elCount || !elMissing || !elUpdated || !elNote) return;
 
     const totalFull = fullData.length || 0;
     const totalFiltered = filtered.length || 0;
-    const keyFields = ["Age", "Gender", "Heart Disease Status", "Cholesterol Level", "Smoking"];
-
-    let missingCounter = 0;
-    keyFields.forEach(field => {
-      fullData.forEach(row => {
-        const val = row[field];
-        if (val === undefined || val === null || `${val}`.trim() === "") {
-          missingCounter += 1;
-        }
-      });
-    });
-
-    const denominator = totalFull * keyFields.length;
-    const missingRate = denominator ? (missingCounter / denominator) * 100 : 0;
+    const outcomeField = "Heart Disease Status";
+    const predictorFields = fullData.length
+      ? Object.keys(fullData[0]).filter(field => field !== outcomeField)
+      : [];
+    const quality = predictorFields.map(field => {
+      const missing = fullData.reduce((count, row) => {
+        const value = row[field];
+        return count + (value === undefined || value === null || String(value).trim() === "" ? 1 : 0);
+      }, 0);
+      return { field, missing, rate: totalFull ? (missing / totalFull) * 100 : 0 };
+    }).sort((a, b) => b.missing - a.missing || a.field.localeCompare(b.field));
+    const missingCells = quality.reduce((sum, item) => sum + item.missing, 0);
+    const denominator = totalFull * predictorFields.length;
+    const missingRate = denominator ? (missingCells / denominator) * 100 : 0;
 
     elSource.textContent = "Preprocessing_project_heart_disease.csv";
     elCount.textContent = `${fmtInt(totalFiltered)} / ${fmtInt(totalFull)}`;
-    elMissing.textContent = `${missingRate.toFixed(2)}%`;
+    elMissing.textContent = `${fmtInt(missingCells)} / ${fmtInt(denominator)} cells (${missingRate.toFixed(2)}%)`;
     elUpdated.textContent = new Date().toLocaleString("en-GB", { hour12: false });
-    elNote.textContent = totalFiltered < 300
-      ? "Cohort is narrow; interpret findings carefully and validate against larger samples."
-      : "Filter-adjusted cohort is sufficiently broad for directional exploration.";
+    const knownOutcomes = fullData.filter(row => ["Yes", "No"].includes(row[outcomeField]));
+    const outcomeYes = knownOutcomes.filter(row => row[outcomeField] === "Yes").length;
+    const outcomeShare = knownOutcomes.length ? (outcomeYes / knownOutcomes.length) * 100 : NaN;
+    const outcomeShareText = Number.isFinite(outcomeShare) ? `${outcomeShare.toFixed(1)}%` : "unavailable";
+    elNote.replaceChildren();
+    const sourceText = document.createTextNode("Possible source match: ");
+    const sourceLink = document.createElement("a");
+    sourceLink.href = "https://www.kaggle.com/datasets/oktayrdeki/heart-disease";
+    sourceLink.target = "_blank";
+    sourceLink.rel = "noopener noreferrer";
+    sourceLink.textContent = "Kaggle Heart Disease by Oktay Rdeki";
+    const scopeText = document.createTextNode(
+      ` (shared schema and missing counts match; row-level identity is unverified). Original population, collection period, sampling frame, outcome definition, measurement units, and reuse terms are undocumented. The ${outcomeShareText} Yes share describes this course file; it is not an established population estimate.`
+    );
+    elNote.append(sourceText, sourceLink, scopeText);
+
+    if (elFieldQuality) {
+      const table = document.createElement("table");
+      table.className = "quality-table";
+      const caption = document.createElement("caption");
+      caption.textContent = `Missing predictor values across ${fmtInt(totalFull)} source records`;
+      table.appendChild(caption);
+      const thead = document.createElement("thead");
+      const headRow = document.createElement("tr");
+      ["Field", "Missing", "% records"].forEach(label => {
+        const th = document.createElement("th");
+        th.scope = "col";
+        th.textContent = label;
+        headRow.appendChild(th);
+      });
+      thead.appendChild(headRow);
+      table.appendChild(thead);
+      const tbody = document.createElement("tbody");
+      quality.forEach(item => {
+        const row = document.createElement("tr");
+        [item.field, fmtInt(item.missing), `${item.rate.toFixed(2)}%`].forEach(value => {
+          const td = document.createElement("td");
+          td.textContent = value;
+          row.appendChild(td);
+        });
+        tbody.appendChild(row);
+      });
+      table.appendChild(tbody);
+      elFieldQuality.replaceChildren(table);
+    }
+  }
+
+  function buildAccessibleChartTable(chartId, rows) {
+    const knownOutcome = rows.filter(row => ["Yes", "No"].includes(row["Heart Disease Status"]));
+    if (!rows.length) {
+      return { caption: "No valid records are available in the active cohort.", headers: [], rows: [] };
+    }
+    const getAgeBand = value => {
+      if (value === null || value === undefined || String(value).trim() === "") return null;
+      const age = Number(value);
+      if (!Number.isFinite(age)) return null;
+      if (age < 16) return "<16";
+      if (age >= 80) return "80+";
+      const lower = [16, 24, 32, 40, 48, 56, 64, 72];
+      const start = lower.findIndex((min, index) => age >= min && age < (lower[index + 1] ?? 80));
+      return start >= 0 ? `${lower[start]}-${lower[start] + 8}` : null;
+    };
+    const categorySummary = (field, categories, normalize = value => value) => {
+      const values = categories.map(category => {
+        const group = knownOutcome.filter(row => normalize(row[field]) === category);
+        const yes = group.filter(row => row["Heart Disease Status"] === "Yes").length;
+        const no = group.length - yes;
+        const ci = proportionCI(yes, group.length);
+        return [
+          category,
+          fmtInt(yes),
+          fmtInt(no),
+          group.length ? `${((yes / group.length) * 100).toFixed(1)}%` : "—",
+          group.length ? `${(ci.low * 100).toFixed(1)}–${(ci.high * 100).toFixed(1)}%` : "—",
+          fmtInt(group.length)
+        ];
+      });
+      return { headers: ["Group", "Status Yes", "Status No", "Yes share", "Pointwise 95% Wilson CI", "Valid n"], rows: values };
+    };
+    const numericSummary = (field, byStatus, statistic) => ({
+      headers: ["Outcome group", ...statistic.headers, "Valid n"],
+      rows: ["Yes", "No"].map(status => {
+        const values = validNumericValues(byStatus(status), field).filter(value => value > 0).sort(d3.ascending);
+        return [status, ...statistic.values(values), fmtInt(values.length)];
+      })
+    });
+
+    if (chartId === "chart1") {
+      const bands = ["<16", "16-24", "24-32", "32-40", "40-48", "48-56", "56-64", "64-72", "72-80", "80+"];
+      const ageEligible = knownOutcome.filter(row => getAgeBand(row.Age));
+      const grouped = d3.rollup(
+        ageEligible,
+        group => ({
+          yes: group.filter(row => row["Heart Disease Status"] === "Yes").length,
+          no: group.filter(row => row["Heart Disease Status"] === "No").length
+        }),
+        row => getAgeBand(row.Age)
+      );
+      return {
+        caption: `Outcome counts by age band · valid age and outcome n=${fmtInt(ageEligible.length)} · Wilson intervals are nominal, pointwise, and unadjusted`,
+        headers: ["Age band", "Status Yes", "Status No", "Observed Yes share", "Pointwise 95% Wilson CI", "Valid n"],
+        rows: bands.map(band => {
+          const values = grouped.get(band) || { yes: 0, no: 0 };
+          const n = values.yes + values.no;
+          const ci = proportionCI(values.yes, n);
+          return [
+            band,
+            fmtInt(values.yes),
+            fmtInt(values.no),
+            n ? `${(values.yes / n * 100).toFixed(1)}%` : "—",
+            n ? `${(ci.low * 100).toFixed(1)}–${(ci.high * 100).toFixed(1)}%` : "—",
+            fmtInt(n)
+          ];
+        })
+      };
+    }
+    if (chartId === "chart2") return { caption: "Observed Yes share by gender · Wilson intervals are nominal, pointwise, and unadjusted", ...categorySummary("Gender", ["Male", "Female"]) };
+    if (chartId === "chart3") return { caption: "Outcome counts by smoking group · Wilson intervals are nominal, pointwise, and unadjusted", ...categorySummary("Smoking", ["Yes", "No"], normalizeSmoking) };
+    if (chartId === "chart4") return { caption: "Outcome counts by exercise group · Wilson intervals are nominal, pointwise, and unadjusted", ...categorySummary("Exercise Habits", ["High", "Medium", "Low"]) };
+    if (chartId === "chart5") {
+      return {
+        caption: `Mean cholesterol among records with valid measurements · sample SD is descriptive; valid n is shown per outcome group`,
+        ...numericSummary("Cholesterol Level", status => knownOutcome.filter(row => row["Heart Disease Status"] === status), {
+          headers: ["Mean cholesterol (mg/dL)", "Sample SD (mg/dL)"],
+          values: values => values.length
+            ? [d3.mean(values).toFixed(1), Number.isFinite(d3.deviation(values)) ? d3.deviation(values).toFixed(1) : "—"]
+            : ["—", "—"]
+        })
+      };
+    }
+    if (chartId === "chart6") {
+      return {
+        caption: `BMI distribution by outcome · active cohort n=${fmtInt(rows.length)}`,
+        ...numericSummary("BMI", status => knownOutcome.filter(row => row["Heart Disease Status"] === status), {
+          headers: ["Q1 BMI", "Median BMI", "Q3 BMI"],
+          values: values => values.length
+            ? [d3.quantile(values, 0.25).toFixed(1), d3.quantile(values, 0.5).toFixed(1), d3.quantile(values, 0.75).toFixed(1)]
+            : ["—", "—", "—"]
+        })
+      };
+    }
+    if (chartId === "chart7") return { caption: "Observed Yes share by recorded family-history group · Wilson intervals are nominal, pointwise, and unadjusted", ...categorySummary("Family Heart Disease", ["Yes", "No"]) };
+    if (chartId === "chart8") {
+      const cholesterol = rows
+        .filter(row => ["Male", "Female"].includes(row.Gender))
+        .map(row => ({ gender: row.Gender, value: Number(row["Cholesterol Level"]) }))
+        .filter(row => Number.isFinite(row.value) && row.value > 0);
+      if (!cholesterol.length) return { caption: `Cholesterol counts by 10 mg/dL bin · active cohort n=${fmtInt(rows.length)}`, headers: ["Bin (mg/dL)", "Male", "Female"], rows: [] };
+      const maleN = cholesterol.filter(row => row.gender === "Male").length;
+      const femaleN = cholesterol.filter(row => row.gender === "Female").length;
+      const chartable = cholesterol.filter(row => row.value <= 320);
+      const bins = [];
+      if (chartable.length) {
+        const minimum = d3.min(chartable, row => row.value);
+        const domainStart = minimum >= 320 ? 310 : Math.floor(minimum / 10) * 10;
+        const thresholds = d3.range(domainStart, 321, 10);
+        const histogram = d3.histogram().value(row => row.value).domain([domainStart, 320]).thresholds(thresholds);
+        const maleBins = histogram(chartable.filter(row => row.gender === "Male"));
+        const femaleBins = histogram(chartable.filter(row => row.gender === "Female"));
+        maleBins.forEach((maleBin, index) => {
+          const lower = maleBin.x0;
+          const upper = maleBin.x1;
+          const labelLower = Number.isInteger(lower) ? lower : lower.toFixed(1);
+          const labelUpper = Number.isInteger(upper) ? upper : upper.toFixed(1);
+          bins.push([`${labelLower}–${labelUpper}`, fmtInt(maleBin.length), fmtInt(femaleBins[index].length)]);
+        });
+      }
+      const aboveRange = cholesterol.filter(row => row.value > 320);
+      if (aboveRange.length) {
+        bins.push(["Above 320 · outside plotted range", fmtInt(aboveRange.filter(row => row.gender === "Male").length), fmtInt(aboveRange.filter(row => row.gender === "Female").length)]);
+      }
+      return { caption: `Cholesterol counts by 10 mg/dL bin · valid male n=${fmtInt(maleN)}, female n=${fmtInt(femaleN)}; values above 320 are listed outside the plotted range`, headers: ["Bin (mg/dL)", "Male", "Female"], rows: bins };
+    }
+    return { caption: "Chart data", headers: ["Value"], rows: [] };
+  }
+
+  function renderAccessibleChartTable(rows) {
+    const select = document.getElementById("accessible-chart-select");
+    const target = document.getElementById("chart-data-table");
+    if (!select || !target) return;
+    const model = buildAccessibleChartTable(select.value, rows);
+    target.replaceChildren();
+    if (!model.rows.length) {
+      const empty = document.createElement("p");
+      empty.className = "chart-data-empty";
+      empty.setAttribute("role", "status");
+      empty.textContent = "No valid records are available for this chart in the active cohort.";
+      target.appendChild(empty);
+      return;
+    }
+
+    const table = document.createElement("table");
+    table.className = "chart-data-table";
+    const caption = document.createElement("caption");
+    caption.textContent = model.caption;
+    table.appendChild(caption);
+    const thead = document.createElement("thead");
+    const header = document.createElement("tr");
+    model.headers.forEach(label => {
+      const th = document.createElement("th");
+      th.scope = "col";
+      th.textContent = label;
+      header.appendChild(th);
+    });
+    thead.appendChild(header);
+    table.appendChild(thead);
+    const tbody = document.createElement("tbody");
+    model.rows.forEach(values => {
+      const row = document.createElement("tr");
+      values.forEach((value, index) => {
+        const cell = document.createElement(index === 0 ? "th" : "td");
+        if (index === 0) cell.scope = "row";
+        cell.textContent = value;
+        row.appendChild(cell);
+      });
+      tbody.appendChild(row);
+    });
+    table.appendChild(tbody);
+    target.appendChild(table);
+  }
+
+  function renderChartLegends() {
+    const legends = {
+      chart1: [
+        { label: "Heart Disease: Yes", color: VIZ.diseaseYes },
+        { label: "Heart Disease: No", color: VIZ.diseaseNo }
+      ],
+      chart3: [
+        { label: "Heart Disease: Yes", color: VIZ.diseaseYes },
+        { label: "Heart Disease: No", color: VIZ.diseaseNo }
+      ],
+      chart4: [
+        { label: "Heart Disease: Yes", color: VIZ.diseaseYes },
+        { label: "Heart Disease: No", color: VIZ.diseaseNo }
+      ],
+      chart5: [
+        { label: "Heart Disease: Yes", color: VIZ.diseaseYes },
+        { label: "Heart Disease: No", color: VIZ.diseaseNo }
+      ],
+      chart6: [
+        { label: "Heart Disease: Yes", color: VIZ.diseaseYes },
+        { label: "Heart Disease: No", color: VIZ.diseaseNo }
+      ],
+      chart8: [
+        { label: "Male", color: VIZ.genderMale },
+        { label: "Female", color: VIZ.genderFemale }
+      ]
+    };
+
+    ["chart2", "chart7"].forEach(chartId => {
+      document.querySelector(`#${chartId} .dashboard-legend`)?.remove();
+    });
+
+    Object.entries(legends).forEach(([chartId, items]) => {
+      const chart = document.getElementById(chartId);
+      const svg = chart?.querySelector("svg");
+      if (!chart || !svg) return;
+
+      const svgWidth = Number(svg.getAttribute("width"));
+      const svgHeight = Number(svg.getAttribute("height"));
+      if (svgWidth > 0 && svgHeight > 0) {
+        svg.setAttribute("viewBox", `0 0 ${svgWidth} ${svgHeight}`);
+        svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
+      }
+
+      chart.querySelector(".dashboard-legend")?.remove();
+      const legend = document.createElement("div");
+      legend.className = "dashboard-legend";
+      legend.setAttribute("aria-label", "Chart legend");
+      items.forEach(item => {
+        const entry = document.createElement("span");
+        entry.className = "dashboard-legend-item";
+        const swatch = document.createElement("span");
+        swatch.className = "dashboard-legend-swatch";
+        swatch.style.backgroundColor = item.color;
+        swatch.setAttribute("aria-hidden", "true");
+        const label = document.createElement("span");
+        label.textContent = item.label;
+        entry.append(swatch, label);
+        legend.appendChild(entry);
+      });
+      chart.insertBefore(legend, svg);
+    });
   }
 
   function renderAll(data, filters) {
@@ -1540,11 +1653,23 @@ document.addEventListener("DOMContentLoaded", () => {
     updateTrustPanel(data, filtered);
 
     charts.forEach(chart => {
+      const chartElement = document.getElementById(chart.id);
+      if (!chartElement) return;
+      chartElement.querySelector(".chart-empty-state")?.remove();
+      if (!filtered.length) {
+        chartElement.querySelectorAll("svg, .dashboard-legend, .chart-method-note").forEach(node => node.remove());
+        const emptyState = document.createElement("p");
+        emptyState.className = "chart-empty-state";
+        emptyState.setAttribute("role", "status");
+        emptyState.textContent = "No records match the active filters.";
+        chartElement.appendChild(emptyState);
+        return;
+      }
       try {
         if (chart.type === "bar") {
           drawBarChart(chart.id, filtered, chart.title, "all", "all");
-        } else if (chart.type === "pie") {
-          drawPieChart(chart.id, filtered, chart.title, "all", "all");
+        } else if (chart.type === "genderRate") {
+          drawGenderRateChart(chart.id, filtered);
         } else if (chart.type === "groupedBar") {
           drawGroupedBarChart(chart.id, filtered, chart.title, "all", "all");
         } else if (chart.type === "stackedBar") {
@@ -1553,8 +1678,8 @@ document.addEventListener("DOMContentLoaded", () => {
           drawCholesterolBarChart(chart.id, filtered, chart.title, "all", "all");
         } else if (chart.type === "boxPlot") {
           drawBoxPlotChart(chart.id, filtered, chart.title, "all", "all");
-        } else if (chart.type === "familyHistoryPie") {
-          drawFamilyHistoryPieChart(chart.id, filtered, chart.title, "all", "all");
+        } else if (chart.type === "familyHistoryRate") {
+          drawFamilyHistoryRateChart(chart.id, filtered);
         } else if (chart.type === "histogram") {
           drawHistogramChart(chart.id, filtered, chart.title, "all", "all");
         }
@@ -1563,14 +1688,27 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
 
+    renderChartLegends();
+    renderAccessibleChartTable(filtered);
+
     // Accessibility baseline: mark each rendered chart SVG as an image with readable label.
     document.querySelectorAll(".chart").forEach(chartEl => {
       const titleEl = chartEl.querySelector("h3");
       const svgEl = chartEl.querySelector("svg");
       if (!svgEl) return;
       const title = titleEl ? titleEl.textContent.trim() : "Heart disease chart";
+      const descriptions = {
+        chart1: "Grouped bars show outcome counts by age band. The accessible chart table also provides within-band Yes shares and nominal pointwise Wilson intervals.",
+        chart2: "A dot-and-whisker chart compares observed Yes outcome shares by recorded gender on a common percentage scale. Whiskers show nominal pointwise 95% Wilson intervals; labels show Yes counts and valid denominators.",
+        chart3: "Grouped bars show outcome counts by smoking group. Tooltips and the accessible table provide valid denominators and nominal pointwise Wilson intervals.",
+        chart4: "Stacked bars show outcome counts by exercise group. Tooltips and the accessible table provide valid denominators and nominal pointwise Wilson intervals.",
+        chart5: "Bars compare mean cholesterol by recorded outcome. Tooltips and the accessible table provide valid n and sample standard deviation.",
+        chart6: "Box plots show the BMI median, quartiles, 1.5 times interquartile-range whiskers, and potential outliers by recorded outcome. The accessible table provides quartiles and valid n.",
+        chart7: "A dot-and-whisker chart compares observed Yes outcome shares by recorded family-history group on a common percentage scale. Whiskers show nominal pointwise 95% Wilson intervals; labels show Yes counts and valid denominators.",
+        chart8: "Grouped bars show cholesterol record counts in 10 mg/dL bins by recorded gender. Tooltips provide valid group denominators and within-gender bin shares."
+      };
       svgEl.setAttribute("role", "img");
-      svgEl.setAttribute("aria-label", title);
+      svgEl.setAttribute("aria-label", `${title}. ${descriptions[chartEl.id] || "An accessible data table is available from the chart data selector."}`);
     });
 
     updateStoryDraft(filtered);
@@ -1581,103 +1719,62 @@ document.addEventListener("DOMContentLoaded", () => {
       return [{ chartId: "chart1", text: "No active cohort. Reset filters to generate story steps." }];
     }
 
-    const total = filtered.length;
-    const diseaseYes = filtered.filter(d => d["Heart Disease Status"] === "Yes").length;
-    const diseaseRate = total ? (diseaseYes / total) * 100 : 0;
+    const known = filtered.filter(d => ["Yes", "No"].includes(d["Heart Disease Status"]));
+    const summarizeShare = records => {
+      const valid = records.filter(d => ["Yes", "No"].includes(d["Heart Disease Status"]));
+      const yes = valid.filter(d => d["Heart Disease Status"] === "Yes").length;
+      return { n: valid.length, yes, rate: valid.length ? yes / valid.length * 100 : NaN };
+    };
+    const shareText = summary => summary.n
+      ? `${summary.rate.toFixed(1)}% (${summary.yes}/${summary.n})`
+      : `not available (n=0)`;
+    const numericText = values => values.length
+      ? `${d3.mean(values).toFixed(1)} ± ${Number.isFinite(d3.deviation(values)) ? d3.deviation(values).toFixed(1) : "—"} (n=${values.length})`
+      : "not available (n=0)";
+    const boxText = values => values.length
+      ? `median ${d3.median(values).toFixed(1)}, IQR ${d3.quantile(values, 0.25).toFixed(1)}–${d3.quantile(values, 0.75).toFixed(1)} (n=${values.length})`
+      : "not available (n=0)";
+    const storyAgeBand = value => {
+      if (value === null || value === undefined || String(value).trim() === "") return null;
+      const age = Number(value);
+      if (!Number.isFinite(age)) return null;
+      if (age < 16) return "<16";
+      if (age >= 80) return "80+";
+      const lower = [16, 24, 32, 40, 48, 56, 64, 72];
+      const start = lower.findIndex((min, index) => age >= min && age < (lower[index + 1] ?? 80));
+      return start >= 0 ? `${lower[start]}-${lower[start] + 8}` : null;
+    };
 
-    const byGender = d3.rollup(
-      filtered,
-      v => ({
-        count: v.length,
-        yes: v.filter(d => d["Heart Disease Status"] === "Yes").length
-      }),
-      d => d.Gender
+    const overall = summarizeShare(known);
+    const ageGroups = d3.rollup(
+      known.filter(d => storyAgeBand(d.Age)),
+      group => summarizeShare(group),
+      d => storyAgeBand(d.Age)
     );
-    const topGender = Array.from(byGender.entries())
-      .map(([g, v]) => ({
-        gender: g,
-        rate: v.count ? (v.yes / v.count) * 100 : 0
-      }))
-      .sort((a, b) => b.rate - a.rate)[0];
+    const ageRanking = Array.from(ageGroups.entries())
+      .map(([band, summary]) => ({ band, ...summary }))
+      .sort((a, b) => b.rate - a.rate || b.n - a.n);
+    const genderGroups = ["Male", "Female"].map(gender => ({ gender, ...summarizeShare(known.filter(d => d.Gender === gender)) }));
+    const smokingGroups = ["Yes", "No"].map(smoking => ({ smoking, ...summarizeShare(known.filter(d => normalizeSmoking(d.Smoking) === smoking)) }));
+    const exerciseGroups = ["High", "Medium", "Low"].map(exercise => ({ exercise, ...summarizeShare(known.filter(d => d["Exercise Habits"] === exercise)) }));
+    const familyGroups = ["Yes", "No"].map(family => ({ family, ...summarizeShare(known.filter(d => d["Family Heart Disease"] === family)) }));
 
-    const bySmoking = d3.rollup(
-      filtered,
-      v => ({
-        count: v.length,
-        yes: v.filter(d => d["Heart Disease Status"] === "Yes").length
-      }),
-      d => normalizeSmoking(d.Smoking)
-    );
-    const smokeYesRate = bySmoking.get("Yes")?.count ? (bySmoking.get("Yes").yes / bySmoking.get("Yes").count) * 100 : 0;
-    const smokeNoRate = bySmoking.get("No")?.count ? (bySmoking.get("No").yes / bySmoking.get("No").count) * 100 : 0;
-
-    const byExercise = d3.rollup(
-      filtered,
-      v => ({
-        count: v.length,
-        yes: v.filter(d => d["Heart Disease Status"] === "Yes").length
-      }),
-      d => d["Exercise Habits"]
-    );
-    const topExerciseRisk = Array.from(byExercise.entries())
-      .map(([habit, v]) => ({
-        habit,
-        rate: v.count ? (v.yes / v.count) * 100 : 0
-      }))
-      .sort((a, b) => b.rate - a.rate)[0];
-
-    const bmiYes = filtered
-      .filter(d => d["Heart Disease Status"] === "Yes")
-      .map(d => +d.BMI)
-      .filter(v => !Number.isNaN(v));
-    const bmiNo = filtered
-      .filter(d => d["Heart Disease Status"] === "No")
-      .map(d => +d.BMI)
-      .filter(v => !Number.isNaN(v));
-
-    const medYes = bmiYes.length ? d3.median(bmiYes) : 0;
-    const medNo = bmiNo.length ? d3.median(bmiNo) : 0;
-
-    const cholYes = filtered
-      .filter(d => d["Heart Disease Status"] === "Yes")
-      .map(d => +d["Cholesterol Level"])
-      .filter(v => !Number.isNaN(v));
-    const cholNo = filtered
-      .filter(d => d["Heart Disease Status"] === "No")
-      .map(d => +d["Cholesterol Level"])
-      .filter(v => !Number.isNaN(v));
-    const meanYes = cholYes.length ? d3.mean(cholYes) : 0;
-    const meanNo = cholNo.length ? d3.mean(cholNo) : 0;
-
-    const familyYes = filtered.filter(d => d["Family Heart Disease"] === "Yes");
-    const familyNo = filtered.filter(d => d["Family Heart Disease"] === "No");
-    const familyYesRate = familyYes.length
-      ? (familyYes.filter(d => d["Heart Disease Status"] === "Yes").length / familyYes.length) * 100
-      : 0;
-    const familyNoRate = familyNo.length
-      ? (familyNo.filter(d => d["Heart Disease Status"] === "Yes").length / familyNo.length) * 100
-      : 0;
-
-    const maleChol = filtered
-      .filter(d => d.Gender === "Male")
-      .map(d => +d["Cholesterol Level"])
-      .filter(v => !Number.isNaN(v));
-    const femaleChol = filtered
-      .filter(d => d.Gender === "Female")
-      .map(d => +d["Cholesterol Level"])
-      .filter(v => !Number.isNaN(v));
-    const maleCholMean = maleChol.length ? d3.mean(maleChol) : 0;
-    const femaleCholMean = femaleChol.length ? d3.mean(femaleChol) : 0;
+    const bmiYes = validNumericValues(known.filter(d => d["Heart Disease Status"] === "Yes"), "BMI");
+    const bmiNo = validNumericValues(known.filter(d => d["Heart Disease Status"] === "No"), "BMI");
+    const cholYes = validNumericValues(known.filter(d => d["Heart Disease Status"] === "Yes"), "Cholesterol Level").filter(v => v > 0);
+    const cholNo = validNumericValues(known.filter(d => d["Heart Disease Status"] === "No"), "Cholesterol Level").filter(v => v > 0);
+    const maleChol = validNumericValues(filtered.filter(d => d.Gender === "Male"), "Cholesterol Level").filter(v => v > 0);
+    const femaleChol = validNumericValues(filtered.filter(d => d.Gender === "Female"), "Cholesterol Level").filter(v => v > 0);
 
     return [
-      { chartId: "chart1", text: `Population snapshot: ${total} records in current view, disease prevalence ${diseaseRate.toFixed(1)}%.` },
-      { chartId: "chart2", text: topGender ? `Highest gender risk in this cohort: ${topGender.gender} at ${topGender.rate.toFixed(1)}%.` : "Gender split insight unavailable." },
-      { chartId: "chart3", text: `Smoking impact: smoker ${smokeYesRate.toFixed(1)}% vs non-smoker ${smokeNoRate.toFixed(1)}% disease rate.` },
-      { chartId: "chart4", text: topExerciseRisk ? `Exercise risk peak: ${topExerciseRisk.habit} habit group at ${topExerciseRisk.rate.toFixed(1)}%.` : "Exercise insight unavailable." },
-      { chartId: "chart5", text: `Mean cholesterol by status: Yes ${meanYes.toFixed(1)} vs No ${meanNo.toFixed(1)} mg/dL.` },
-      { chartId: "chart6", text: `BMI median shift: Yes ${medYes.toFixed(1)} vs No ${medNo.toFixed(1)}.` },
-      { chartId: "chart7", text: `Family-history effect: with history ${familyYesRate.toFixed(1)}% vs without history ${familyNoRate.toFixed(1)}% disease rate.` },
-      { chartId: "chart8", text: `Cholesterol distribution center: Male ${maleCholMean.toFixed(1)} vs Female ${femaleCholMean.toFixed(1)} mg/dL.` }
+      { chartId: "chart1", text: `Active cohort: ${filtered.length} records; overall observed Yes share ${shareText(overall)}. Highest age-band share: ${ageRanking.length ? `${ageRanking[0].band} ${shareText(ageRanking[0])}${ageRanking[1] ? `; next ${ageRanking[1].band} ${shareText(ageRanking[1])}` : ""}. Exploratory maximum across ${ageRanking.length} populated bands, not a confirmatory age effect.` : "unavailable because no valid ages are present."}` },
+      { chartId: "chart2", text: `Observed Yes share by gender: Male ${shareText(genderGroups[0])}; Female ${shareText(genderGroups[1])}. Descriptive group summaries.` },
+      { chartId: "chart3", text: `Observed Yes share by smoking: Yes ${shareText(smokingGroups[0])}; No ${shareText(smokingGroups[1])}. Unadjusted; no causal interpretation.` },
+      { chartId: "chart4", text: `Observed Yes share by exercise: High ${shareText(exerciseGroups[0])}; Medium ${shareText(exerciseGroups[1])}; Low ${shareText(exerciseGroups[2])}.` },
+      { chartId: "chart5", text: `Cholesterol mean ± sample SD by outcome: Yes ${numericText(cholYes)} mg/dL; No ${numericText(cholNo)} mg/dL.` },
+      { chartId: "chart6", text: `BMI distribution by outcome: Yes ${boxText(bmiYes)}; No ${boxText(bmiNo)}.` },
+      { chartId: "chart7", text: `Observed Yes share by recorded family history: Yes ${shareText(familyGroups[0])}; No ${shareText(familyGroups[1])}.` },
+      { chartId: "chart8", text: `Cholesterol mean ± sample SD by gender: Male ${numericText(maleChol)} mg/dL; Female ${numericText(femaleChol)} mg/dL.` }
     ];
   }
 
@@ -1753,7 +1850,30 @@ document.addEventListener("DOMContentLoaded", () => {
 
   async function svgToPngDataUrl(svgEl) {
     const serializer = new XMLSerializer();
-    let source = serializer.serializeToString(svgEl);
+    // The dashboard charts rely on external CSS classes for their palette,
+    // axes, intervals, and labels. Those rules are not available after the SVG
+    // is loaded as a standalone image, so preserve each element's computed SVG
+    // styling before rasterizing it.
+    const exportSvg = svgEl.cloneNode(true);
+    const sourceNodes = [svgEl, ...svgEl.querySelectorAll("*")];
+    const exportNodes = [exportSvg, ...exportSvg.querySelectorAll("*")];
+    const svgStyleProperties = [
+      "color", "fill", "fill-opacity", "fill-rule", "stroke", "stroke-width",
+      "stroke-opacity", "stroke-linecap", "stroke-linejoin", "stroke-dasharray",
+      "stroke-dashoffset", "opacity", "font-family", "font-size", "font-weight",
+      "font-style", "text-anchor", "dominant-baseline", "alignment-baseline",
+      "shape-rendering", "text-rendering", "display", "visibility", "vector-effect",
+      "paint-order"
+    ];
+    sourceNodes.forEach((element, index) => {
+      const computed = window.getComputedStyle(element);
+      const target = exportNodes[index];
+      svgStyleProperties.forEach(property => {
+        const value = computed.getPropertyValue(property);
+        if (value) target.style.setProperty(property, value);
+      });
+    });
+    let source = serializer.serializeToString(exportSvg);
     if (!source.includes("xmlns=\"http://www.w3.org/2000/svg\"")) {
       source = source.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"');
     }
@@ -1805,11 +1925,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function cohortMetrics(rows) {
     const total = rows.length;
-    const yes = rows.filter(d => d["Heart Disease Status"] === "Yes").length;
-    const rate = total ? (yes / total) * 100 : 0;
-    const chol = rows.map(d => +d["Cholesterol Level"]).filter(v => !Number.isNaN(v) && v > 0);
-    const avgChol = chol.length ? d3.mean(chol) : 0;
-    return { total, yes, rate, avgChol };
+    const outcomeRows = rows.filter(d => ["Yes", "No"].includes(d["Heart Disease Status"]));
+    const outcomeN = outcomeRows.length;
+    const yes = outcomeRows.filter(d => d["Heart Disease Status"] === "Yes").length;
+    const rate = outcomeN ? (yes / outcomeN) * 100 : NaN;
+    const chol = validNumericValues(rows, "Cholesterol Level").filter(v => v > 0);
+    const avgChol = chol.length ? d3.mean(chol) : NaN;
+    return { total, outcomeN, yes, rate, avgChol };
   }
 
   function renderCompareChart(a, b) {
@@ -1833,9 +1955,10 @@ document.addEventListener("DOMContentLoaded", () => {
     const rowHeight = 54;
 
     const svg = container.append("svg").attr("width", width).attr("height", height);
+    const cholesterolMax = Math.max(...[a.avgChol, b.avgChol].filter(Number.isFinite), 1) * 1.1;
     const rows = [
-      { label: "Disease Rate (%)", max: 100, a: a.rate, b: b.rate },
-      { label: "Avg Cholesterol", max: Math.max(a.avgChol, b.avgChol, 1) * 1.1, a: a.avgChol, b: b.avgChol }
+      { label: "Observed outcome = Yes (%)", max: 100, a: a.rate, b: b.rate },
+      { label: "Avg Cholesterol", max: cholesterolMax, a: a.avgChol, b: b.avgChol }
     ];
 
     rows.forEach((row, idx) => {
@@ -1853,6 +1976,15 @@ document.addEventListener("DOMContentLoaded", () => {
         { key: "A", value: row.a, color: VIZ.cohortA, y: 15 },
         { key: "B", value: row.b, color: VIZ.cohortB, y: 32 }
       ].forEach(item => {
+        if (!Number.isFinite(item.value)) {
+          g.append("text")
+            .attr("x", 4)
+            .attr("y", item.y + 10)
+            .style("font-size", "10px")
+            .style("fill", "#8a90a6")
+            .text(`${item.key}: not available`);
+          return;
+        }
         const barWidth = x(item.value);
         const maxPlotX = width - margin.left - margin.right;
         const labelX = Math.min(barWidth + 6, maxPlotX - 56);
@@ -1901,18 +2033,15 @@ document.addEventListener("DOMContentLoaded", () => {
   d3.csv("../Preprocessing_project_heart_disease.csv").then((data) => {
     console.log("CSV loaded successfully, data length:", data.length);
 
-    const filters = {
-      age: "all",
-      status: "all",
-      gender: "all",
-      smoking: "all"
-    };
+    const filters = { age: "all", gender: "all", smoking: "all" };
 
     const ageSel = document.getElementById("global-age-filter");
-    const statusSel = document.getElementById("global-status-filter");
     const genderSel = document.getElementById("global-gender-filter");
     const smokingSel = document.getElementById("global-smoking-filter");
     const resetBtn = document.getElementById("global-reset-filter");
+    const copyCohortLinkBtn = document.getElementById("copy-cohort-link");
+    const cohortLinkStatus = document.getElementById("cohort-link-status");
+    const accessibleChartSelect = document.getElementById("accessible-chart-select");
     const exportChartSel = document.getElementById("export-chart-select");
     const exportPngBtn = document.getElementById("export-png-btn");
     const exportPdfBtn = document.getElementById("export-pdf-btn");
@@ -1964,9 +2093,52 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const SCENARIO_STORAGE_KEY = "dashboard-scenarios-v1";
 
+    function allowedFilterValue(select, value) {
+      return select && Array.from(select.options).some(option => option.value === value) ? value : "all";
+    }
+
+    function readFiltersFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      filters.age = allowedFilterValue(ageSel, params.get("age"));
+      filters.gender = allowedFilterValue(genderSel, params.get("gender"));
+      filters.smoking = allowedFilterValue(smokingSel, params.get("smoking"));
+    }
+
+    function syncFiltersToUrl() {
+      const url = new URL(window.location.href);
+      [["age", filters.age], ["gender", filters.gender], ["smoking", filters.smoking]].forEach(([key, value]) => {
+        if (value === "all") url.searchParams.delete(key);
+        else url.searchParams.set(key, value);
+      });
+      window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
+    }
+
+    async function copyCohortLink() {
+      syncFiltersToUrl();
+      const link = window.location.href;
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(link);
+        } else {
+          const temporary = document.createElement("textarea");
+          temporary.value = link;
+          temporary.setAttribute("readonly", "");
+          temporary.style.position = "fixed";
+          temporary.style.opacity = "0";
+          document.body.appendChild(temporary);
+          temporary.select();
+          const copied = document.execCommand("copy");
+          temporary.remove();
+          if (!copied) throw new Error("Clipboard copy was not available.");
+        }
+        if (cohortLinkStatus) cohortLinkStatus.textContent = "Cohort link copied. It restores the current age, gender, and smoking filters.";
+      } catch (error) {
+        if (cohortLinkStatus) cohortLinkStatus.textContent = `Could not copy automatically. Copy this link from the address bar: ${link}`;
+      }
+    }
+
     function syncFilterControlsFromState() {
       if (ageSel) ageSel.value = filters.age;
-      if (statusSel) statusSel.value = filters.status;
       if (genderSel) genderSel.value = filters.gender;
       if (smokingSel) smokingSel.value = filters.smoking;
     }
@@ -1976,12 +2148,12 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!Number.isFinite(n)) return null;
       const bins = [16, 24, 32, 40, 48, 56, 64, 72, 80];
       if (direction === "over") {
-        if (n >= 80) return ">80";
+        if (n >= 80) return "80+";
         if (n < 16) return "16-24";
         for (let i = 0; i < bins.length - 1; i++) {
           if (n >= bins[i] && n < bins[i + 1]) return `${bins[i]}-${bins[i + 1]}`;
         }
-        return ">80";
+        return "80+";
       }
       if (n <= 16) return "<16";
       if (n <= 24) return "16-24";
@@ -1992,7 +2164,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (n <= 64) return "56-64";
       if (n <= 72) return "64-72";
       if (n <= 80) return "72-80";
-      return ">80";
+      return "80+";
     }
 
     function normalizeQueryText(value) {
@@ -2043,24 +2215,26 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function formatFilterSnapshot() {
-      return `Age=${filters.age}, Disease=${filters.status}, Gender=${filters.gender}, Smoking=${filters.smoking}`;
+      return `Age=${filters.age}, Gender=${filters.gender}, Smoking=${filters.smoking}`;
     }
 
     function getActiveRows() {
-      return currentFilteredData.length ? currentFilteredData : data;
+      return currentFilteredData;
     }
 
     function getDiseaseRate(rows) {
-      if (!rows.length) return 0;
-      const yes = rows.filter(d => d["Heart Disease Status"] === "Yes").length;
-      return (yes / rows.length) * 100;
+      const eligible = rows.filter(d => ["Yes", "No"].includes(d["Heart Disease Status"]));
+      if (!eligible.length) return NaN;
+      const yes = eligible.filter(d => d["Heart Disease Status"] === "Yes").length;
+      return (yes / eligible.length) * 100;
     }
 
     function getAgeBinLabelFromValue(age) {
+      if (age === null || age === undefined || String(age).trim() === "") return null;
       const n = Number(age);
       if (!Number.isFinite(n)) return null;
       if (n < 16) return "<16";
-      if (n >= 80) return ">80";
+      if (n >= 80) return "80+";
       const bins = [16, 24, 32, 40, 48, 56, 64, 72, 80];
       for (let i = 0; i < bins.length - 1; i++) {
         if (n >= bins[i] && n < bins[i + 1]) return `${bins[i]}-${bins[i + 1]}`;
@@ -2070,179 +2244,21 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function explainChartById(chartId) {
       const rows = getActiveRows();
-      const sourceText = normalizeQueryText(aiQueryInput ? aiQueryInput.value : "");
-      const useVi = /\b(va|voi|tuoi|benh|hut|khong|nam|nu|nguy|cao|so\s*sanh)\b/.test(sourceText);
       if (!rows.length) {
-        return useVi
-          ? "Khong co du lieu trong cohort hien tai. Hay mo rong bo loc de tao giai thich."
-          : "No records in current cohort. Broaden filters to generate explanation.";
+        return "No records in the active cohort. Broaden filters to generate a chart note.";
       }
 
-      if (chartId === "chart1") {
-        const grouped = d3.rollup(
-          rows,
-          v => ({
-            total: v.length,
-            yes: v.filter(d => d["Heart Disease Status"] === "Yes").length
-          }),
-          d => getAgeBinLabelFromValue(d.Age)
-        );
-        const ranked = Array.from(grouped.entries())
-          .filter(([bin]) => !!bin)
-          .map(([bin, v]) => ({ bin, rate: v.total ? (v.yes / v.total) * 100 : 0 }))
-          .sort((a, b) => b.rate - a.rate);
-        const top = ranked[0];
-        if (!top) return useVi ? "Chua du thong tin de phan tich theo nhom tuoi." : "Age insight is unavailable for this cohort.";
-        return useVi
-          ? `Insight tuoi: nhom nguy co cao nhat la ${top.bin} voi ty le benh tim ${top.rate.toFixed(1)}%. Nen uu tien theo doi nhom nay.`
-          : `Age insight: highest disease prevalence appears in ${top.bin} at ${top.rate.toFixed(1)}%. Use this age segment as a priority risk group.`;
-      }
-
-      if (chartId === "chart2") {
-        const male = rows.filter(d => d.Gender === "Male");
-        const female = rows.filter(d => d.Gender === "Female");
-        const maleRate = getDiseaseRate(male);
-        const femaleRate = getDiseaseRate(female);
-        const gap = maleRate - femaleRate;
-        const higher = gap >= 0 ? "Male" : "Female";
-        return useVi
-          ? `Insight gioi tinh: Nam=${maleRate.toFixed(1)}%, Nu=${femaleRate.toFixed(1)}%. Nhom ${higher === "Male" ? "Nam" : "Nu"} cao hon ${Math.abs(gap).toFixed(1)} diem %.`
-          : `Gender insight: Male=${maleRate.toFixed(1)}%, Female=${femaleRate.toFixed(1)}%. ${higher} group is higher by ${Math.abs(gap).toFixed(1)} pts.`;
-      }
-
-      if (chartId === "chart3") {
-        const smokers = rows.filter(d => normalizeSmoking(d.Smoking) === "Yes");
-        const nonSmokers = rows.filter(d => normalizeSmoking(d.Smoking) === "No");
-        const sr = getDiseaseRate(smokers);
-        const nr = getDiseaseRate(nonSmokers);
-        return useVi
-          ? `Insight hut thuoc: nguoi hut=${sr.toFixed(1)}% so voi khong hut=${nr.toFixed(1)}%, chenhlech ${(sr - nr).toFixed(1)} diem %.`
-          : `Smoking insight: smokers=${sr.toFixed(1)}% vs non-smokers=${nr.toFixed(1)}%, gap=${(sr - nr).toFixed(1)} pts. This estimates smoking-associated burden in this cohort.`;
-      }
-
-      if (chartId === "chart4") {
-        const byExercise = d3.rollup(
-          rows,
-          v => ({ total: v.length, yes: v.filter(d => d["Heart Disease Status"] === "Yes").length }),
-          d => d["Exercise Habits"]
-        );
-        const ranked = Array.from(byExercise.entries())
-          .map(([habit, v]) => ({ habit, rate: v.total ? (v.yes / v.total) * 100 : 0 }))
-          .sort((a, b) => b.rate - a.rate);
-        if (!ranked.length) return useVi ? "Chua du thong tin ve van dong." : "Exercise insight unavailable.";
-        return useVi
-          ? `Insight van dong: muc '${ranked[0].habit}' co nguy co cao nhat (${ranked[0].rate.toFixed(1)}%).`
-          : `Exercise insight: highest risk appears in '${ranked[0].habit}' (${ranked[0].rate.toFixed(1)}%). Lifestyle segmentation can guide preventive messaging.`;
-      }
-
-      if (chartId === "chart5") {
-        const yesChol = rows
-          .filter(d => d["Heart Disease Status"] === "Yes")
-          .map(d => +d["Cholesterol Level"])
-          .filter(v => !Number.isNaN(v));
-        const noChol = rows
-          .filter(d => d["Heart Disease Status"] === "No")
-          .map(d => +d["Cholesterol Level"])
-          .filter(v => !Number.isNaN(v));
-        const y = yesChol.length ? d3.mean(yesChol) : 0;
-        const n = noChol.length ? d3.mean(noChol) : 0;
-        return useVi
-          ? `Insight cholesterol: nhom co benh=${y.toFixed(1)} mg/dL, khong benh=${n.toFixed(1)} mg/dL, chenhlech ${(y - n).toFixed(1)} mg/dL.`
-          : `Cholesterol insight: disease Yes mean=${y.toFixed(1)} mg/dL, No mean=${n.toFixed(1)} mg/dL, gap=${(y - n).toFixed(1)} mg/dL.`;
-      }
-
-      if (chartId === "chart6") {
-        const yesBmi = rows
-          .filter(d => d["Heart Disease Status"] === "Yes")
-          .map(d => +d.BMI)
-          .filter(v => !Number.isNaN(v));
-        const noBmi = rows
-          .filter(d => d["Heart Disease Status"] === "No")
-          .map(d => +d.BMI)
-          .filter(v => !Number.isNaN(v));
-        const y = yesBmi.length ? d3.median(yesBmi) : 0;
-        const n = noBmi.length ? d3.median(noBmi) : 0;
-        return useVi
-          ? `Insight BMI: trung vi nhom co benh=${y.toFixed(1)} so voi khong benh=${n.toFixed(1)}.`
-          : `BMI insight: median BMI for disease Yes=${y.toFixed(1)} vs No=${n.toFixed(1)}. Distribution shift indicates body-composition association in this sample.`;
-      }
-
-      if (chartId === "chart7") {
-        const fhYes = rows.filter(d => d["Family Heart Disease"] === "Yes");
-        const fhNo = rows.filter(d => d["Family Heart Disease"] === "No");
-        const y = getDiseaseRate(fhYes);
-        const n = getDiseaseRate(fhNo);
-        return useVi
-          ? `Insight tien su gia dinh: co tien su=${y.toFixed(1)}%, khong co=${n.toFixed(1)}%, chenhlech ${(y - n).toFixed(1)} diem %.`
-          : `Family-history insight: with history=${y.toFixed(1)}% vs without history=${n.toFixed(1)}%, gap=${(y - n).toFixed(1)} pts.`;
-      }
-
-      if (chartId === "chart8") {
-        const male = rows
-          .filter(d => d.Gender === "Male")
-          .map(d => +d["Cholesterol Level"])
-          .filter(v => !Number.isNaN(v));
-        const female = rows
-          .filter(d => d.Gender === "Female")
-          .map(d => +d["Cholesterol Level"])
-          .filter(v => !Number.isNaN(v));
-        const mMean = male.length ? d3.mean(male) : 0;
-        const fMean = female.length ? d3.mean(female) : 0;
-        const mStd = male.length ? (d3.deviation(male) || 0) : 0;
-        const fStd = female.length ? (d3.deviation(female) || 0) : 0;
-        return useVi
-          ? `Insight phan bo cholesterol: Nam mean=${mMean.toFixed(1)} (sd ${mStd.toFixed(1)}), Nu mean=${fMean.toFixed(1)} (sd ${fStd.toFixed(1)}).`
-          : `Distribution insight: Male mean=${mMean.toFixed(1)} (sd ${mStd.toFixed(1)}), Female mean=${fMean.toFixed(1)} (sd ${fStd.toFixed(1)}).`;
-      }
-
-      return "No explanation template for this chart yet.";
+      const step = buildStorySteps(rows).find(item => item.chartId === chartId);
+      return step
+        ? step.text
+        : "No descriptive note is available for this chart.";
     }
-
-    function buildExplainActions(chartId) {
+    function buildExplainActions() {
       const rows = getActiveRows();
-      const sourceText = normalizeQueryText(aiQueryInput ? aiQueryInput.value : "");
-      const useVi = /\b(va|voi|tuoi|benh|hut|khong|nam|nu|nguy|cao|so\s*sanh)\b/.test(sourceText);
       if (!rows.length) {
-        return useVi
-          ? ["Mo rong bo loc de co du lieu tin cay hon.", "Thu reset all roi chay Explain lai.", "Kiem tra cohort co du mau cho phan tich."]
-          : ["Broaden filters for more stable signals.", "Try reset all and run Explain again.", "Check cohort sample size before acting."];
+        return ["No records match the current filters.", "Broaden filters before interpreting a pattern.", "Rates describe the active cohort."];
       }
-
-      const diseaseRate = getDiseaseRate(rows);
-      const smokers = rows.filter(d => normalizeSmoking(d.Smoking) === "Yes");
-      const nonSmokers = rows.filter(d => normalizeSmoking(d.Smoking) === "No");
-      const smokeGap = getDiseaseRate(smokers) - getDiseaseRate(nonSmokers);
-      const actionsVi = [];
-      const actionsEn = [];
-
-      if (diseaseRate >= 30) {
-        actionsVi.push("Uu tien canh bao som cho nhom hien tai vi ty le benh dang cao.");
-        actionsEn.push("Prioritize early risk alerts for this cohort due to elevated prevalence.");
-      } else {
-        actionsVi.push("Duy tri theo doi dinh ky, hien tai ty le benh o muc vua-phai.");
-        actionsEn.push("Maintain routine monitoring; prevalence is currently moderate.");
-      }
-
-      if (smokeGap >= 2) {
-        actionsVi.push("Tap trung thong diep giam hut thuoc, tac dong uoc tinh la ro rang.");
-        actionsEn.push("Focus on smoking reduction messaging; estimated impact is meaningful.");
-      } else {
-        actionsVi.push("Ket hop them yeu to BMI/cholesterol de toi uu chien luoc can thiep.");
-        actionsEn.push("Combine BMI/cholesterol targeting for stronger intervention design.");
-      }
-
-      if (chartId === "chart1" || chartId === "chart7") {
-        actionsVi.push("Can nhac chien dich truyen thong theo nhom tuoi/tien su gia dinh co nguy co cao.");
-        actionsEn.push("Consider age/family-history targeted communication for high-risk segments.");
-      } else if (chartId === "chart5" || chartId === "chart8") {
-        actionsVi.push("Uu tien sang loc cholesterol cho nhom co gia tri trung binh cao hon.");
-        actionsEn.push("Prioritize cholesterol screening for segments with higher average levels.");
-      } else {
-        actionsVi.push("Lap dashboard theo doi hieu qua can thiep theo tuan cho nhom dang focus.");
-        actionsEn.push("Track intervention outcomes weekly for the focused segment.");
-      }
-
-      return useVi ? actionsVi : actionsEn;
+      return ["Compare rates with each group denominator.", "These summaries are unadjusted for other factors.", "Do not interpret differences as causal effects."];
     }
 
     function renderExplainActions(actions) {
@@ -2266,19 +2282,23 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
-      const ageBins = ["<16", "16-24", "24-32", "32-40", "40-48", "48-56", "56-64", "64-72", "72-80", ">80"];
+      const ageBins = ["<16", "16-24", "24-32", "32-40", "40-48", "48-56", "56-64", "64-72", "72-80", "80+"];
       const smokingVals = ["No", "Yes"];
       const matrix = [];
 
       ageBins.forEach(ageBin => {
         smokingVals.forEach(sm => {
-          const seg = rows.filter(d => getAgeBinLabelFromValue(d.Age) === ageBin && normalizeSmoking(d.Smoking) === sm);
-          const rate = seg.length ? getDiseaseRate(seg) : null;
-          matrix.push({ ageBin, smoking: sm, rate, n: seg.length });
+          const seg = rows.filter(d =>
+            getAgeBinLabelFromValue(d.Age) === ageBin &&
+            normalizeSmoking(d.Smoking) === sm &&
+            ["Yes", "No"].includes(d["Heart Disease Status"])
+          );
+          const yes = seg.filter(d => d["Heart Disease Status"] === "Yes").length;
+          const rate = seg.length ? (yes / seg.length) * 100 : null;
+          matrix.push({ ageBin, smoking: sm, rate, yes, n: seg.length });
         });
       });
 
-      const maxRate = d3.max(matrix, d => d.rate == null ? 0 : d.rate) || 1;
       const containerWidth = Math.max(340, Math.floor(riskMatrixContainer.clientWidth || 540));
       const width = containerWidth - 10;
       const height = 228;
@@ -2292,8 +2312,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const x = d3.scaleBand().domain(smokingVals).range([margin.left, width - margin.right]).padding(0.16);
       const y = d3.scaleBand().domain(ageBins).range([margin.top, height - margin.bottom]).padding(0.12);
-      const maxDomain = Math.max(25, maxRate);
-      const color = d3.scaleSequential(d3.interpolateYlOrRd).domain([0, maxDomain]);
+      // Keep one fixed scale so colors remain comparable after global filters change.
+      const maxDomain = 100;
+      const color = d3.scaleSequential(d3.interpolateRgb("#EAF5F3", "#147D77")).domain([0, maxDomain]);
 
       svg
         .append("g")
@@ -2318,7 +2339,7 @@ document.addEventListener("DOMContentLoaded", () => {
         .attr("width", x.bandwidth())
         .attr("height", y.bandwidth())
         .attr("rx", 6)
-        .attr("fill", "#f2f7fa")
+        .attr("fill", "#EAF5F3")
         .attr("opacity", 0.88)
         .classed("is-active", d => filters.age === d.ageBin && filters.smoking === d.smoking)
         .on("click", (_, d) => {
@@ -2331,7 +2352,7 @@ document.addEventListener("DOMContentLoaded", () => {
         .on("mouseenter", (event, d) => {
           if (!riskMatrixTooltip) return;
           riskMatrixTooltip.style.opacity = "1";
-          riskMatrixTooltip.textContent = `${d.ageBin} / ${d.smoking}: ${d.rate == null ? "No data" : `${d.rate.toFixed(1)}%`} (n=${d.n})`;
+          riskMatrixTooltip.textContent = `${d.ageBin} / Smoking ${d.smoking}: ${d.rate == null ? "No data" : `${d.rate.toFixed(1)}% (${d.yes}/${d.n})`}`;
           const rect = riskMatrixContainer.getBoundingClientRect();
           const xPos = event.clientX - rect.left + 12;
           const yPos = event.clientY - rect.top + 10;
@@ -2354,7 +2375,7 @@ document.addEventListener("DOMContentLoaded", () => {
       cells
         .transition()
         .duration(320)
-        .attr("fill", d => d.rate == null ? "#e3edf2" : color(d.rate))
+        .attr("fill", d => d.rate == null ? "#E3EFF1" : color(d.rate))
         .attr("opacity", 0.94);
 
       svg
@@ -2372,7 +2393,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (riskMatrixLegend) {
         const bar = document.createElement("div");
         bar.className = "risk-matrix-legend-bar";
-        bar.style.background = "linear-gradient(90deg, #fff7bc, #fee391, #fec44f, #fe9929, #ec7014, #cc4c02)";
+        bar.style.background = "linear-gradient(90deg, #EAF5F3, #249C90, #147D77)";
         const min = document.createElement("span");
         min.textContent = "0%";
         const max = document.createElement("span");
@@ -2386,7 +2407,7 @@ document.addEventListener("DOMContentLoaded", () => {
         .filter(d => d.rate != null)
         .sort((a, b) => (b.rate || 0) - (a.rate || 0))[0];
       riskMatrixSummary.textContent = best
-        ? `Highest matrix risk: age ${best.ageBin}, smoking ${best.smoking}, disease rate ${best.rate.toFixed(1)}% (n=${best.n}).`
+        ? `Highest observed Yes share: age ${best.ageBin}, smoking ${best.smoking}, ${best.rate.toFixed(1)}% (${best.yes}/${best.n}). Exploratory maximum across age × smoking cells; pointwise ranking is not adjusted or causal.`
         : "Matrix rendered but no valid segments found.";
     }
 
@@ -2415,10 +2436,10 @@ document.addEventListener("DOMContentLoaded", () => {
       const id = String(record.id || fallbackId || Date.now());
       const name = String(record.name || "Imported Scenario").trim() || "Imported Scenario";
       const filtersObj = record.filters && typeof record.filters === "object" ? record.filters : {};
-      const age = String(filtersObj.age || "all");
+      const age = allowedFilterValue(ageSel, String(filtersObj.age || "all"));
       const status = String(filtersObj.status || "all");
-      const gender = String(filtersObj.gender || "all");
-      const smoking = String(filtersObj.smoking || "all");
+      const gender = allowedFilterValue(genderSel, String(filtersObj.gender || "all"));
+      const smoking = allowedFilterValue(smokingSel, String(filtersObj.smoking || "all"));
       return {
         id,
         name,
@@ -2471,7 +2492,6 @@ document.addEventListener("DOMContentLoaded", () => {
     function applyScenarioFilters(item) {
       if (!item) return;
       filters.age = item.filters.age || "all";
-      filters.status = item.filters.status || "all";
       filters.gender = item.filters.gender || "all";
       filters.smoking = item.filters.smoking || "all";
       syncFilterControlsFromState();
@@ -2511,16 +2531,25 @@ document.addEventListener("DOMContentLoaded", () => {
       const list = readScenarios();
       const now = new Date();
       const rows = getActiveRows();
+      if (!rows.length) {
+        scenarioResult.textContent = "No records in the active cohort. Reset or widen filters before saving a scenario.";
+        return;
+      }
+      const knownOutcomeN = rows.filter(row => ["Yes", "No"].includes(row["Heart Disease Status"])).length;
+      if (!knownOutcomeN) {
+        scenarioResult.textContent = "No records have a known outcome in the active cohort. A scenario share cannot be saved.";
+        return;
+      }
       const record = {
         id: String(now.getTime()),
         name,
         filters: {
           age: filters.age,
-          status: filters.status,
           gender: filters.gender,
           smoking: filters.smoking
         },
         cohortSize: rows.length,
+        outcomeN: knownOutcomeN,
         diseaseRate: getDiseaseRate(rows),
         createdAt: now.toISOString()
       };
@@ -2528,7 +2557,7 @@ document.addEventListener("DOMContentLoaded", () => {
       writeScenarios(list.slice(0, 30));
       refreshScenarioUi();
       if (scenarioSelect) scenarioSelect.value = record.id;
-      scenarioResult.textContent = `Saved '${name}' with n=${record.cohortSize}, disease rate=${record.diseaseRate.toFixed(1)}%.`;
+      scenarioResult.textContent = `Saved '${name}' with records n=${record.cohortSize}, known outcome n=${record.outcomeN}, observed Yes share=${record.diseaseRate.toFixed(1)}%.`;
     }
 
     function loadScenario() {
@@ -2686,9 +2715,45 @@ document.addEventListener("DOMContentLoaded", () => {
         scenarioCompareResult.textContent = "Scenario not found. Try refreshing saved list.";
         return;
       }
-      const delta = a.diseaseRate - b.diseaseRate;
-      const lead = delta >= 0 ? a.name : b.name;
-      scenarioCompareResult.textContent = `A (${a.name}): n=${a.cohortSize}, rate=${a.diseaseRate.toFixed(1)}% | B (${b.name}): n=${b.cohortSize}, rate=${b.diseaseRate.toFixed(1)}%. Higher risk: ${lead} by ${Math.abs(delta).toFixed(1)} pts.`;
+      const filtersForScenario = item => {
+        const savedFilters = item.filters || {};
+        return {
+          age: allowedFilterValue(ageSel, savedFilters.age),
+          gender: allowedFilterValue(genderSel, savedFilters.gender),
+          smoking: allowedFilterValue(smokingSel, savedFilters.smoking)
+        };
+      };
+      const knownOutcomeRows = item => getFilteredData(data, filtersForScenario(item))
+        .filter(row => ["Yes", "No"].includes(row["Heart Disease Status"]));
+      const rowsA = knownOutcomeRows(a);
+      const rowsB = knownOutcomeRows(b);
+      const summary = rows => {
+        const yes = rows.filter(row => row["Heart Disease Status"] === "Yes").length;
+        return { yes, n: rows.length, rate: rows.length ? yes / rows.length : NaN };
+      };
+      const statA = summary(rowsA);
+      const statB = summary(rowsB);
+      if (!statA.n || !statB.n) {
+        scenarioCompareResult.textContent = `A (${a.name}): known outcome n=${statA.n}; B (${b.name}): known outcome n=${statB.n}. A share comparison is unavailable when either cohort has no known outcomes.`;
+        return;
+      }
+      const rowsBSet = new Set(rowsB);
+      const overlap = rowsA.filter(row => rowsBSet.has(row)).length;
+      const difference = (statA.rate - statB.rate) * 100;
+      const parts = [
+        `A (${a.name}): ${statA.yes}/${statA.n} Yes (${(statA.rate * 100).toFixed(1)}%)`,
+        `B (${b.name}): ${statB.yes}/${statB.n} Yes (${(statB.rate * 100).toFixed(1)}%)`,
+        `A − B: ${difference >= 0 ? "+" : ""}${difference.toFixed(1)} percentage points`,
+        `shared records: ${fmtInt(overlap)}`
+      ];
+      if (overlap === 0) {
+        const interval = riskDifferenceCI(statA.yes, statA.n, statB.yes, statB.n);
+        if (interval.valid) parts.push(`nominal 95% Newcombe interval: ${(interval.low * 100).toFixed(1)} to ${(interval.high * 100).toFixed(1)} pp (independent-binomial assumption)`);
+      } else {
+        parts.push("cohorts overlap, so no independent-group interval is shown");
+      }
+      parts.push("Recalculated from the current file; descriptive and unadjusted.");
+      scenarioCompareResult.textContent = parts.join(" | ");
     }
 
     function handleScenarioImportFile(event) {
@@ -2757,21 +2822,21 @@ document.addEventListener("DOMContentLoaded", () => {
         y += bodyLines.length * 14 + 8;
       }
 
-      addSection("Heart Disease Dashboard - Full AI Report", [
+      addSection("Heart Disease Dashboard - Cohort Analysis Report", [
         `Timestamp: ${new Date().toLocaleString("en-GB", { hour12: false })}`,
         `Filters: ${formatFilterSnapshot()}`
       ]);
 
       addSection("Cohort Summary", [
         `Sample size: ${total.toLocaleString("en-US")}`,
-        `Disease rate: ${rate.toFixed(1)}% (${yes.toLocaleString("en-US")} cases)`,
+        `Outcome Yes share: ${rate.toFixed(1)}% (${yes.toLocaleString("en-US")} records)`,
         `Average cholesterol: ${Number.isFinite(avgChol) ? avgChol.toFixed(1) : "-"} mg/dL`
       ]);
 
       addSection("Top Insights", [insight1, insight2, insight3]);
       addSection("A/B Compare", compareText);
-      addSection("What-if Simulator", whatIfText);
-      addSection("Clinical Brief", briefText);
+      addSection("Smoking scenario", whatIfText);
+      addSection("Cohort Brief", briefText);
 
       pdf.save("heart-disease-full-report.pdf");
       fullReportResult.textContent = "Full report exported: heart-disease-full-report.pdf";
@@ -2860,35 +2925,49 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       if (!actions.length) {
-        const rows = currentFilteredData.length ? currentFilteredData : data;
-        const yes = rows.filter(d => d["Heart Disease Status"] === "Yes").length;
-        const rate = rows.length ? (yes / rows.length) * 100 : 0;
-        aiQueryResult.textContent = `I could not map your query to filters. Current cohort: n=${rows.length}, disease rate=${rate.toFixed(1)}%.`;
+        const rows = currentFilteredData;
+        if (!rows.length) {
+          aiQueryResult.textContent = "I could not map that query to filters, and the active cohort has no records. Reset or widen filters and try again.";
+          return;
+        }
+        const outcomeRows = rows.filter(d => ["Yes", "No"].includes(d["Heart Disease Status"]));
+        const yes = outcomeRows.filter(d => d["Heart Disease Status"] === "Yes").length;
+        const rateText = outcomeRows.length ? `${(yes / outcomeRows.length * 100).toFixed(1)}% (${yes}/${outcomeRows.length})` : "not available (known outcome n=0)";
+        aiQueryResult.textContent = `I could not map your query to filters. Current cohort: records n=${rows.length}, observed outcome Yes share=${rateText}.`;
         return;
       }
 
       syncFilterControlsFromState();
       refresh();
       const rows = currentFilteredData;
-      const yes = rows.filter(d => d["Heart Disease Status"] === "Yes").length;
-      const rate = rows.length ? (yes / rows.length) * 100 : 0;
-      aiQueryResult.textContent = `AI applied: ${actions.join(", ")}. Cohort n=${rows.length}, disease rate=${rate.toFixed(1)}%. Filters: ${formatFilterSnapshot()}.`;
+      if (!rows.length) {
+        aiQueryResult.textContent = `Filters applied: ${actions.join(", ")}. No records match the active filters; outcome share is unavailable. Filters: ${formatFilterSnapshot()}.`;
+        return;
+      }
+      const outcomeRows = rows.filter(d => ["Yes", "No"].includes(d["Heart Disease Status"]));
+      const yes = outcomeRows.filter(d => d["Heart Disease Status"] === "Yes").length;
+      const rateText = outcomeRows.length ? `${(yes / outcomeRows.length * 100).toFixed(1)}% (${yes}/${outcomeRows.length})` : "not available (known outcome n=0)";
+      aiQueryResult.textContent = `Filters applied: ${actions.join(", ")}. Cohort records n=${rows.length}, observed outcome Yes share=${rateText}. Filters: ${formatFilterSnapshot()}.`;
     }
 
     function runWhatIfScenario() {
       if (!whatIfResult || !whatIfRange) return;
-      const rows = currentFilteredData.length ? currentFilteredData : data;
+      const rows = currentFilteredData;
       if (!rows.length) {
         whatIfResult.textContent = "No records in current cohort. Broaden filters first.";
         return;
       }
 
       const reduction = Number(whatIfRange.value) / 100;
-      const smokers = rows.filter(d => normalizeSmoking(d.Smoking) === "Yes");
-      const nonSmokers = rows.filter(d => normalizeSmoking(d.Smoking) === "No");
+      const eligible = rows.filter(d =>
+        ["Yes", "No"].includes(d["Heart Disease Status"]) &&
+        ["Yes", "No"].includes(normalizeSmoking(d.Smoking))
+      );
+      const smokers = eligible.filter(d => normalizeSmoking(d.Smoking) === "Yes");
+      const nonSmokers = eligible.filter(d => normalizeSmoking(d.Smoking) === "No");
 
       if (!smokers.length || !nonSmokers.length) {
-        whatIfResult.textContent = "What-if needs both smoker and non-smoker records in the active cohort.";
+        whatIfResult.textContent = "What-if needs both smoking groups in the active cohort.";
         return;
       }
 
@@ -2896,49 +2975,59 @@ document.addEventListener("DOMContentLoaded", () => {
       const nonSmokerYes = nonSmokers.filter(d => d["Heart Disease Status"] === "Yes").length;
       const smokerRate = smokerYes / smokers.length;
       const nonSmokerRate = nonSmokerYes / nonSmokers.length;
-      const currentYes = rows.filter(d => d["Heart Disease Status"] === "Yes").length;
-      const currentRate = (currentYes / rows.length) * 100;
+      const currentYes = eligible.filter(d => d["Heart Disease Status"] === "Yes").length;
+      const currentRate = (currentYes / eligible.length) * 100;
 
       const shifted = smokers.length * reduction;
       const expectedYes =
         nonSmokerYes +
         (smokers.length - shifted) * smokerRate +
         shifted * nonSmokerRate;
-      const projectedRate = (expectedYes / rows.length) * 100;
+      const projectedRate = (expectedYes / eligible.length) * 100;
       const delta = projectedRate - currentRate;
 
       whatIfResult.dataset.hasRun = "1";
-      whatIfResult.textContent = `Scenario: reduce smoking by ${(reduction * 100).toFixed(0)}%. Current disease rate ${currentRate.toFixed(1)}% -> projected ${projectedRate.toFixed(1)}% (${delta.toFixed(1)} pts). Active cohort n=${rows.length}.`;
+      whatIfResult.textContent = `Arithmetic illustration: if ${(reduction * 100).toFixed(0)}% of records in the observed smoker group were assigned the observed non-smoker rate, the share would change from ${currentRate.toFixed(1)}% to ${projectedRate.toFixed(1)}% (${delta.toFixed(1)} pts; eligible records n=${smokers.length + nonSmokers.length}). This is not a forecast or causal intervention estimate.`;
     }
 
     function generateClinicalBriefText() {
-      const rows = currentFilteredData.length ? currentFilteredData : data;
+      const rows = currentFilteredData;
       const total = rows.length;
-      const yes = rows.filter(d => d["Heart Disease Status"] === "Yes").length;
-      const rate = total ? (yes / total) * 100 : 0;
-      const chol = rows.map(d => +d["Cholesterol Level"]).filter(v => !Number.isNaN(v) && v > 0);
+      const outcomeRows = rows.filter(d => ["Yes", "No"].includes(d["Heart Disease Status"]));
+      const yes = outcomeRows.filter(d => d["Heart Disease Status"] === "Yes").length;
+      const rateText = outcomeRows.length ? `${(yes / outcomeRows.length * 100).toFixed(1)}% (${yes}/${outcomeRows.length})` : "not available (known outcome n=0)";
+      if (!total) {
+        return [
+          "Cohort Brief - Heart Disease Dashboard",
+          `Timestamp: ${new Date().toLocaleString("en-GB", { hour12: false })}`,
+          `Active filters: ${formatFilterSnapshot()}`,
+          "Cohort records: 0",
+          "Observed outcome = Yes: not available because no records match the active filters.",
+          "Reset or widen filters before interpreting cohort metrics.",
+          "Disclaimer: educational analytics only; not validated for clinical use."
+        ].join("\n");
+      }
+      const chol = validNumericValues(rows, "Cholesterol Level").filter(v => v > 0);
       const avgChol = chol.length ? d3.mean(chol) : NaN;
-      const smoker = rows.filter(d => normalizeSmoking(d.Smoking) === "Yes");
-      const nonSmoker = rows.filter(d => normalizeSmoking(d.Smoking) === "No");
-      const smokerRate = smoker.length
-        ? (smoker.filter(d => d["Heart Disease Status"] === "Yes").length / smoker.length) * 100
-        : 0;
-      const nonSmokerRate = nonSmoker.length
-        ? (nonSmoker.filter(d => d["Heart Disease Status"] === "Yes").length / nonSmoker.length) * 100
-        : 0;
-      const confidence = total >= 3000 ? "High" : (total >= 1000 ? "Medium" : "Low");
+      const smoker = outcomeRows.filter(d => normalizeSmoking(d.Smoking) === "Yes");
+      const nonSmoker = outcomeRows.filter(d => normalizeSmoking(d.Smoking) === "No");
+      const shareFor = group => {
+        const groupYes = group.filter(d => d["Heart Disease Status"] === "Yes").length;
+        return group.length ? `${(groupYes / group.length * 100).toFixed(1)}% (${groupYes}/${group.length})` : "not available (n=0)";
+      };
       const timestamp = new Date().toLocaleString("en-GB", { hour12: false });
 
       return [
-        "AI Clinical Brief - Heart Disease Dashboard",
+        "Cohort Brief - Heart Disease Dashboard",
         `Timestamp: ${timestamp}`,
         `Active filters: ${formatFilterSnapshot()}`,
-        `Cohort size: ${total.toLocaleString("en-US")}`,
-        `Disease rate: ${rate.toFixed(1)}% (${yes.toLocaleString("en-US")} cases)` ,
-        `Average cholesterol: ${Number.isFinite(avgChol) ? avgChol.toFixed(1) : "-"} mg/dL`,
-        `Smoking contrast: smoker ${smokerRate.toFixed(1)}% vs non-smoker ${nonSmokerRate.toFixed(1)}%`,
-        `Evidence confidence: ${confidence}`,
-        "Disclaimer: Educational analytics only, not for clinical diagnosis."
+        `Cohort records: ${total.toLocaleString("en-US")}`,
+        `Known outcome records: ${outcomeRows.length.toLocaleString("en-US")}`,
+        `Observed outcome = Yes share: ${rateText}`,
+        `Average cholesterol: ${Number.isFinite(avgChol) ? avgChol.toFixed(1) : "-"} mg/dL as assumed in this project (valid n=${chol.length})`,
+        `Observed outcome share by smoking group: Smoking Yes ${shareFor(smoker)} vs Smoking No ${shareFor(nonSmoker)}`,
+        "Interpretation: descriptive within this file only; sampling design and target population are undocumented.",
+        "Disclaimer: educational analytics only; not validated for clinical use."
       ].join("\n");
     }
 
@@ -2959,12 +3048,12 @@ document.addEventListener("DOMContentLoaded", () => {
       const wrapped = pdf.splitTextToSize(briefText, pageWidth - margin * 2);
       pdf.setFontSize(11);
       pdf.text(wrapped, margin, 42);
-      pdf.save("clinical-brief.pdf");
+      pdf.save("cohort-brief.pdf");
       if (briefOutput) briefOutput.textContent = briefText;
     }
 
     function runCompare() {
-      const base = currentFilteredData.length ? currentFilteredData : data;
+      const base = currentFilteredData;
       const cohortA = getCohortData(base, {
         gender: cohortAGender ? cohortAGender.value : "all",
         smoking: cohortASmoking ? cohortASmoking.value : "all"
@@ -2976,16 +3065,41 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const mA = cohortMetrics(cohortA);
       const mB = cohortMetrics(cohortB);
-      const ciA = proportionCI(mA.yes, mA.total);
-      const ciB = proportionCI(mB.yes, mB.total);
-      const rd = riskDifferenceCI(mA.yes, mA.total, mB.yes, mB.total);
-      const minSample = Math.min(mA.total, mB.total);
-      const confidenceHint = minSample < 120
-        ? " Low confidence: one cohort has <120 records."
-        : "";
+      if (!mA.total || !mB.total) {
+        const empty = [!mA.total ? "A" : null, !mB.total ? "B" : null].filter(Boolean).join(" and ");
+        if (compareSummary) {
+          compareSummary.textContent = `No records in cohort ${empty} under the active global filters. Reset or widen filters and try again.`;
+        }
+        d3.select("#compare-chart").selectAll("*").remove();
+        return;
+      }
+      const outcomeRowsA = cohortA.filter(row => ["Yes", "No"].includes(row["Heart Disease Status"]));
+      const outcomeRowsB = cohortB.filter(row => ["Yes", "No"].includes(row["Heart Disease Status"]));
+      const outcomeSetB = new Set(outcomeRowsB);
+      const overlapCount = outcomeRowsA.reduce((count, row) => count + (outcomeSetB.has(row) ? 1 : 0), 0);
+      const ciA = mA.outcomeN ? proportionCI(mA.yes, mA.outcomeN) : null;
+      const ciB = mB.outcomeN ? proportionCI(mB.yes, mB.outcomeN) : null;
+      const rd = overlapCount === 0 && mA.outcomeN && mB.outcomeN
+        ? riskDifferenceCI(mA.yes, mA.outcomeN, mB.yes, mB.outcomeN)
+        : null;
 
       if (compareSummary) {
-        compareSummary.textContent = `A: n=${mA.total}, disease=${mA.rate.toFixed(1)}% (95% CI ${(ciA.low * 100).toFixed(1)}-${(ciA.high * 100).toFixed(1)}), chol=${mA.avgChol.toFixed(1)} mg/dL | B: n=${mB.total}, disease=${mB.rate.toFixed(1)}% (95% CI ${(ciB.low * 100).toFixed(1)}-${(ciB.high * 100).toFixed(1)}), chol=${mB.avgChol.toFixed(1)} mg/dL. Risk diff A-B=${(rd.diff * 100).toFixed(1)} pts.${confidenceHint}`;
+        const cholA = Number.isFinite(mA.avgChol) ? `${mA.avgChol.toFixed(1)} mg/dL` : "not available";
+        const cholB = Number.isFinite(mB.avgChol) ? `${mB.avgChol.toFixed(1)} mg/dL` : "not available";
+        const rateA = mA.outcomeN && ciA
+          ? `${mA.yes}/${mA.outcomeN} (${mA.rate.toFixed(1)}%; nominal 95% Wilson CI ${(ciA.low * 100).toFixed(1)}–${(ciA.high * 100).toFixed(1)}%)`
+          : "not available (no known outcomes)";
+        const rateB = mB.outcomeN && ciB
+          ? `${mB.yes}/${mB.outcomeN} (${mB.rate.toFixed(1)}%; nominal 95% Wilson CI ${(ciB.low * 100).toFixed(1)}–${(ciB.high * 100).toFixed(1)}%)`
+          : "not available (no known outcomes)";
+        let differenceText = "Observed rate difference is unavailable because at least one cohort has no known outcomes.";
+        if (Number.isFinite(mA.rate) && Number.isFinite(mB.rate)) {
+          const rateDifference = mA.rate - mB.rate;
+          differenceText = rd && rd.valid
+            ? `Observed difference A − B=${rateDifference >= 0 ? "+" : ""}${rateDifference.toFixed(1)} pp (nominal 95% Newcombe hybrid-score CI ${(rd.low * 100).toFixed(1)} to ${(rd.high * 100).toFixed(1)}; independent-binomial assumption).`
+            : `Observed difference A − B=${rateDifference >= 0 ? "+" : ""}${rateDifference.toFixed(1)} pp; no independent-group difference interval shown because cohorts overlap (${fmtInt(overlapCount)} shared outcome records).`;
+        }
+        compareSummary.textContent = `A: records n=${mA.total}, known outcome n=${mA.outcomeN}, Yes=${rateA}, mean cholesterol=${cholA} | B: records n=${mB.total}, known outcome n=${mB.outcomeN}, Yes=${rateB}, mean cholesterol=${cholB}. ${differenceText} Descriptive and unadjusted; target population and sampling design are undocumented.`;
       }
       renderCompareChart(mA, mB);
     }
@@ -2994,6 +3108,7 @@ document.addEventListener("DOMContentLoaded", () => {
       renderAll(data, filters);
       runCompare();
       renderRiskMatrix();
+      syncFiltersToUrl();
       pulseChartRefresh();
       if (storyPlaying) {
         stopStory(false);
@@ -3004,12 +3119,6 @@ document.addEventListener("DOMContentLoaded", () => {
     if (ageSel) {
       ageSel.addEventListener("change", function () {
         filters.age = this.value;
-        refresh();
-      });
-    }
-    if (statusSel) {
-      statusSel.addEventListener("change", function () {
-        filters.status = this.value;
         refresh();
       });
     }
@@ -3028,16 +3137,23 @@ document.addEventListener("DOMContentLoaded", () => {
     if (resetBtn) {
       resetBtn.addEventListener("click", () => {
         filters.age = "all";
-        filters.status = "all";
         filters.gender = "all";
         filters.smoking = "all";
         if (ageSel) ageSel.value = "all";
-        if (statusSel) statusSel.value = "all";
         if (genderSel) genderSel.value = "all";
         if (smokingSel) smokingSel.value = "all";
         refresh();
       });
     }
+    if (copyCohortLinkBtn) copyCohortLinkBtn.addEventListener("click", copyCohortLink);
+    if (accessibleChartSelect) {
+      accessibleChartSelect.addEventListener("change", () => renderAccessibleChartTable(currentFilteredData));
+    }
+    window.addEventListener("popstate", () => {
+      readFiltersFromUrl();
+      syncFilterControlsFromState();
+      refresh();
+    });
 
     if (exportPngBtn) {
       exportPngBtn.addEventListener("click", async () => {
@@ -3127,9 +3243,18 @@ document.addEventListener("DOMContentLoaded", () => {
     if (scenarioCompareBtn) scenarioCompareBtn.addEventListener("click", compareSavedScenarios);
     if (fullReportBtn) fullReportBtn.addEventListener("click", exportFullReportPdf);
 
-    refreshScenarioUi();
-    renderExplainActions(["Run Explain to get recommended actions."]);
+    const analysisWorkbench = document.getElementById("analysis-workbench");
+    if (analysisWorkbench) {
+      analysisWorkbench.addEventListener("toggle", () => {
+        if (analysisWorkbench.open) requestAnimationFrame(renderRiskMatrix);
+      });
+    }
 
+    refreshScenarioUi();
+    renderExplainActions(["Choose a chart to see descriptive notes."]);
+
+    readFiltersFromUrl();
+    syncFilterControlsFromState();
     refresh();
     renderStoryList();
   }).catch((error) => {

@@ -1,6 +1,6 @@
 const COMMON = window.ChartCommon || {};
 const DATA_URL = COMMON.DATA_URL || "../Preprocessing_project_heart_disease.csv";
-const COLORS = COMMON.COLORS || { yes: "steelblue", no: "lightcoral" };
+const COLORS = COMMON.COLORS || { yes: "#E56F55", no: "#249C90" };
 
 const svg = d3.select("svg");
 const tooltip = d3.select(".tooltip");
@@ -43,8 +43,8 @@ d3.csv(DATA_URL).then(data => {
   // ✅ Lọc ra dữ liệu hợp lệ chỉ gồm "Yes" và "No"
   fullData = data.filter(d =>
     (d.Smoking === "Yes" || d.Smoking === "No") &&
-    d["Heart Disease Status"] &&
-    d.Gender
+    ["Yes", "No"].includes(d["Heart Disease Status"]) &&
+    ["Male", "Female"].includes(d.Gender)
   );
 
   updateChart("All");

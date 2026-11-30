@@ -21,56 +21,56 @@
     "columns": {
       "Age": {
         "type": "number",
-        "nullable": false,
+        "nullable": true,
         "min": 0,
         "max": 120
       },
       "Gender": {
         "type": "category",
-        "nullable": false,
+        "nullable": true,
         "allowed": ["Male", "Female"]
       },
       "Blood Pressure": {
         "type": "number",
-        "nullable": false,
+        "nullable": true,
         "min": 70,
         "max": 260
       },
       "Cholesterol Level": {
         "type": "number",
-        "nullable": false,
+        "nullable": true,
         "min": 80,
         "max": 400
       },
       "Exercise Habits": {
         "type": "category",
-        "nullable": false,
+        "nullable": true,
         "allowed": ["Low", "Medium", "High"]
       },
       "Smoking": {
         "type": "category",
-        "nullable": false,
-        "allowed": ["Yes", "No", "Smoker", "Non-Smoker"]
+        "nullable": true,
+        "allowed": ["Yes", "No"]
       },
       "Family Heart Disease": {
         "type": "category",
-        "nullable": false,
+        "nullable": true,
         "allowed": ["Yes", "No"]
       },
       "BMI": {
         "type": "number",
-        "nullable": false,
+        "nullable": true,
         "min": 10,
         "max": 80
       },
       "Alcohol Consumption": {
         "type": "category",
-        "nullable": false,
+        "nullable": true,
         "allowed": ["Low", "Medium", "High"]
       },
       "Stress Level": {
         "type": "category",
-        "nullable": false,
+        "nullable": true,
         "allowed": ["Low", "Medium", "High"]
       },
       "Heart Disease Status": {

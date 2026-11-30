@@ -1,6 +1,6 @@
 const COMMON = window.ChartCommon || {};
 const DATA_URL = COMMON.DATA_URL || "../Preprocessing_project_heart_disease.csv";
-const COLORS = COMMON.COLORS || { yes: "steelblue", no: "lightcoral" };
+const COLORS = COMMON.COLORS || { yes: "#E56F55", no: "#249C90" };
 
 // Domain 6: BMI và tình trạng bệnh tim (Box Plot)
 function drawChart6() {
@@ -30,7 +30,8 @@ function drawChart6() {
     .attr("transform", `translate(${margin.left},${margin.top})`);
 
   d3.csv(DATA_URL).then(data => {
-    setDomainStatus(`Loaded ${data.length.toLocaleString("en-US")} records.`);
+    data = data.filter(d => COMMON.toNumber(d.BMI) !== null && ["Yes", "No"].includes(d["Heart Disease Status"]));
+    setDomainStatus(`Using ${data.length.toLocaleString("en-US")} records with valid BMI and outcome values.`);
     // Parse data
     data.forEach(d => {
       d.BMI = +d.BMI;
@@ -47,9 +48,12 @@ function drawChart6() {
       const median = d3.quantile(values, 0.5);
       const q3 = d3.quantile(values, 0.75);
       const iqr = q3 - q1;
-      const min = Math.max(q1 - 1.5 * iqr, d3.min(values));
-      const max = Math.min(q3 + 1.5 * iqr, d3.max(values));
-      const outliers = values.filter(v => v < min || v > max);
+      const lowerFence = q1 - 1.5 * iqr;
+      const upperFence = q3 + 1.5 * iqr;
+      const inliers = values.filter(v => v >= lowerFence && v <= upperFence);
+      const min = d3.min(inliers) ?? d3.min(values);
+      const max = d3.max(inliers) ?? d3.max(values);
+      const outliers = values.filter(v => v < lowerFence || v > upperFence);
       return { status, q1, median, q3, min, max, outliers, values };
     }).filter(d => d !== null);
 
@@ -142,7 +146,7 @@ function drawChart6() {
           .attr("opacity", 0.6)
           .on("mouseover", function(event, v) {
             tooltip.style("opacity", 1)
-              .html(`Status: ${d.status === "Yes" ? "Yes" : "No"}<br>Exotic BMI : ${v.toFixed(1)}`)
+              .html(`Status: ${d.status}<br>BMI outlier: ${v.toFixed(1)}`)
               .style("left", (event.pageX + 5) + "px")
               .style("top", (event.pageY - 10) + "px");
           })

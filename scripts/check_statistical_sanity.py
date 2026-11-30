@@ -32,7 +32,7 @@ def parse_args() -> argparse.Namespace:
         "--max-ci-width-pts",
         type=float,
         default=6.0,
-        help="Maximum allowed width of prevalence 95%% CI in percentage points",
+        help="Maximum allowed width of observed outcome-share 95%% CI in percentage points",
     )
     return parser.parse_args()
 
@@ -50,15 +50,16 @@ def wilson_ci(successes: int, total: int, z: float = 1.96) -> tuple[float, float
     return p, low, high
 
 
-def risk_diff_ci(success_a: int, total_a: int, success_b: int, total_b: int, z: float = 1.96) -> tuple[float, float, float]:
+def risk_diff_ci(success_a: int, total_a: int, success_b: int, total_b: int) -> tuple[float, float, float]:
     if total_a <= 0 or total_b <= 0:
         return 0.0, 0.0, 0.0
-    p_a = success_a / total_a
-    p_b = success_b / total_b
+    p_a, low_a, high_a = wilson_ci(success_a, total_a)
+    p_b, low_b, high_b = wilson_ci(success_b, total_b)
     diff = p_a - p_b
-    se = math.sqrt((p_a * (1 - p_a)) / total_a + (p_b * (1 - p_b)) / total_b)
-    low = diff - z * se
-    high = diff + z * se
+    # Newcombe hybrid-score interval combines separate Wilson limits.
+    # This assumes independent, non-overlapping binomial groups.
+    low = diff - math.sqrt((p_a - low_a) ** 2 + (high_b - p_b) ** 2)
+    high = diff + math.sqrt((high_a - p_a) ** 2 + (p_b - low_b) ** 2)
     return diff, low, high
 
 
@@ -111,12 +112,12 @@ def main() -> int:
     ci_width_pts = (high - low) * 100
 
     if not (0 <= p <= 1 and 0 <= low <= high <= 1):
-        failures.append("invalid prevalence CI bounds")
+        failures.append("invalid outcome-share CI bounds")
     if not (low <= p <= high):
-        failures.append("prevalence not inside its own CI")
+        failures.append("outcome share not inside its own CI")
     if ci_width_pts > args.max_ci_width_pts:
         failures.append(
-            f"prevalence CI width {ci_width_pts:.2f} pts > max {args.max_ci_width_pts:.2f} pts"
+            f"outcome-share CI width {ci_width_pts:.2f} pts > max {args.max_ci_width_pts:.2f} pts"
         )
 
     if smokers_total < args.min_segment:
@@ -130,20 +131,21 @@ def main() -> int:
 
     diff, diff_low, diff_high = risk_diff_ci(smokers_yes, smokers_total, non_yes, non_total)
     if not all(math.isfinite(x) for x in (diff, diff_low, diff_high)):
-        failures.append("risk-difference CI produced non-finite value")
+        failures.append("outcome-share difference CI produced non-finite value")
     if diff_low > diff_high:
-        failures.append("risk-difference CI lower bound > upper bound")
+        failures.append("outcome-share difference CI lower bound > upper bound")
     if diff < -1 or diff > 1:
-        failures.append("risk-difference out of probability bounds [-1, 1]")
+        failures.append("outcome-share difference out of probability bounds [-1, 1]")
 
     print("Statistical sanity summary")
     print(f" - Total rows: {total}")
-    print(f" - Disease prevalence: {p * 100:.2f}% (95% CI {low * 100:.2f} to {high * 100:.2f})")
-    print(f" - CI width: {ci_width_pts:.2f} pts")
+    print(f" - Observed outcome share = Yes: {p * 100:.2f}% (95% Wilson CI {low * 100:.2f}–{high * 100:.2f}%)")
+    print(f" - CI width: {ci_width_pts:.2f} percentage points")
     print(
-        " - Smoker vs non-smoker risk difference: "
-        f"{diff * 100:.2f} pts (95% CI {diff_low * 100:.2f} to {diff_high * 100:.2f})"
+        " - Observed smoker minus non-smoker outcome-share difference: "
+        f"{diff * 100:.2f} percentage points (95% Newcombe hybrid-score CI {diff_low * 100:.2f} to {diff_high * 100:.2f} pp)"
     )
+    print(" - Interpretation: descriptive only; sampling design and target population are undocumented.")
 
     if failures:
         print("FAIL: statistical sanity checks")

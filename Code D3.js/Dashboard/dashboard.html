@@ -7,11 +7,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="dashboard.css" />
-  <script src="https://d3js.org/d3.v7.min.js" integrity="sha384-CjloA8y00+1SDAUkjs099PVfnY2KmDC2BZnws9kh8D/lX1s46w6EPhpXdqMfjK6i" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.2/dist/d3.min.js" integrity="sha384-LxfWGZyh6PaLjBRPf7NWiEYs9Mn0UQ6ZmqbLLZhxlOBBNWF2a2K0Pfc5efkrNnhQ" crossorigin="anonymous"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" integrity="sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk" crossorigin="anonymous"></script>
-  <title>Heart Disease Dashboard</title>
+  <title>Heart Disease Dashboard | Exploratory Course Dataset</title>
 </head>
 <body>
+
+  <a class="skip-link" href="#main-content">Skip to dashboard content</a>
 
   <!-- Sidebar giới thiệu & số liệu tổng hợp -->
   <aside class="infobar">
@@ -21,21 +23,23 @@
     </div>
 
     <p class="ib-desc">
-      Visualizing 8 domains related to heart disease for quick insights.
+      Exploring 8 descriptive domains in a course dataset; not a clinical tool.
     </p>
 
     <div class="ib-kpis">
       <div class="kpi">
-        <div class="kpi-label">Total Patients</div>
+        <div class="kpi-label">Records in Cohort</div>
         <div class="kpi-value" id="kpi-total">—</div>
       </div>
       <div class="kpi">
-        <div class="kpi-label">% Heart Disease</div>
+        <div class="kpi-label">Observed Outcome = Yes</div>
         <div class="kpi-value" id="kpi-rate">—</div>
+        <div class="kpi-meta" id="kpi-rate-n">Outcome n=—</div>
       </div>
       <div class="kpi">
-        <div class="kpi-label">Avg Cholesterol</div>
+        <div class="kpi-label">Mean Cholesterol</div>
         <div class="kpi-value" id="kpi-chol">—</div>
+        <div class="kpi-meta" id="kpi-chol-n">Valid n=—</div>
       </div>
     </div>
 
@@ -47,7 +51,8 @@
     </div>
   </aside>
 
-  <div class="dashboard-container">
+  <main class="dashboard-container" id="main-content">
+    <h1 class="sr-only">Heart Disease Dashboard</h1>
     <section class="control-panel">
       <div class="control-group">
         <label for="global-age-filter">Age Group</label>
@@ -62,16 +67,7 @@
           <option value="56-64">56-64</option>
           <option value="64-72">64-72</option>
           <option value="72-80">72-80</option>
-          <option value=">80">&gt;80</option>
-        </select>
-      </div>
-
-      <div class="control-group">
-        <label for="global-status-filter">Heart Disease</label>
-        <select id="global-status-filter">
-          <option value="all">All</option>
-          <option value="Yes">Yes</option>
-          <option value="No">No</option>
+          <option value=">80">80+</option>
         </select>
       </div>
 
@@ -93,8 +89,13 @@
         </select>
       </div>
 
-      <button id="global-reset-filter" class="pill-toggle">Reset Filters</button>
+      <div class="control-actions">
+        <button id="global-reset-filter" class="pill-toggle">Reset Filters</button>
+        <button id="copy-cohort-link" class="pill-toggle" aria-describedby="cohort-link-hint">Copy cohort link</button>
+        <span id="cohort-link-hint" class="sr-only">Copies a link that restores the selected age, gender, and smoking filters.</span>
+      </div>
     </section>
+    <p id="cohort-link-status" class="cohort-link-status" role="status" aria-live="polite"></p>
 
     <section class="insight-panel" aria-label="Auto insights" aria-live="polite">
       <article class="insight-card" id="insight-1">Loading insight...</article>
@@ -102,6 +103,17 @@
       <article class="insight-card" id="insight-3">Loading insight...</article>
     </section>
 
+    <section class="dataset-boundary" role="note" aria-label="Dataset scope">
+      <strong>Dataset note</strong>
+      <span>Exploratory results describe this course file only; they are not population estimates or medical advice.</span>
+    </section>
+
+    <details class="analysis-workbench" id="analysis-workbench">
+      <summary>
+        <span class="analysis-workbench-heading">Explore and export</span>
+        <span class="analysis-workbench-meta">Story, cohort comparisons, scenarios, notes, and downloads</span>
+      </summary>
+      <div class="analysis-workbench-content">
     <section class="feature-grid" aria-label="Advanced dashboard tools">
       <article class="feature-card">
         <h4>Export Charts</h4>
@@ -142,23 +154,24 @@
             <span class="benchmark-value" id="benchmark-sample">-</span>
           </div>
           <div class="benchmark-item">
-            <span class="benchmark-label">Disease Rate</span>
-            <span class="benchmark-value" id="benchmark-prevalence">-</span>
+            <span class="benchmark-label">Observed outcome = Yes (nominal 95% CI*)</span>
+            <span class="benchmark-value" id="benchmark-outcome-share">-</span>
           </div>
           <div class="benchmark-item">
-            <span class="benchmark-label">Smoking Effect</span>
-            <span class="benchmark-value" id="benchmark-risk-gap">-</span>
+            <span class="benchmark-label">Smoking-group difference (nominal 95% CI*)</span>
+            <span class="benchmark-value" id="benchmark-smoking-gap">-</span>
           </div>
           <div class="benchmark-item">
-            <span class="benchmark-label">Evidence Confidence</span>
-            <span class="benchmark-badge" id="benchmark-confidence">-</span>
+            <span class="benchmark-label">Outcome share 95% CI width*</span>
+            <span class="benchmark-value" id="benchmark-ci-width">-</span>
           </div>
         </div>
-        <div class="benchmark-note" id="benchmark-note">Benchmark updates when filters or cohorts change.</div>
+        <div class="benchmark-note" id="benchmark-note">Intervals are descriptive and depend on sampling assumptions. They do not establish population representativeness.</div>
       </article>
 
       <article class="feature-card compare-card">
         <h4>Compare Cohorts A/B</h4>
+        <p class="benchmark-note">Descriptive cohort comparison, not a randomized A/B experiment. Cohorts are restricted by the active global filters and may overlap; a difference interval is shown only when the selected cohorts are disjoint.</p>
         <div class="compare-controls">
           <div class="compare-col">
             <div class="compare-title">Cohort A</div>
@@ -200,34 +213,35 @@
       </article>
     </section>
 
-    <section class="feature-grid ai-grid" aria-label="AI assistant tools">
+    <section class="feature-grid ai-grid" aria-label="Cohort analysis tools">
       <article class="feature-card ai-card">
-        <h4>AI Ask Your Data</h4>
+        <h4>Cohort Query</h4>
         <div class="feature-row">
-          <label for="ai-query-input">Natural-language query</label>
+          <label for="ai-query-input">Quick text filter</label>
           <input id="ai-query-input" class="ai-input" type="text" placeholder="e.g. female smokers over 56 with heart disease" />
         </div>
         <div class="feature-actions">
-          <button id="ai-ask-btn" class="pill-toggle">Ask AI</button>
+          <button id="ai-ask-btn" class="pill-toggle">Apply filter</button>
         </div>
         <div class="benchmark-note ai-hint">Tip: try "nam hút thuốc", "female non-smoker", "heart disease yes", "over 64".</div>
-        <div id="ai-query-result" class="ai-result" aria-live="polite">AI assistant ready.</div>
+        <div id="ai-query-result" class="ai-result" aria-live="polite">Ready to apply supported filters.</div>
       </article>
 
       <article class="feature-card ai-card">
-        <h4>AI What-if Simulator</h4>
+        <h4>Smoking Scenario</h4>
         <div class="feature-row">
-          <label for="whatif-smoking-reduction">Smoking reduction scenario: <span id="whatif-smoking-value">20%</span></label>
+          <label for="whatif-smoking-reduction">Illustrative share of smokers shifted to the observed non-smoker rate: <span id="whatif-smoking-value">20%</span></label>
           <input id="whatif-smoking-reduction" type="range" min="0" max="80" step="5" value="20" />
         </div>
+        <div class="benchmark-note">Assumption-based illustration only; it is not a causal estimate or prediction.</div>
         <div class="feature-actions">
-          <button id="whatif-run-btn" class="pill-toggle">Run What-if</button>
+          <button id="whatif-run-btn" class="pill-toggle">Show scenario</button>
         </div>
         <div id="whatif-result" class="ai-result" aria-live="polite">Simulator ready.</div>
       </article>
 
       <article class="feature-card ai-card">
-        <h4>AI Clinical Brief</h4>
+        <h4>Cohort Brief</h4>
         <div class="feature-actions">
           <button id="brief-generate-btn" class="pill-toggle">Generate Brief</button>
           <button id="brief-export-btn" class="pill-toggle">Export Brief PDF</button>
@@ -236,12 +250,12 @@
       </article>
 
       <article class="feature-card ai-card">
-        <h4>AI Explain Chart</h4>
+        <h4>Chart Notes</h4>
         <div class="feature-row">
           <label for="ai-explain-chart-select">Target chart</label>
           <select id="ai-explain-chart-select">
-            <option value="chart1">Chart 1 - Age prevalence</option>
-            <option value="chart2">Chart 2 - Gender prevalence</option>
+            <option value="chart1">Chart 1 - Age outcome counts</option>
+            <option value="chart2">Chart 2 - Gender outcome share</option>
             <option value="chart3">Chart 3 - Smoking vs status</option>
             <option value="chart4">Chart 4 - Exercise vs status</option>
             <option value="chart5">Chart 5 - Cholesterol average</option>
@@ -251,18 +265,18 @@
           </select>
         </div>
         <div class="feature-actions">
-          <button id="ai-explain-btn" class="pill-toggle">Explain Now</button>
+          <button id="ai-explain-btn" class="pill-toggle">Show Notes</button>
         </div>
-        <div id="ai-explain-result" class="ai-result" aria-live="polite">Pick a chart and click Explain Now.</div>
+        <div id="ai-explain-result" class="ai-result" aria-live="polite">Choose a chart to see a descriptive summary.</div>
         <ul id="ai-explain-actions" class="ai-actions" aria-live="polite">
-          <li>Run Explain to get recommended actions.</li>
+          <li>Chart notes will include sample-size and interpretation context.</li>
         </ul>
       </article>
 
       <article class="feature-card ai-card">
-        <h4>Risk Matrix Heatmap</h4>
-        <div class="benchmark-note">Disease prevalence by age-group and smoking segment in active cohort.</div>
-        <div id="risk-matrix" class="risk-matrix" role="img" aria-label="Risk matrix heatmap for age and smoking">
+        <h4>Observed Outcome Share by Age and Smoking</h4>
+        <div class="benchmark-note">Share of records marked Yes by age band and smoking group in the active cohort; hover for sample size.</div>
+        <div id="risk-matrix" class="risk-matrix" role="img" aria-label="Observed outcome share by age band and smoking group">
           <div id="risk-matrix-tooltip" class="risk-matrix-tooltip" aria-hidden="true"></div>
         </div>
         <div id="risk-matrix-legend" class="risk-matrix-legend" aria-hidden="true"></div>
@@ -328,13 +342,14 @@
         <div id="full-report-result" class="ai-result" aria-live="polite">Creates a single PDF with filters, KPI summary, insights, compare, what-if, and brief.</div>
       </article>
     </section>
+      </div>
+    </details>
 
     <section class="support-grid" aria-label="Dashboard notes and data quality">
       <section class="feature-card" aria-label="Clinical usage disclaimer">
-        <h4>Clinical Disclaimer</h4>
+        <h4>Intended Use &amp; Limits</h4>
         <div class="benchmark-note">
-          This dashboard is intended for educational and exploratory analytics only, not for clinical diagnosis.
-          Always confirm decisions with qualified medical professionals and validated clinical protocols.
+          This dashboard summarizes a course dataset for education and exploratory analysis. It is not a validated clinical decision tool and must not be used to diagnose, estimate an individual's risk, or guide care.
         </div>
       </section>
 
@@ -342,52 +357,67 @@
         <h4>Data Provenance & Quality</h4>
         <div class="trust-grid">
           <div class="trust-item">
-            <span class="trust-label">Data Source</span>
+            <span class="trust-label">Loaded File</span>
             <span class="trust-value" id="trust-source">-</span>
           </div>
           <div class="trust-item">
-            <span class="trust-label">Records Loaded</span>
+            <span class="trust-label">Active / Total Records</span>
             <span class="trust-value" id="trust-count">-</span>
           </div>
           <div class="trust-item">
-            <span class="trust-label">Missingness (key fields)</span>
+            <span class="trust-label">Missing predictor cells (full file)</span>
             <span class="trust-value" id="trust-missing">-</span>
           </div>
           <div class="trust-item">
-            <span class="trust-label">Run Timestamp</span>
+            <span class="trust-label">Dashboard view updated</span>
             <span class="trust-value" id="trust-updated">-</span>
           </div>
         </div>
-        <div class="benchmark-note" id="trust-note">Quality indicators update with active filters.</div>
+        <details class="quality-details">
+          <summary>Missing values by predictor</summary>
+          <div id="trust-field-quality" class="quality-table-wrap"></div>
+        </details>
+        <details class="quality-details">
+          <summary>Source and interpretation limits</summary>
+          <div class="benchmark-note" id="trust-note">Quality indicators update with active filters.</div>
+        </details>
       </section>
 
       <section class="feature-card glossary-card" aria-label="Metric glossary">
         <h4>Metric Glossary</h4>
         <details>
-          <summary>Disease Rate</summary>
-          <p>% of records in current cohort where <code>Heart Disease Status = Yes</code>.</p>
+          <summary>Observed outcome share</summary>
+          <p>Among records with a known outcome in the current cohort, the percentage where <code>Heart Disease Status = Yes</code>. This is a sample summary, not an individual's risk.</p>
         </details>
         <details>
-          <summary>Smoking Effect</summary>
-          <p>Difference in disease-rate points between smokers and non-smokers in current filters.</p>
+          <summary>Smoking-group gap</summary>
+          <p>Unadjusted difference in outcome share between recorded smoker groups; it is not an effect estimate.</p>
         </details>
         <details>
-          <summary>Evidence Confidence</summary>
-          <p>Heuristic by sample size: <code>High >= 3000</code>, <code>Medium >= 1000</code>, else <code>Low</code>.</p>
+          <summary>95% confidence intervals</summary>
+          <p>Wilson intervals are nominal, pointwise summaries under independent-binomial assumptions and are not adjusted for inspecting multiple groups. A Newcombe hybrid-score difference interval is shown only for non-overlapping cohorts. The source sampling design and target population are undocumented, so these intervals do not establish population-level precision or representativeness.</p>
+        </details>
+        <details>
+          <summary>Missing values</summary>
+          <p>Blank predictor values are preserved, never silently imputed, and excluded from statistics that require that field. Each chart uses its own valid denominator.</p>
+        </details>
+        <details>
+          <summary>Measurement units</summary>
+          <p>The source headers do not document measurement units. Cholesterol is displayed in mg/dL as a project assumption; confirm this against the original data dictionary before reuse.</p>
         </details>
       </section>
     </section>
 
     <div class="charts-container">
-      <a href="../Domain 1/index.html" target="_blank" rel="noopener" aria-label="Open Domain 1: Heart Disease Prevalence by Age Group">
+      <a href="../Domain 1/index.html" target="_blank" rel="noopener" aria-label="Open Domain 1: Heart Disease Outcome Counts by Age Group">
         <div class="chart" id="chart1">
-          <h3>Heart Disease Prevalence by Age Group</h3>
+          <h3>Heart Disease Outcome Counts by Age Group</h3>
         </div>
       </a>
 
-      <a href="../Domain 2/index.html" target="_blank" rel="noopener" aria-label="Open Domain 2: Gender vs Heart Disease Prevalence">
-        <div class="chart" id="chart2">
-          <h3>Gender vs Heart Disease Prevalence</h3>
+      <a href="../Domain 2/index.html" target="_blank" rel="noopener" aria-label="Open Domain 2: Gender vs Heart Disease Outcome Share">
+        <div class="chart chart-render" id="chart2">
+          <h3>Gender vs Heart Disease Outcome Share</h3>
         </div>
       </a>
 
@@ -415,9 +445,9 @@
         </div>
       </a>
 
-      <a href="../Domain 7/index.html" target="_blank" rel="noopener" aria-label="Open Domain 7: Heart disease incidence by family history">
-        <div class="chart" id="chart7">
-          <h3>Heart disease incidence by family history</h3>
+      <a href="../Domain 7/index.html" target="_blank" rel="noopener" aria-label="Open Domain 7: Heart disease outcome share by family history">
+        <div class="chart chart-render" id="chart7">
+          <h3>Heart disease outcome share by family history</h3>
         </div>
       </a>
 
@@ -427,7 +457,29 @@
         </div>
       </a>
     </div>
-  </div>
+
+    <section class="chart-data-access" aria-labelledby="chart-data-heading">
+      <h2 id="chart-data-heading">Chart data tables</h2>
+      <p>Keyboard and screen-reader friendly tables provide the values behind each chart for the active cohort.</p>
+      <div class="feature-row chart-data-controls">
+        <label for="accessible-chart-select">Choose a chart</label>
+        <select id="accessible-chart-select">
+          <option value="chart1">Age outcome counts</option>
+          <option value="chart2">Gender outcome share</option>
+          <option value="chart3">Smoking outcome counts</option>
+          <option value="chart4">Exercise outcome counts</option>
+          <option value="chart5">Cholesterol by outcome</option>
+          <option value="chart6">BMI by outcome</option>
+          <option value="chart7">Family history outcome share</option>
+          <option value="chart8">Cholesterol distribution by gender</option>
+        </select>
+      </div>
+      <div id="chart-data-table" class="chart-data-table-wrap" aria-live="polite">
+        <p class="chart-data-empty">Loading chart data…</p>
+      </div>
+    </section>
+  </main>
+  <script src="../shared/chart-common.js"></script>
   <script src="dashboard.js"></script>
 </body>
 </html>

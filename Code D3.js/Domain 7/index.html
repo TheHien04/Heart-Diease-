@@ -3,19 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Family History vs Heart Disease</title>
+  <title>Domain 7: Family History and Heart Disease Outcome</title>
   <link rel="stylesheet" href="../shared/domain-theme.css" />
-  <script src="https://d3js.org/d3.v7.min.js" integrity="sha384-CjloA8y00+1SDAUkjs099PVfnY2KmDC2BZnws9kh8D/lX1s46w6EPhpXdqMfjK6i" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.2/dist/d3.min.js" integrity="sha384-LxfWGZyh6PaLjBRPf7NWiEYs9Mn0UQ6ZmqbLLZhxlOBBNWF2a2K0Pfc5efkrNnhQ" crossorigin="anonymous"></script>
   <script src="../shared/chart-common.js"></script>
   <link rel="stylesheet" href="task7.css" />
 </head>
 <body>
   <a class="domain-back" href="../Dashboard/dashboard.html" aria-label="Back to dashboard">&larr; Back to Dashboard</a>
-  <h1 class="title">Family History vs Heart Disease</h1>
+  <h1 class="title">Domain 7 · Family history and heart disease outcome</h1>
   <div id="domain-status" role="status" aria-live="polite">Loading data...</div>
   <div class="container">
-    <svg width="1100" height="500" role="img" aria-label="Dual pie chart of family history and heart disease prevalence"></svg>
-    <div class="tooltip"></div>
+    <section class="rate-chart-card" aria-label="Outcome share comparison by recorded family history">
+      <div id="family-rate-chart"></div>
+    </section>
   </div>
   <script src="task7.js"></script>
 </body>

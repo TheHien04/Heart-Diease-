@@ -1,6 +1,6 @@
 const COMMON = window.ChartCommon || {};
 const DATA_URL = COMMON.DATA_URL || "../Preprocessing_project_heart_disease.csv";
-const COLORS = COMMON.COLORS || { yes: "steelblue", no: "lightcoral" };
+const COLORS = COMMON.COLORS || { yes: "#E56F55", no: "#249C90" };
 
 const domainStatusEl = document.getElementById("domain-status");
 function setDomainStatus(message, isError = false) {
@@ -16,21 +16,22 @@ function setDomainStatus(message, isError = false) {
 setDomainStatus("Loading data...");
 
 d3.csv(DATA_URL).then(data => {
-    console.log("CSV loaded for domain1, data length:", data.length);
-    setDomainStatus(`Loaded ${data.length.toLocaleString("en-US")} records.`);
+    data = data.filter(d => COMMON.toNumber(d.Age) !== null && ["Yes", "No"].includes(d["Heart Disease Status"]));
+    console.log("CSV loaded for domain1, valid age/outcome rows:", data.length);
+    setDomainStatus(`Using ${data.length.toLocaleString("en-US")} records with valid age and outcome values.`);
 
     const ageBins = [16, 24, 32, 40, 48, 56, 64, 72, 80];
-    const ageLabels = ["<16", "16-24", "24-32", "32-40", "40-48", "48-56", "56-64", "64-72", "72-80", ">80"];
+    const ageLabels = ["<16", "16-24", "24-32", "32-40", "40-48", "48-56", "56-64", "64-72", "72-80", "80+"];
 
     const getAgeGroup = (age) => {
         if (age < 16) return "<16";
-        if (age >= 80) return ">80";
+        if (age >= 80) return "80+";
         for (let i = 0; i < ageBins.length - 1; i++) {
             if (age >= ageBins[i] && age < ageBins[i + 1]) {
                 return `${ageBins[i]}-${ageBins[i + 1]}`;
             }
         }
-        return ">80";
+        return "80+";
     };
 
     data.forEach(d => {
@@ -175,14 +176,14 @@ d3.csv(DATA_URL).then(data => {
             .attr("transform", "rotate(-90)")
             .attr("x", -height / 2)
             .attr("y", margin.left - 40)
-            .text("Number of Patients");
+            .text("Number of Records");
 
         svg.append("text")
             .attr("x", width / 2)
             .attr("y", margin.top / 2)
             .attr("text-anchor", "middle")
             .style("font-size", "14px")
-            .text("Distribution of Heart Disease Status Across Age Groups");
+            .text("Heart Disease Outcome Counts by Age Group");
 
         // Legend
         const legend = svg.append("g")

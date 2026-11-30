@@ -18,6 +18,13 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Rebuild preserved data copies and research audit
+        run: |
+          python scripts/preprocess_heart_disease.py
+          python scripts/test_research_audit.py
+          python scripts/build_research_audit.py \
+            --output "${{ runner.temp }}/heart-disease-research-audit.md"
+
       - name: Validate CSV data contract
         run: |
           python scripts/validate_data_contract.py \
@@ -39,7 +46,7 @@ jobs:
       - name: Install browser smoke dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install playwright
+          python -m pip install -r requirements-dev.txt
           python -m playwright install --with-deps chromium
 
       - name: Start static server
@@ -54,6 +61,30 @@ jobs:
       - name: Run browser smoke test
         run: |
           python scripts/browser_smoke.py --base-url http://127.0.0.1:5500
+
+      - name: Run dashboard visual and interaction QA
+        run: |
+          python scripts/browser_visual_qa.py \
+            --base-url http://127.0.0.1:5500 \
+            --screenshot-dir "${{ runner.temp }}/dashboard-visual-qa"
+
+      - name: Upload dashboard visual QA screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dashboard-visual-qa
+          path: ${{ runner.temp }}/dashboard-visual-qa/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Upload research audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: heart-disease-research-audit
+          path: ${{ runner.temp }}/heart-disease-research-audit.md
+          if-no-files-found: ignore
+          retention-days: 14
 
       - name: Stop static server
         if: always()

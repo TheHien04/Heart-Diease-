@@ -1,0 +1,56 @@
+{
+  "dataset": "course-provided heart disease extract; probable Kaggle upstream match",
+  "source_file": "Dataset & Preprocessing/project_heart_disease.csv",
+  "processed_files": [
+    "Code D3.js/Preprocessing_project_heart_disease.csv",
+    "Dataset & Preprocessing/Preprocessing_project_heart_disease.csv"
+  ],
+  "provenance_status": "A probable upstream Kaggle source has been identified from schema and missing-count matches. Exact row-level identity is not verified; original population, collection period, sampling frame, outcome case definition, and license/reuse terms remain undocumented.",
+  "license_status": "Not verified. Confirm the source dataset license and redistribution terms before external reuse.",
+  "upstream_candidate": {
+    "title": "Heart Disease",
+    "author": "Oktay Ördekçi (Kaggle handle: oktayrdeki)",
+    "url": "https://www.kaggle.com/datasets/oktayrdeki/heart-disease",
+    "match_status": "Probable upstream match; not verified row-by-row against a downloaded Kaggle snapshot.",
+    "match_basis": [
+      "The course file has 10,000 rows and 11 fields that are also present in the reported 21-field Kaggle dataset.",
+      "Missing counts match exactly for all 11 shared fields, including 2,586 missing Alcohol Consumption values.",
+      "A published dataset profile reports the same 10,000 rows, 21 fields, and shared-field missing counts."
+    ],
+    "cross_check_reference": "https://www.ijcaonline.org/archives/volume187/number64/hassan-2025-ijca-926079.pdf",
+    "unresolved_original_provenance": [
+      "Underlying population, sites, recruitment and collection dates are not documented in the course files or identified from the upstream listing.",
+      "The case definition and ascertainment method for Heart Disease Status are not documented.",
+      "The source sampling frame and whether rows are independent individuals are not documented.",
+      "The dataset license and redistribution terms have not been verified; check the source terms before external reuse."
+    ]
+  },
+  "source_sha256": "269d1575b8850548fde85b01b4e30b44cde76558630df219f52b4abe35c1e8ae",
+  "processed_sha256": {
+    "Code D3.js/Preprocessing_project_heart_disease.csv": "91764caac0440794370ae94b57b8c676ab98ebc33de7b61d92b6da925d72204f",
+    "Dataset & Preprocessing/Preprocessing_project_heart_disease.csv": "91764caac0440794370ae94b57b8c676ab98ebc33de7b61d92b6da925d72204f"
+  },
+  "rows_source": 10000,
+  "rows_processed": 10000,
+  "exact_duplicate_rows_flagged": 0,
+  "duplicate_policy": "Preserve all rows. Exact matches are flagged for review because no record identifier or duplicate-resolution rule is documented.",
+  "imputation": "None. Blank predictor values are preserved and omitted only from analyses that require those fields.",
+  "missing_cells_by_column": {
+    "Age": 29,
+    "Gender": 19,
+    "Blood Pressure": 19,
+    "Cholesterol Level": 30,
+    "Exercise Habits": 25,
+    "Smoking": 25,
+    "Family Heart Disease": 21,
+    "BMI": 22,
+    "Alcohol Consumption": 2586,
+    "Stress Level": 22,
+    "Heart Disease Status": 0
+  },
+  "missing_predictor_cells": 2798,
+  "outcome_counts": {
+    "No": 8000,
+    "Yes": 2000
+  }
+}

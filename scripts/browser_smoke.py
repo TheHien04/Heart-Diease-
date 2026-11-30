@@ -6,7 +6,10 @@ from __future__ import annotations
 import argparse
 from urllib.parse import quote
 
-from playwright.sync_api import sync_playwright
+try:
+    from playwright.sync_api import sync_playwright
+except ImportError:  # Keep local dependency setup actionable.
+    sync_playwright = None
 
 
 def parse_args() -> argparse.Namespace:
@@ -17,6 +20,9 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> int:
     args = parse_args()
+    if sync_playwright is None:
+        print("Playwright is required. Install it with: python3 -m pip install -r requirements-dev.txt")
+        return 2
     base = args.base_url.rstrip("/")
 
     pages = [
@@ -54,6 +60,9 @@ def main() -> int:
 
             response = page.goto(url, wait_until="networkidle", timeout=30_000)
             status_ok = response is not None and response.status == 200
+            d3_version = page.evaluate("window.d3?.version || null")
+            if d3_version != "7.9.2":
+                errors.append(f"expected D3 7.9.2, loaded {d3_version or 'no D3 global'}")
 
             svg_count = page.locator("svg").count()
             has_status = page.locator("#domain-status").count() > 0
@@ -68,6 +77,28 @@ def main() -> int:
 
             if svg_count == 0:
                 errors.append("no svg element rendered")
+
+            domain_chart = {
+                "/Domain 2/": ("#gender-rate-chart", "valid gender"),
+                "/Domain 7/": ("#family-rate-chart", "valid family-history"),
+            }
+            for route, (container, group_label) in domain_chart.items():
+                if route not in rel_path:
+                    continue
+                try:
+                    page.wait_for_function(
+                        "selector => document.querySelectorAll(`${selector} svg .rate-dot`).length === 2",
+                        arg=container,
+                        timeout=15_000,
+                    )
+                    if page.locator(f"{container} svg .rate-interval").count() != 2:
+                        errors.append("rate chart did not show both 95% Wilson intervals")
+                    if page.locator(f"{container} table.chart-data-table tbody tr").count() != 2:
+                        errors.append("rate chart accessible table did not show both groups")
+                    if group_label not in page.locator("#domain-status").inner_text().lower():
+                        errors.append("domain status did not report the valid group denominator")
+                except Exception as exc:
+                    errors.append(f"rate chart did not render completely: {exc}")
 
             if errors:
                 failures.append(f"{rel_path}: " + " | ".join(errors))

@@ -1,6 +1,6 @@
 const COMMON = window.ChartCommon || {};
 const DATA_URL = COMMON.DATA_URL || "../Preprocessing_project_heart_disease.csv";
-const COLORS = COMMON.COLORS || { yes: "steelblue", no: "lightcoral" };
+const COLORS = COMMON.COLORS || { yes: "#E56F55", no: "#249C90" };
 
 const domainStatusEl = document.getElementById("domain-status");
 function setDomainStatus(message, isError = false) {
@@ -16,7 +16,8 @@ function setDomainStatus(message, isError = false) {
 setDomainStatus("Loading data...");
 
 d3.csv(DATA_URL).then(data => {
-  setDomainStatus(`Loaded ${data.length.toLocaleString("en-US")} records.`);
+  data = data.filter(d => COMMON.toNumber(d["Cholesterol Level"]) !== null && ["Yes", "No"].includes(d["Heart Disease Status"]));
+  setDomainStatus(`Using ${data.length.toLocaleString("en-US")} records with valid cholesterol and outcome values.`);
   data.forEach(d => d["Cholesterol Level"] = +d["Cholesterol Level"]);
 
   const avgData = d3.rollups(

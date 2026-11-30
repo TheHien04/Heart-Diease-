@@ -1,6 +1,6 @@
 const COMMON = window.ChartCommon || {};
 const DATA_URL = COMMON.DATA_URL || "../Preprocessing_project_heart_disease.csv";
-const COLORS = COMMON.COLORS || { yes: "#4A89C7", no: "#E88284" };
+const COLORS = COMMON.COLORS || { yes: "#E56F55", no: "#249C90" };
 
 const svg = d3.select("svg"),
       margin = {top: 60, right: 120, bottom: 80, left: 60},
@@ -25,13 +25,13 @@ setDomainStatus("Loading data...");
 
 d3.csv(DATA_URL)
   .then(data => {
-    setDomainStatus(`Loaded ${data.length.toLocaleString("en-US")} records.`);
     data = data.filter(d => d.Gender === "Male" || d.Gender === "Female")
                .map(d => ({
                  Gender: d.Gender,
                  Cholesterol: +d["Cholesterol Level"]
                }))
                .filter(d => !isNaN(d.Cholesterol) && d.Cholesterol > 0);
+    setDomainStatus(`Using ${data.length.toLocaleString("en-US")} records with valid gender and cholesterol values.`);
 
     if (data.length === 0) {
       g.append("text")

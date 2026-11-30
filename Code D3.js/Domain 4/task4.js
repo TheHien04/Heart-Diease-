@@ -1,6 +1,6 @@
 const COMMON = window.ChartCommon || {};
 const DATA_URL = COMMON.DATA_URL || "../Preprocessing_project_heart_disease.csv";
-const COLORS = COMMON.COLORS || { yes: "steelblue", no: "lightcoral" };
+const COLORS = COMMON.COLORS || { yes: "#E56F55", no: "#249C90" };
 
 const svg = d3.select("svg"),
       margin = { top: 40, right: 200, bottom: 100, left: 60 },
@@ -34,8 +34,8 @@ setDomainStatus("Loading data...");
 d3.csv(DATA_URL).then(data => {
   fullData = data.filter(d => 
     ["High", "Medium", "Low"].includes(d["Exercise Habits"]) &&
-    d["Heart Disease Status"] &&
-    d["Gender"]
+    ["Yes", "No"].includes(d["Heart Disease Status"]) &&
+    ["Male", "Female"].includes(d["Gender"])
   );
 
   updateChart("All");
