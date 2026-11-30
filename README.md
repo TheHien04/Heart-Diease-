@@ -186,7 +186,7 @@ Implementation evidence template: `Report/design-thinking-evidence.md`.
 This section follows a professional walkthrough order for review and presentation:
 
 1. **Dashboard Filter (Light - Fresh Clinic)**
-![Dashboard Filter Light Fresh Clinic](Report/figures/dashboard-fullpage-light.png)
+![Dashboard Filter Light Fresh Clinic](Report/figures/dashboard-light-fresh-clinic.png)
 
 2. **Dashboard AI**
 ![Dashboard AI](Report/figures/dashboard-analysis-tools.png)
@@ -195,15 +195,15 @@ This section follows a professional walkthrough order for review and presentatio
 ![Dashboard Compare A_B](Report/figures/dashboard-compare-cohorts.png)
 
 4. **Dashboard Overview 1**
-![Dashboard Overview 1](Report/figures/dashboard-fullpage-light.png)
+![Dashboard Overview 1](Report/figures/dashboard-light-fresh-clinic.png)
 
 5. **Dashboard Overview 2**
-![Dashboard Overview 2](Report/figures/dashboard-desktop-horizontal-dark.png)
+![Dashboard Overview 2](Report/figures/dashboard-dark-fresh-clinic.png)
 
 ### 7.1 Light Theme Palette Comparison
 
 <p align="center">
-  <img src="Report/figures/dashboard-fullpage-light.png" alt="Dashboard filter light fresh clinic" width="32%" />
+  <img src="Report/figures/dashboard-light-fresh-clinic.png" alt="Dashboard filter light fresh clinic" width="32%" />
   <img src="Report/figures/dashboard-light-soft-sage.png" alt="Dashboard filter light youth pop" width="32%" />
   <img src="Report/figures/dashboard-light-ocean-blue.png" alt="Dashboard filter light neon cardio" width="32%" />
 </p>
