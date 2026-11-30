@@ -1355,7 +1355,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const denominator = totalFull * predictorFields.length;
     const missingRate = denominator ? (missingCells / denominator) * 100 : 0;
 
-    elSource.textContent = "Preprocessing_project_heart_disease.csv";
+    elSource.textContent = "project_heart_disease.csv";
     elCount.textContent = `${fmtInt(totalFiltered)} / ${fmtInt(totalFull)}`;
     elMissing.textContent = `${fmtInt(missingCells)} / ${fmtInt(denominator)} cells (${missingRate.toFixed(2)}%)`;
     elUpdated.textContent = new Date().toLocaleString("en-GB", { hour12: false });
@@ -1364,16 +1364,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const outcomeShare = knownOutcomes.length ? (outcomeYes / knownOutcomes.length) * 100 : NaN;
     const outcomeShareText = Number.isFinite(outcomeShare) ? `${outcomeShare.toFixed(1)}%` : "unavailable";
     elNote.replaceChildren();
-    const sourceText = document.createTextNode("Possible source match: ");
-    const sourceLink = document.createElement("a");
-    sourceLink.href = "https://www.kaggle.com/datasets/oktayrdeki/heart-disease";
-    sourceLink.target = "_blank";
-    sourceLink.rel = "noopener noreferrer";
-    sourceLink.textContent = "Kaggle Heart Disease by Oktay Rdeki";
-    const scopeText = document.createTextNode(
-      ` (shared schema and missing counts match; row-level identity is unverified). Original population, collection period, sampling frame, outcome definition, measurement units, and reuse terms are undocumented. The ${outcomeShareText} Yes share describes this course file; it is not an established population estimate.`
-    );
-    elNote.append(sourceText, sourceLink, scopeText);
+    elNote.textContent =
+      `This course file contains ${outcomeShareText} recorded Yes outcomes. Its original population, sampling design, outcome definition, and measurement units are undocumented; the share describes this file only.`;
 
     if (elFieldQuality) {
       const table = document.createElement("table");
@@ -2030,8 +2022,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // ===== Load CSV & render =====
-  d3.csv("../Preprocessing_project_heart_disease.csv").then((data) => {
-    console.log("CSV loaded successfully, data length:", data.length);
+  d3.csv("../../Dataset%20%26%20Preprocessing/project_heart_disease.csv").then((data) => {
 
     const filters = { age: "all", gender: "all", smoking: "all" };
 

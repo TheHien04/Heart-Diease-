@@ -1,5 +1,5 @@
 const COMMON = window.ChartCommon || {};
-const DATA_URL = COMMON.DATA_URL || "../Preprocessing_project_heart_disease.csv";
+const DATA_URL = COMMON.DATA_URL || "../../Dataset%20%26%20Preprocessing/project_heart_disease.csv";
 
 const domainStatusEl = document.getElementById("domain-status");
 function setDomainStatus(message, isError = false) {

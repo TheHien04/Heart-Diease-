@@ -299,7 +299,7 @@
   }
 
   const COMMON = {
-    DATA_URL: "../Preprocessing_project_heart_disease.csv",
+    DATA_URL: "../../Dataset%20%26%20Preprocessing/project_heart_disease.csv",
     COLORS: { yes: PALETTE.disease, no: PALETTE.no },
     GENDER_COLORS: { male: PALETTE.male, female: PALETTE.female },
     PALETTE,

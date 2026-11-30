@@ -1,5 +1,5 @@
 const COMMON = window.ChartCommon || {};
-const DATA_URL = COMMON.DATA_URL || "../Preprocessing_project_heart_disease.csv";
+const DATA_URL = COMMON.DATA_URL || "../../Dataset%20%26%20Preprocessing/project_heart_disease.csv";
 const COLORS = COMMON.COLORS || { yes: "#E56F55", no: "#249C90" };
 
 // Domain 6: BMI và tình trạng bệnh tim (Box Plot)

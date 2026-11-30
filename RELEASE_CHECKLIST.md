@@ -1,35 +1,16 @@
 # Release Checklist
 
-Use this short checklist before each release.
-
-## 1) Data Check
-- [ ] Run data contract validation:
+Run the complete deterministic and browser QA suite:
 
 ```bash
-python3 scripts/validate_data_contract.py \
-  --contract contracts/heart_disease_data_contract.json \
-  --csv "Code D3.js/Preprocessing_project_heart_disease.csv"
+./scripts/run_research_checks.sh
 ```
 
-- [ ] Run statistical sanity checks:
+Install the pinned browser dependency and Chromium once if needed:
 
 ```bash
-python3 scripts/check_statistical_sanity.py \
-  --csv "Code D3.js/Preprocessing_project_heart_disease.csv" \
-  --min-total 1000 \
-  --min-segment 100 \
-  --max-ci-width-pts 6
+python3 -m pip install -r requirements-dev.txt
+python3 -m playwright install chromium
 ```
 
-## 2) Smoke Check
-- [ ] Run route smoke test:
-
-```bash
-./scripts/smoke-test.sh
-```
-
-## 3) Visual Check
-- [ ] Dashboard loads with no obvious layout gaps in key sections (filters, AI cards, support cards).
-- [ ] Light and dark themes remain readable.
-- [ ] Key interactions work: filters, compare, story mode, matrix click-to-filter, export buttons.
-- [ ] Domain 1-8 pages open and render chart areas correctly.
+Before sharing the report, confirm the source snapshot and reuse license. The course file's probable Kaggle match is not verified row by row, and its original population, collection period, sampling frame, and outcome definition remain undocumented.

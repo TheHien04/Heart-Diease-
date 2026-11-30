@@ -13,6 +13,7 @@ paths=(
   "/Code%20D3.js/Domain%206/index.html"
   "/Code%20D3.js/Domain%207/index.html"
   "/Code%20D3.js/Domain%208/index.html"
+  "/Dataset%20%26%20Preprocessing/project_heart_disease.csv"
   "/Code%20D3.js/Preprocessing_project_heart_disease.csv"
 )
 

@@ -3,30 +3,29 @@
 ![Background](Image/Background.jpg)
 
 ## 1. Introduction
-Heart disease remains the **leading cause of death worldwide**, responsible for nearly one-third of all global fatalities.  
-Understanding **patterns, risk factors, and prevention strategies** can significantly improve patient outcomes and inform healthcare policy.
+Heart disease is a major public-health concern. This project is a course exercise in describing a supplied dataset; its results are not evidence about patient outcomes or healthcare policy.
 
-This project develops an **interactive D3.js dashboard** analyzing 8 domains related to heart disease, using data visualization to uncover patterns and correlations.
+This project develops an **interactive D3.js dashboard** across 8 domains in a course-provided heart-disease dataset. The charts summarize recorded values and observed outcome shares; they do not estimate clinical risk or causal effects.
 
 ### Abstract
-This project presents an interactive visual analytics dashboard for heart disease risk exploration using D3.js and a preprocessed cohort dataset. The work combines exploratory data analysis (EDA), domain-specific chart design, and Design Thinking principles to support interpretable, user-centered insight discovery. Eight analysis domains are implemented to examine demographic, lifestyle, and clinical factors associated with disease prevalence. In addition to visualization, the repository includes data-contract checks, statistical sanity scripts, browser/route smoke tests, and CI automation to improve analytical reliability and reporting quality. The final output is designed for learning, communication, and early-stage decision support in data-driven cardiovascular risk analysis.
+This project presents an interactive D3.js dashboard for exploratory description of a course-provided heart-disease dataset. It combines data profiling, eight domain-specific views, and interface design intended to make denominators and uncertainty easier to inspect. The repository also includes preprocessing, data-contract and statistical checks, browser/route smoke scripts, and CI automation. The dashboard is intended for education and hypothesis generation; it has not been validated for clinical or population-level decision support.
 
 ### Research Questions
-1. Which factors show the strongest association with heart disease prevalence in the available cohort?
-2. How do lifestyle factors (smoking, exercise) compare with demographic and clinical markers in explanatory power?
-3. Can multi-domain visualization improve interpretability for non-technical stakeholders?
-4. How can confidence cues and QA checks increase trust in dashboard-reported findings?
+1. How does the recorded outcome share vary across the demographic, lifestyle, and clinical groups available in this file?
+2. How large are the observed group differences, and how uncertain are the unadjusted estimates?
+3. How can coordinated D3.js views help readers inspect denominators, missingness, and group patterns?
+4. Which data-contract, statistical, and interface checks help make the dashboard reproducible?
 
 ### Project Snapshot
-- **Objective:** Build an interactive visual analytics system for heart disease risk exploration.
+- **Objective:** Build an interactive visual analytics system for descriptive exploration of a course dataset.
 - **Methodology:** Design Thinking + Exploratory Data Analysis (EDA) + interactive D3.js storytelling.
 - **Deliverables:** 8 domain dashboards, integrated overview dashboard, QA scripts, and CI smoke workflow.
-- **Primary users:** Data analysts, healthcare learners, and public-health stakeholders.
+- **Primary users:** Students, instructors, and analysts reviewing descriptive data patterns.
 
 ### Methodology (Research Format)
-- **Data:** Preprocessed heart-disease cohort (`Code D3.js/Preprocessing_project_heart_disease.csv`) with 10,000 records and 10 core analytical attributes.
-- **Procedure:** Data profiling -> domain decomposition (8 analytic views) -> interactive D3.js implementation -> cross-domain synthesis of risk signals.
-- **Validation:** Data contract checks, statistical sanity checks (Wilson CI/risk-difference), notebook hygiene checks, route/browser smoke tests, and CI smoke workflow.
+- **Data:** Course-provided source file (`Dataset & Preprocessing/project_heart_disease.csv`), 10,000 records, 10 predictors, and one recorded outcome. The source identity is probable, not verified row by row; population, sampling frame, outcome definition, measurement units, and reuse terms are undocumented.
+- **Procedure:** Preserve source rows and blanks -> profile data quality -> summarize eight domains -> implement interactive D3.js views -> document descriptive results and limits.
+- **Validation:** Data-contract checks, Wilson intervals and Newcombe difference intervals under stated assumptions, notebook hygiene checks, route/browser smoke scripts, and a CI workflow. These checks do not establish representativeness or clinical validity.
 
 ---
 
@@ -55,9 +54,12 @@ Heart failure occurs when the heart muscle is unable to pump blood effectively.
 ## 4. Dataset Profile and Attributes
 
 Dataset profile:
-- **File:** `Code D3.js/Preprocessing_project_heart_disease.csv`
+- **Dashboard input:** `Dataset & Preprocessing/project_heart_disease.csv`
 - **Records:** 10,000
 - **Variables:** 10 predictor attributes + 1 outcome variable (`Heart Disease Status`)
+- **Missingness:** 2,798 / 100,000 predictor cells are blank (2.80%); 2,586 are in `Alcohol Consumption`. Blanks are preserved and each chart uses its own valid denominator.
+- **Recorded outcome:** 2,000 / 10,000 rows are marked `Yes` (20.00%). This describes this file only; it is not population prevalence or individual risk.
+- **Provenance:** The [Kaggle Heart Disease listing](https://www.kaggle.com/datasets/oktayrdeki/heart-disease) is a probable match based on shared schema and missing counts, but row-level identity is unverified. The original population, collection period, sampling frame, outcome definition, measurement units, and reuse license are not established. Kaggle documents licensing at the individual dataset level; verify the listing's terms before redistribution or external reuse ([Kaggle dataset documentation](https://www.kaggle.com/docs/datasets)).
 
 The analytical attributes are grouped as follows:
 
@@ -78,105 +80,105 @@ The analytical attributes are grouped as follows:
 
 ## 5. Domain-by-Domain Analysis
 
-Analytical note: findings are cohort-specific and associative; they support prioritization and hypothesis generation rather than causal claims.
+Analytical note: estimates below describe the supplied file, use available records for each variable, and are unadjusted. Wilson intervals are nominal pointwise 95% intervals; difference intervals use the Newcombe hybrid-score method. The unknown sampling design and record independence limit interpretation. These results are not causal, clinical, or population estimates.
 
 ### **Domain 1 – Age vs Heart Disease**
-- **Goal:** Quantify how disease prevalence changes across age strata.
-- **Finding:** Highest observed prevalence appears in age **56-64** at **21.24%** (`n=1,224`), while the lowest appears in **>80** at **16.25%** (`n=160`), a gap of **4.99 percentage points**.
-- **Interpretation:** Age acts as a strong baseline risk anchor and should be treated as the first-layer stratification variable.
-- **Action:** Prioritize early screening pathways for 50+ cohorts while maintaining prevention programs for under-40 cohorts.
+- **Goal:** Describe the recorded outcome share across age bands.
+- **Finding:** The largest observed share is **56-64: 21.24%** (`260/1,224`); the next is **32-40: 21.12%** (`275/1,302`). The selected top-versus-next difference is **0.12 percentage points** (approximate family-wise 95% CI: **-3.06 to +3.31** across the age-band comparison family). The top-versus-`80+` gap is 4.99 points, with an approximate family-wise interval of **-1.87 to +10.45**.
+- **Interpretation:** This is a post-hoc ranking across age bands, not a monotonic trend or evidence that the age groups differ. All eight displayed family-wise comparisons of the selected top band include zero.
+- **Action:** Treat the age pattern as a descriptive lead. A confirmatory age analysis would need a prespecified contrast and documented sampling and outcome definitions.
 - **Dashboard:**  
 ![Domain 1](Report/figures/domain1_age_outcome_counts.png)  
 
 ---
 
 ### **Domain 2 – Gender vs Heart Disease**
-- **Goal:** Evaluate prevalence differences between male and female cohorts.
-- **Finding:** Male prevalence is **19.32%** (`n=5,022`, 95% CI: **18.25-20.43%**) versus female prevalence **20.69%** (`n=4,978`, 95% CI: **19.59-21.84%**); risk difference (Male - Female) = **-1.38 pts** (95% CI: **-2.94 to 0.19**).
-- **Interpretation:** Gender effect appears modest in this cohort; subgroup monitoring is still useful, but no large separation is evident at current sample resolution.
-- **Action:** Implement gender-aware screening prompts and compare intervention uptake across genders over time.
+- **Goal:** Describe observed outcome shares by recorded gender.
+- **Finding:** Male: **19.37%** (`969/5,003`, 95% Wilson CI: **18.30-20.49%**); female: **20.69%** (`1,030/4,978`, **19.59-21.84%**). Difference (Male - Female): **-1.32 pp** (95% Newcombe CI: **-2.89 to +0.25**).
+- **Interpretation:** The unadjusted difference interval includes zero; this file does not establish a gender association.
+- **Action:** Report denominators and uncertainty. Do not use this result to set screening or intervention policy.
 - **Dashboard:**  
 ![Domain 2](Report/figures/domain2_gender_outcome_share.png)  
 
 
 ### **Domain 3 – Smoking Status vs Heart Disease**
-- **Goal:** Estimate behavioral risk contribution from smoking status.
-- **Finding:** Smokers show **20.10%** prevalence (`n=5,148`, 95% CI: **19.03-21.22%**) versus non-smokers **19.89%** (`n=4,852`, 95% CI: **18.79-21.04%**); risk difference (Smoker - Non-smoker) = **0.22 pts** (95% CI: **-1.35 to 1.78**).
-- **Interpretation:** Smoking remains policy-relevant as a modifiable factor, but this cohort shows only a small and statistically uncertain prevalence gap.
-- **Action:** Position smoking cessation as a top-tier prevention intervention and monitor risk-difference trends per release.
+- **Goal:** Describe observed outcome shares by recorded smoking status.
+- **Finding:** Smoking Yes: **20.09%** (`1,029/5,123`, 95% Wilson CI: **19.01-21.21%**); Smoking No: **19.89%** (`965/4,852`, **18.79-21.04%**). Difference (Yes - No): **+0.20 pp** (95% Newcombe CI: **-1.37 to +1.77**).
+- **Interpretation:** The unadjusted difference is small and its interval includes zero. This descriptive comparison cannot estimate a smoking effect.
+- **Action:** Keep this view as a descriptive comparison; assess confounding and measurement definitions before any inferential claim.
 - **Dashboard:**  
 ![Domain 3](Report/figures/domain3_smoking_outcome_counts.png)  
 
 
 ### **Domain 4 – Exercise Habits**
-- **Goal:** Test whether exercise intensity/frequency aligns with lower observed prevalence.
-- **Finding:** Prevalence by exercise level is **High: 19.90%** (`n=3,397`, 95% CI: **18.59-21.28%**), **Medium: 20.38%** (`n=3,332`, 95% CI: **19.04-21.78%**), **Low: 19.72%** (`n=3,271`, 95% CI: **18.39-21.12%**); difference (Low - High) = **-0.18 pts** (95% CI: **-2.09 to 1.73**).
-- **Interpretation:** Exercise-group differences are limited in this cohort, suggesting the need for multivariable analysis before claiming strong protective magnitude.
-- **Action:** Support exercise-centered prevention programs and track improvement through periodic cohort re-evaluation.
+- **Goal:** Describe observed outcome shares across recorded exercise categories.
+- **Finding:** High: **20.02%** (`675/3,372`, 95% Wilson CI: **18.70-21.40%**); Medium: **20.38%** (`679/3,332`, **19.04-21.78%**); Low: **19.72%** (`645/3,271`, **18.39-21.12%**). Difference (Low - High): **-0.30 pp** (95% Newcombe CI: **-2.22 to +1.62**).
+- **Interpretation:** The difference interval includes zero; these data do not demonstrate a protective effect.
+- **Action:** Present category counts and shares without intervention claims. A stronger analysis requires validated measurements and an appropriate study design.
 - **Dashboard:**  
 ![Domain 4](Report/figures/domain4_exercise_outcome_counts.png)  
 
 
 ### **Domain 5 – Average Cholesterol Level**
-- **Goal:** Compare cholesterol burden between disease-positive and disease-negative groups.
-- **Finding:** Mean cholesterol is **225.66 mg/dL** in disease-positive cases (`n=2,000`) versus **225.37 mg/dL** in disease-negative cases (`n=8,000`), with a mean gap of **0.29 mg/dL**.
-- **Interpretation:** Mean-level difference is small here; additional threshold- or distribution-based analysis is more informative than mean-only comparison.
-- **Action:** Use cholesterol thresholds as screening triggers and combine with lifestyle interventions for high-risk cohorts.
+- **Goal:** Compare cholesterol values across the recorded outcome groups.
+- **Finding:** Mean cholesterol is **225.66** in outcome-Yes records (`n=1,995` valid measurements) and **225.37** in outcome-No records (`n=7,975`); the descriptive mean difference is **+0.30** in the project-displayed unit.
+- **Interpretation:** The observed mean difference is small. The unit is assumed by the project to be mg/dL but is not specified in the CSV header; the distributions also overlap substantially.
+- **Action:** Verify the data dictionary and measurement unit before interpreting clinical meaning. No threshold or treatment recommendation follows from this comparison.
 - **Dashboard:**  
 ![Domain 5](Report/figures/domain5_cholesterol_means.png)  
 
 
 ### **Domain 6 – BMI vs Heart Disease Status**
 - **Goal:** Analyze BMI distribution shift (not only mean difference) by disease status.
-- **Finding:** BMI median is **29.47** in disease-positive (`n=2,000`, IQR: **23.94-34.79**) versus **29.01** in disease-negative (`n=8,000`, IQR: **23.61-34.43**); median shift = **0.46 BMI units**.
-- **Interpretation:** Distribution-aware BMI analysis offers stronger stratification value than average-only reporting.
-- **Action:** Integrate BMI distribution checks into routine risk review, especially for overweight/obesity prevention strategy design.
+- **Finding:** BMI median is **29.49** in outcome-Yes records (`n=1,998`, IQR: **23.94-34.83**) and **28.99** in outcome-No records (`n=7,980`, IQR: **23.60-34.44**); descriptive median difference = **+0.49 BMI units**.
+- **Interpretation:** The quartile ranges overlap broadly. No inferential interval or adjusted estimate is reported for this descriptive median difference.
+- **Action:** Use this chart to teach distribution reading; do not treat it as a validated risk-stratification result.
 - **Dashboard:**  
 ![Domain 6](Report/figures/domain6_bmi_distribution.png)  
 
 
 ### **Domain 7 – Family History vs Heart Disease**
-- **Goal:** Measure the association between family-history status and disease prevalence.
-- **Finding:** Family-history Yes group shows **19.70%** prevalence (`n=4,975`, 95% CI: **18.62-20.83%**) versus Family-history No **20.30%** (`n=5,025`, 95% CI: **19.21-21.43%**); risk difference (Yes - No) = **-0.60 pts** (95% CI: **-2.17 to 0.97**).
-- **Interpretation:** Family-history effect is weak in this sample; treat it as a contextual triage feature rather than a standalone discriminator.
-- **Action:** Flag family-history-positive individuals for earlier monitoring and tighter preventive follow-up.
+- **Goal:** Describe observed outcome shares by recorded family-history status.
+- **Finding:** Yes: **19.70%** (`980/4,975`, 95% Wilson CI: **18.62-20.83%**); No: **20.24%** (`1,013/5,004`, **19.15-21.38%**). Difference (Yes - No): **-0.55 pp** (95% Newcombe CI: **-2.11 to +1.02**).
+- **Interpretation:** The unadjusted interval includes zero; this comparison does not establish a family-history association.
+- **Action:** Keep the result descriptive. Do not use it to triage or monitor individuals.
 - **Dashboard:**  
 ![Domain 7](Report/figures/domain7_family_history_outcome_share.png)  
 
 
 ### **Domain 8 – Cholesterol Distribution by Gender**
 - **Goal:** Examine how cholesterol distribution shape varies by gender.
-- **Finding:** Male cholesterol mean/SD is **224.88 / 43.67 mg/dL** (`n=5,022`) versus female **225.98 / 43.35 mg/dL** (`n=4,978`); mean difference (Male - Female) = **-1.10 mg/dL**, with slightly higher male variability (**+0.31 SD**).
-- **Interpretation:** Central tendency is near parity by gender, with only minor spread differences; subgroup tailoring should therefore be proportional and evidence-tracked.
-- **Action:** Tailor prevention messaging and cholesterol monitoring protocols by gender-specific distribution behavior.
+- **Finding:** Among records with valid cholesterol and gender, male mean/SD is **224.86 / 43.73** (`n=4,987`) and female mean/SD is **225.98 / 43.41** (`n=4,964`). Mean difference (Male - Female) = **-1.11** in the project-displayed unit.
+- **Interpretation:** The descriptive means and spreads are similar. Units are not documented in the source header, and no inferential interval is reported.
+- **Action:** Verify measurement metadata before clinical interpretation; no gender-specific care recommendation is supported here.
 - **Dashboard:**  
 ![Domain 8](Report/figures/domain8_cholesterol_distribution.png)  
 
 ### Domain Evidence Snapshot
 
-| Domain | Key Metric | Effect Size | 95% CI | Evidence Strength |
+| Domain | Descriptive contrast | Estimate | Interval | Interpretation |
 |---|---|---:|---|---|
-| 1. Age | Prevalence: `56-64` vs `>80` | +4.99 pts | Not reported for pairwise contrast | **Moderate** |
-| 2. Gender | Risk difference (Male - Female) | -1.38 pts | -2.94 to 0.19 | **Weak** |
-| 3. Smoking | Risk difference (Smoker - Non-smoker) | +0.22 pts | -1.35 to 1.78 | **Weak** |
-| 4. Exercise | Risk difference (Low - High) | -0.18 pts | -2.09 to 1.73 | **Weak** |
-| 5. Cholesterol (Status) | Mean difference (Yes - No) | +0.29 mg/dL | Not reported | **Weak** |
-| 6. BMI (Status) | Median difference (Yes - No) | +0.46 BMI | Not reported | **Moderate** |
-| 7. Family History | Risk difference (Yes - No) | -0.60 pts | -2.17 to 0.97 | **Weak** |
-| 8. Cholesterol (Gender) | Mean difference (Male - Female) | -1.10 mg/dL | Not reported | **Weak** |
+| 1. Age | Selected top band vs `80+` | +4.99 pp | Approx. family-wise 95% CI: -1.87 to +10.45 pp | Post-hoc descriptive ranking; interval includes zero |
+| 2. Gender | Male - Female outcome share | -1.32 pp | Newcombe 95% CI: -2.89 to +0.25 pp | Unadjusted; interval includes zero |
+| 3. Smoking | Smoking Yes - No outcome share | +0.20 pp | Newcombe 95% CI: -1.37 to +1.77 pp | Unadjusted; interval includes zero |
+| 4. Exercise | Low - High outcome share | -0.30 pp | Newcombe 95% CI: -2.22 to +1.62 pp | Unadjusted; interval includes zero |
+| 5. Cholesterol (Status) | Mean, outcome Yes - No | +0.30 in project-displayed unit | Not estimated | Descriptive means only |
+| 6. BMI (Status) | Median, outcome Yes - No | +0.49 BMI units | Not estimated | Descriptive quantiles only |
+| 7. Family History | Yes - No outcome share | -0.55 pp | Newcombe 95% CI: -2.11 to +1.02 pp | Unadjusted; interval includes zero |
+| 8. Cholesterol (Gender) | Mean, Male - Female | -1.11 in project-displayed unit | Not estimated | Descriptive means only |
 
-Interpretation rule used in this report: effects with CIs crossing 0 are treated as directional/weak evidence; effects with visible distribution separation but without formal CI are treated as moderate exploratory signals.
+Intervals are exploratory and rely on independent-binomial assumptions; nominal intervals are pointwise, except for the stated age-band family-wise comparisons. They do not address unknown sampling, confounding, repeated records, or measurement validity. No qualitative evidence-strength labels are assigned because the design and target population are undocumented.
 
 ---
 ## 6. Design Thinking Process
 ![Design Thinking](Image/Design%20Thinking%20Process.png)  
 
-This project applied the **Design Thinking methodology**, ensuring the dashboard is not just technically correct but also **human-centered**:  
-- **Empathize:** Identify the needs of patients, doctors, and policymakers.  
-- **Define:** Frame the core problem (e.g., which risk factors most affect heart disease).  
+The project used the **Design Thinking** stages as a design framework. No formal interview study or user-usability evaluation is documented, so the process should not be read as evidence of validated user needs:
+- **Empathize:** Consider the needs of students and readers inspecting health-related data.
+- **Define:** Frame the task as comparing recorded groups and making denominators and uncertainty visible.
 - **Ideate:** Generate multiple visualization ideas for clarity.  
 - **Prototype:** Build D3.js dashboards with filtering and interactivity.  
-- **Test:** Validate insights with users and iterate.  
+- **Test:** Iterate through data and interface QA; formal user testing remains future work.
 
 Implementation evidence template: `Report/design-thinking-evidence.md`.
 
@@ -188,8 +190,8 @@ This section follows a professional walkthrough order for review and presentatio
 1. **Dashboard Filter (Light - Fresh Clinic)**
 ![Dashboard Filter Light Fresh Clinic](Report/figures/dashboard-light-fresh-clinic.png)
 
-2. **Dashboard AI**
-![Dashboard AI](Report/figures/dashboard-analysis-tools.png)
+2. **Dashboard Analysis Tools**
+![Dashboard Analysis Tools](Report/figures/dashboard-analysis-tools.png)
 
 3. **Dashboard Compare A/B**
 ![Dashboard Compare A_B](Report/figures/dashboard-compare-cohorts.png)
@@ -204,16 +206,16 @@ This section follows a professional walkthrough order for review and presentatio
 
 <p align="center">
   <img src="Report/figures/dashboard-light-fresh-clinic.png" alt="Dashboard filter light fresh clinic" width="32%" />
-  <img src="Report/figures/dashboard-light-soft-sage.png" alt="Dashboard filter light youth pop" width="32%" />
-  <img src="Report/figures/dashboard-light-ocean-blue.png" alt="Dashboard filter light neon cardio" width="32%" />
+  <img src="Report/figures/dashboard-light-soft-sage.png" alt="Dashboard filter light soft sage" width="32%" />
+  <img src="Report/figures/dashboard-light-ocean-blue.png" alt="Dashboard filter light ocean blue" width="32%" />
 </p>
 
 ### 7.2 Dark Theme Palette Comparison
 
 <p align="center">
   <img src="Report/figures/dashboard-dark-fresh-clinic.png" alt="Dashboard dark fresh clinic" width="32%" />
-  <img src="Report/figures/dashboard-dark-soft-sage.png" alt="Dashboard dark youth pop" width="32%" />
-  <img src="Report/figures/dashboard-dark-ocean-blue.png" alt="Dashboard dark neon cardio" width="32%" />
+  <img src="Report/figures/dashboard-dark-soft-sage.png" alt="Dashboard dark soft sage" width="32%" />
+  <img src="Report/figures/dashboard-dark-ocean-blue.png" alt="Dashboard dark ocean blue" width="32%" />
 </p>
 
 ### 7.3 Dashboard and Website Functions (Purpose + Example)
@@ -222,99 +224,93 @@ The table below summarizes the core functions in a reviewer-friendly format: wha
 
 | Function | What It Does | Practical Example |
 |---|---|---|
-| Global Filter Bar | Applies cohort constraints (age, gender, lifestyle, clinical factors) across the dashboard in one place. | A user selects `Age: 56-64` and `Smoking: Yes` to inspect a higher-risk subgroup before planning prevention messaging. |
-| KPI Summary Cards | Provides quick risk indicators (counts, prevalence, key metrics) for the current filtered cohort. | After changing filters, the user immediately sees whether prevalence moves up or down without re-reading every chart. |
-| Domain 1-8 Pages | Breaks analysis into focused topics (age, gender, smoking, exercise, BMI, cholesterol, family history, distributions). | An instructor opens Domain 3 to explain smoking-related patterns, then moves to Domain 4 to discuss exercise context. |
-| AI Insight Panel | Generates concise narrative explanations from current visual patterns to improve interpretability. | A non-technical stakeholder reads the generated summary to understand the main signal from selected cohorts. |
-| Compare A/B | Compares two user-defined cohorts side-by-side and reports directional differences with safeguards for small samples. | Team compares `Smoker` vs `Non-Smoker` cohorts to check prevalence difference and decide communication priority. |
+| Global Filter Bar | Filters records by age group, gender, and smoking status across the overview charts. | A reader selects `Age: 56-64` and `Smoking: Yes` to inspect the corresponding counts and observed outcome share. |
+| KPI Summary Cards | Shows record counts, the file-level outcome share, and selected measurement summaries for the active cohort. | After changing filters, the reader can see the updated denominators and recorded outcome share. |
+| Domain 1-8 Pages | Breaks analysis into focused topics (age, gender, smoking, exercise, BMI, cholesterol, family history, distributions). | An instructor compares the age counts with the smoking-group outcome shares. |
+| Descriptive Insight Tools | Uses fixed rules and templates for cohort queries, chart notes, and summary text; it is not a generative AI system. | A reader applies a supported text filter, then reviews the deterministic summary and its sample counts. |
+| Compare A/B | Compares two selected cohorts and reports descriptive differences; interval calculations are suppressed or qualified when cohorts overlap. | A reader compares disjoint gender groups and inspects their observed outcome-share difference. |
 | Story Mode | Walks users through a guided, step-by-step narrative sequence of major findings. | During a presentation, Story Mode is used to standardize flow and avoid skipping key evidence points. |
 | Theme Variants (Light/Dark) | Supports readability and presentation flexibility in different viewing conditions. | Presenter uses light mode in classroom and dark mode in projector environment to maintain chart legibility. |
-| Export and Reporting Workflow | Supports conversion of interactive findings into report-ready outputs and documented checks. | Analyst runs QA scripts and exports visuals to include in a weekly risk surveillance brief. |
+| Export and Reporting Workflow | Exports chart images or a PDF summary for course presentation, alongside documented QA instructions. | A student exports a chart for the project presentation and cites the denominator and interpretation limits. |
 
 Website-level navigation and communication support:
 
 | Website Element | Purpose | Practical Example |
 |---|---|---|
 | Landing + Context Sections | Introduces disease context, dataset scope, and analytical objective for first-time readers. | A reviewer quickly understands project intent before opening technical files. |
-| Visual Evidence Gallery | Shows dashboard states (filter, AI, compare, themes) to document UI behavior. | A supervisor validates that required interfaces are implemented and presentation-ready. |
-| Methodology and QA Sections | Documents reproducibility steps, validation scripts, and CI smoke checks. | Another contributor can rerun checks end-to-end before release using listed commands. |
+| Visual Evidence Gallery | Shows dashboard states (filters, analysis tools, comparisons, themes) as implementation examples. | A reviewer can inspect the layout and chart design in the README. |
+| Methodology and QA Sections | Documents data preparation, metric definitions, validation scripts, and CI smoke checks. | Another contributor can reproduce the descriptive data checks and interface checks. |
 
 ---
 ## 8. Cross-Domain Summary Insights
 
-Bringing together insights from all 8 domains, we can highlight several overarching themes:
+Across the eight views, the file supports a small set of descriptive observations:
 
-1. **Demographics as Baseline Risks**  
-   - Age remains the **strongest non-modifiable risk factor**, with prevalence rising sharply after 50.  
-   - Gender differences are evident, with men at higher risk earlier, though women catch up post-menopause.  
+1. **Demographic Group Summaries**
+   - Recorded outcome shares vary across the displayed age bands, but the post-hoc maximum is not clearly separated from the other populated bands after accounting for the comparisons.
+   - The male-female difference is small and its unadjusted interval includes zero. No age trend or gender effect is established.
 
-2. **Lifestyle Habits Drive Prevention Potential**  
-- Smoking stands out as a **high-impact behavioral risk**, strongly linked to higher disease rates.  
-- Regular exercise demonstrates a **protective effect**, reducing disease prevalence significantly.  
+2. **Lifestyle Group Summaries**
+- Smoking and exercise categories have similar observed outcome shares in this file; their displayed unadjusted difference intervals include zero.
+- These comparisons do not estimate causal or protective effects.
 
-3. **Clinical Biomarkers as Early Warning Signals**  
-- Cholesterol and BMI distribution shifts are associated with increased disease likelihood.  
-- These are **measurable, trackable, and modifiable** markers that can guide early interventions.  
+3. **Measurement Summaries**
+- Mean cholesterol differs by about 0.30 in the project-displayed unit between recorded outcome groups; BMI medians differ by about 0.49 units, with broadly overlapping quartiles.
+- The file does not document measurement units in its headers, and these unadjusted summaries are not clinical thresholds.
 
-4. **Integrated Risk Profiles**  
-   - No single factor explains heart disease—**it’s the interaction of demographics, lifestyle, and clinical markers** that creates overall risk.  
-   - This validates the need for **holistic prevention strategies**, not isolated interventions.  
+4. **Scope of the Dashboard**
+   - The dashboard presents separate descriptive views; it does not estimate joint effects, explain disease, or fit a predictive model.
+   - Its appropriate use is exploratory review and hypothesis generation within this file.
 
 In summary:  
-- **Demographics tell us *who* is most at risk.**  
-- **Lifestyle explains *why* risks develop.**  
-- **Clinical biomarkers show *how* risks manifest.**  
+- **Group counts show how the supplied records are distributed.**
+- **Outcome shares and intervals show the scale and uncertainty of selected unadjusted comparisons.**
+- **Missingness and provenance limits define what cannot be concluded.**
 
-Together, these insights demonstrate the value of a **multi-dimensional, data-driven dashboard** for informing both individual care and public health strategies.
+Together, these views demonstrate how a **multi-domain dashboard** can make exploratory summaries easier to inspect. They do not support individual care or population policy decisions.
 
 ---
 
 ## 9. Data-Driven Recommendations
 
-Based on insights across all domains, we propose targeted recommendations to different stakeholders:
+The results support recommendations about analysis and communication, not clinical or public-health interventions:
 
-### For Individuals
-- **Adopt Heart-Healthy Lifestyle**:  
-  - Quit smoking and reduce alcohol intake to cut major risk factors.  
-  - Engage in **150 minutes of moderate exercise per week** (WHO guideline).  
-- **Track Clinical Indicators**:  
-  - Regularly monitor **blood pressure, cholesterol, and BMI**.  
-  - Seek medical checkups earlier if family history of heart disease exists.  
+### For Readers
+- **Interpret the charts as file summaries**:
+  - Do not read an observed outcome share as an individual's probability or as population prevalence.
+  - Check the denominator and missing-data note for every comparison.
 
-### For Healthcare Professionals
-- **Risk Stratification**:  
-  - Use **age + BP + cholesterol + lifestyle factors** to identify high-risk patients.  
-  - Implement **preventive screenings** starting at age 40 (earlier for high-risk groups).  
-- **Patient Education**:  
-  - Provide data-driven feedback to patients using visuals (e.g., charts showing impact of smoking/exercise).  
-  - Encourage personalized lifestyle changes backed by measurable data.  
+### For Analysts and Instructors
+- **Strengthen the evidence base**:
+  - Verify source identity, outcome definition, measurement units, sampling design, and reuse terms.
+  - Prespecify contrasts, account for confounding and multiplicity where appropriate, and seek external validation before making population claims.
+- **Improve the presentation**:
+  - Keep counts, denominators, missingness, and uncertainty visible alongside percentages.
+  - Gather documented feedback from intended users before claiming improved interpretability.
 
-### For Policymakers and Public Health
-- **Targeted Awareness Campaigns**:  
-  - Focus on **smoking cessation, exercise promotion, and dietary changes**.  
-  - Design campaigns specifically for **middle-aged and elderly populations**.  
-- **Preventive Healthcare Policies**:  
-  - Subsidize routine screenings for blood pressure and cholesterol.  
-  - Invest in **digital dashboards** like this project to track regional/national heart health trends.  
+### For Future Research
+- **Use suitable data and design**:
+  - Build a documented, authorized dataset with a defined population, sampling frame, record unit, outcome definition, and measurement units.
+  - Design an appropriate observational or experimental study before evaluating interventions or building a clinical tool.
 
 ---
 
-These recommendations show how **data analytics bridges insight and action**.  
-Translating patterns into interventions enables a shift from reactive treatment to proactive prevention.
+These recommendations keep the claims aligned with the evidence available in this course file.
 
 ## 10. Conclusion & Recommendations
 ![Healthy Actions](Image/HA-signs-symptoms-social1.png) 
 
-- **Lifestyle factors** (smoking, alcohol, inactivity) substantially elevate heart disease risk → target public health campaigns here.  
-- **Clinical markers** (blood pressure, cholesterol, BMI) remain critical for **early detection & monitoring**.  
-- **Demographic patterns** (age, gender) highlight vulnerable groups for screening and intervention.  
-- Data-driven dashboards like this can help **health policymakers and practitioners** allocate resources effectively, focusing on **preventive measures** and **high-risk cohorts**.  
+- The dataset contains **10,000 records**, with 2,000 outcomes recorded as Yes and 2,798 blank predictor cells.
+- Observed group differences are mostly small; the reported unadjusted intervals include zero, and no adjusted or causal analysis was performed.
+- The dashboard is an educational descriptive tool. Its provenance, sampling frame, outcome definition, and measurement units remain unresolved.
+- Further real-world use requires verified and authorized data, prespecified analyses, appropriate validation, and documented user evaluation.
 
 ### Study Limitations
-- This is an observational dataset; findings indicate associations, not causal effects.
-- The cohort is constrained to available variables and may not represent all populations.
-- Potential confounders (medication, comorbidities, socioeconomic factors) are not fully modeled.
-- Dashboard metrics should be interpreted as analytical guidance, not clinical diagnosis.
+- The source is not verified row by row, and its original population, collection period, sampling frame, row unit, and outcome case definition are undocumented.
+- The dataset may not represent any defined target population; confounding and selection cannot be assessed from the supplied documentation.
+- Predictor values are missing in 2.80% of cells, concentrated in Alcohol Consumption (25.86% of records); no imputation is performed.
+- Measurement units are not encoded in source headers. The displayed cholesterol unit is a project assumption.
+- No causal analysis, predictive validation, or formal user study has been completed. Dashboard metrics must not guide diagnosis or care.
 
 ---
 ## 11. Data Analytics Pipeline
@@ -322,32 +318,33 @@ Translating patterns into interventions enables a shift from reactive treatment 
 The project follows a structured pipeline that reflects a **real-world data analytics workflow**:
 
 1. **Data Collection & Preprocessing**  
-   - Patient health data with 10 attributes.  
-   - Cleaned, normalized, and structured for analysis.  
+   - Use the supplied 10,000-row course CSV; its upstream provenance is not authenticated.
+   - Trim surrounding whitespace while preserving all rows and blank predictor values; do not impute or silently remove records.
 
 2. **Exploratory Data Analysis (EDA)**  
-   - Visualized relationships across demographics, lifestyle, and clinical attributes.  
-   - Identified key risk factors such as **age, blood pressure, cholesterol, and smoking**.  
+   - Summarize counts, observed outcome shares, distributions, missingness, and uncertainty across demographic, lifestyle, and clinical fields.
+   - Treat observed group patterns as exploratory; no independent predictor or risk-factor ranking is performed.
 
 3. **Interactive Dashboard (D3.js)**  
    - Built custom visualizations for **8 analytical domains**.  
    - Enabled **light/dark mode** and **filters** for user interactivity.  
 
-4. **Statistical Insights**  
-   - Generated data-driven findings to support **healthcare decisions**.  
-   - Highlighted correlations (e.g., high blood pressure strongly linked with disease).  
+4. **Statistical Summaries**
+   - Report file-level counts, nominal Wilson intervals, and Newcombe difference intervals with their assumptions.
+   - No adjusted association, causal effect, clinical decision, or population estimate is produced.
 
 5. **Predictive Modeling (Future Work)**  
-   - Integrate ML algorithms to **predict heart disease risk**.  
-   - Evaluate performance using classification metrics.  
+   - Consider modeling only after source rights, target definition, sampling design, and record unit are verified.
+   - Require prespecified evaluation, external validation, calibration, and a suitable intended-use review before any real-world claim.
 
 6. **Deployment (Future Work)**  
-   - Deploy as a **web-based decision-support tool** for patients and doctors.  
+   - Any future deployment remains an educational visualization unless and until its data and intended use are independently validated.
 
 
 ## 12. Technology Stack
 - **Frontend:** HTML, CSS, JavaScript (D3.js)  
-- **Data Processing:** Python, Pandas  
+- **D3.js:** Version 7.9.2 pinned from the [upstream package metadata](https://github.com/d3/d3/blob/main/package.json), loaded with a Subresource Integrity hash.
+- **Data Processing:** Python preprocessing and audit scripts; Pandas is used in the analysis notebook.
 - **Visualization:** D3.js custom charts  
 - **Version Control:** GitHub  
 
@@ -357,79 +354,39 @@ The project follows a structured pipeline that reflects a **real-world data anal
 
 ### Reproducibility
 
-Recommended execution order for local validation:
+To view the dashboard locally, start a static server from the repository root:
 
 ```bash
-python3 scripts/validate_data_contract.py \
-  --contract contracts/heart_disease_data_contract.json \
-  --csv "Code D3.js/Preprocessing_project_heart_disease.csv"
+python3 -m http.server 5500
+```
 
-python3 scripts/check_statistical_sanity.py \
-  --csv "Code D3.js/Preprocessing_project_heart_disease.csv" \
-  --min-total 1000 \
-  --min-segment 100 \
-  --max-ci-width-pts 6
+Then open `http://127.0.0.1:5500/Code%20D3.js/Dashboard/dashboard.html`.
 
-bash scripts/check_notebook_hygiene.sh Report/statistical_validation_wilson_risk_diff.ipynb
+The dashboard reads the committed course source CSV directly. To rebuild the standardized copies used by the validation scripts and regenerate the aggregate audit, run:
 
-bash scripts/smoke-test.sh http://127.0.0.1:5500
+```bash
+python3 scripts/preprocess_heart_disease.py
+python3 scripts/build_research_audit.py
+```
 
-python3 scripts/browser_smoke.py --base-url http://127.0.0.1:5500
+Run the full local validation workflow from the repository root:
+
+```bash
+./scripts/run_research_checks.sh
+```
+
+It rebuilds the standardized CSV copies and aggregate audit, then runs the data, statistical, notebook, JavaScript, route, and browser checks. Install the browser dependency once if needed:
+
+```bash
+python3 -m pip install -r requirements-dev.txt
+python3 -m playwright install chromium
 ```
 
 - Manual quality checklist: `QA_CHECKLIST.md`
-- Release checklist (pre-release gate): `RELEASE_CHECKLIST.md`
+- Release checklist: `RELEASE_CHECKLIST.md`
+- Aggregate data audit: `Report/research_audit.md` (regenerated by `scripts/build_research_audit.py`)
 - Statistical validation notebook: `Report/statistical_validation_wilson_risk_diff.ipynb`
-- Quick endpoint smoke test:
-
-```bash
-./scripts/smoke-test.sh
-```
-
-Optional custom base URL:
-
-```bash
-./scripts/smoke-test.sh http://127.0.0.1:5500
-```
-
-- Data contract validation (schema + ranges + allowed categories):
-
-```bash
-python3 scripts/validate_data_contract.py \
-  --contract contracts/heart_disease_data_contract.json \
-  --csv "Code D3.js/Preprocessing_project_heart_disease.csv"
-```
-
-- Statistical sanity check (95% CI width + smoker/non-smoker risk diff sanity):
-
-```bash
-python3 scripts/check_statistical_sanity.py \
-  --csv "Code D3.js/Preprocessing_project_heart_disease.csv" \
-  --min-total 1000 \
-  --min-segment 100 \
-  --max-ci-width-pts 6
-```
-
-- Notebook hygiene check (clean diff policy: no committed outputs/execution counts):
-
-```bash
-bash scripts/check_notebook_hygiene.sh Report/statistical_validation_wilson_risk_diff.ipynb
-```
-
-- Browser-level smoke (JS/runtime/render sanity):
-
-```bash
-python3 -m pip install playwright
-python3 -m playwright install --with-deps chromium
-python3 scripts/browser_smoke.py --base-url http://127.0.0.1:5500
-```
-
-- CI automation:
-
-The workflow `.github/workflows/smoke.yml` now runs:
-- data contract validation,
-- statistical sanity checks,
-- endpoint smoke test.
+- CI workflow: `.github/workflows/smoke.yml`
 
 ---
 
@@ -459,7 +416,7 @@ Potential extensions include:
   - Combine with **global health datasets** (e.g., WHO, CDC) to enrich insights.  
   - Enable **comparisons across countries/regions** for broader public health strategies.  
 
-By expanding into **predictive modeling and deployment**, this project could move from descriptive analytics → to **prescriptive insights**, supporting doctors and policymakers in making proactive, data-driven decisions.
+Predictive modeling or deployment would require a verified, authorized dataset with a defined target and population, a prespecified evaluation plan, external validation, and an independently reviewed intended use. The current course project does not support prescriptive or clinical claims.
 
 ---
 
@@ -470,6 +427,8 @@ By expanding into **predictive modeling and deployment**, this project could mov
 2. Few, S. (2012). *Show me the numbers: Designing tables and graphs to enlighten* (2nd ed.). Analytics Press.
 3. Munzner, T. (2014). *Visualization analysis and design*. CRC Press.
 4. World Health Organization. (2023). *Cardiovascular diseases (CVDs)*. https://www.who.int/news-room/fact-sheets/detail/cardiovascular-diseases-(cvds)
+5. Wilson, E. B. (1927). Probable inference, the law of succession, and statistical inference. *Journal of the American Statistical Association, 22*(158), 209-212. https://doi.org/10.1080/01621459.1927.10502953
+6. Newcombe, R. G. (1998). Interval estimation for the difference between independent proportions: Comparison of eleven methods. *Statistics in Medicine, 17*(8), 873-890. https://doi.org/10.1002/(SICI)1097-0258(19980430)17:8%3C873::AID-SIM779%3E3.0.CO;2-I
 
 ### IEEE Style
 [1] Centers for Disease Control and Prevention, "About heart disease," 2024. [Online]. Available: https://www.cdc.gov/heart-disease/about/index.html. [Accessed: Mar. 15, 2026].
@@ -479,3 +438,7 @@ By expanding into **predictive modeling and deployment**, this project could mov
 [3] T. Munzner, *Visualization Analysis and Design*. Boca Raton, FL, USA: CRC Press, 2014.
 
 [4] World Health Organization, "Cardiovascular diseases (CVDs)," 2023. [Online]. Available: https://www.who.int/news-room/fact-sheets/detail/cardiovascular-diseases-(cvds). [Accessed: Mar. 15, 2026].
+
+[5] E. B. Wilson, "Probable inference, the law of succession, and statistical inference," *Journal of the American Statistical Association*, vol. 22, no. 158, pp. 209-212, 1927, doi: 10.1080/01621459.1927.10502953.
+
+[6] R. G. Newcombe, "Interval estimation for the difference between independent proportions: Comparison of eleven methods," *Statistics in Medicine*, vol. 17, no. 8, pp. 873-890, 1998, doi: 10.1002/(SICI)1097-0258(19980430)17:8%3C873::AID-SIM779%3E3.0.CO;2-I.
