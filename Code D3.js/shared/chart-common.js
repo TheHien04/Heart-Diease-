@@ -58,6 +58,16 @@
     el.textContent = message;
     el.classList.toggle("is-error", Boolean(isError));
     el.setAttribute("role", isError ? "alert" : "status");
+
+    let boundary = document.getElementById("domain-data-boundary");
+    if (!boundary) {
+      boundary = document.createElement("p");
+      boundary.id = "domain-data-boundary";
+      boundary.className = "domain-data-boundary";
+      boundary.setAttribute("role", "note");
+      el.insertAdjacentElement("afterend", boundary);
+    }
+    boundary.textContent = "Dataset boundary: Heart Disease Status Yes/No are undocumented source labels, not verified diagnoses. Counts describe records in this course file only; measurement units are unverified.";
   }
 
   function positionTooltip(tooltip, event, offsetX, offsetY) {
@@ -193,7 +203,7 @@
       .call(d3.axisLeft(y).tickSize(0));
     svg.append("text").attr("class", "chart-axis-title")
       .attr("x", (margin.left + width - margin.right) / 2).attr("y", height - 12)
-      .attr("text-anchor", "middle").text(options.axisLabel || "Observed outcome = Yes (%)");
+      .attr("text-anchor", "middle").text(options.axisLabel || "Recorded Status = Yes (%)");
 
     const group = svg.selectAll(".rate-row").data(summaries).join("g")
       .attr("class", "rate-row")

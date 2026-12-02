@@ -155,8 +155,8 @@ function updateChart(genderFilter) {
     .attr("transform", `translate(${width + margin.left + 10},${margin.top})`);
 
   const legendData = [
-    { label: "Heart Disease: Yes", color: COLORS.yes },
-    { label: "Heart Disease: No", color: COLORS.no }
+    { label: "Recorded Status: Yes", color: COLORS.yes },
+    { label: "Recorded Status: No", color: COLORS.no }
   ];
 
   legend.selectAll(".legend-item")

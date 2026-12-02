@@ -26,20 +26,26 @@
       Exploring 8 descriptive domains in a course dataset; not a clinical tool.
     </p>
 
+    <a class="ib-anatomy-link" href="../Anatomy/index.html">
+      <span aria-hidden="true">✦</span>
+      <span><strong>Explore heart anatomy</strong><small>Interactive 3D learning page</small></span>
+      <span class="ib-anatomy-arrow" aria-hidden="true">↗</span>
+    </a>
+
     <div class="ib-kpis">
       <div class="kpi">
         <div class="kpi-label">Records in Cohort</div>
         <div class="kpi-value" id="kpi-total">—</div>
       </div>
       <div class="kpi">
-        <div class="kpi-label">Observed Outcome = Yes</div>
+        <div class="kpi-label">Recorded Status = Yes</div>
         <div class="kpi-value" id="kpi-rate">—</div>
-        <div class="kpi-meta" id="kpi-rate-n">Outcome n=—</div>
+        <div class="kpi-meta" id="kpi-rate-n">Known status n=—</div>
       </div>
       <div class="kpi">
-        <div class="kpi-label">Mean Cholesterol</div>
+        <div class="kpi-label">Mean Recorded Cholesterol</div>
         <div class="kpi-value" id="kpi-chol">—</div>
-        <div class="kpi-meta" id="kpi-chol-n">Valid n=—</div>
+        <div class="kpi-meta" id="kpi-chol-n">Valid records · unit undocumented · n=—</div>
       </div>
     </div>
 
@@ -105,7 +111,7 @@
 
     <section class="dataset-boundary" role="note" aria-label="Dataset scope">
       <strong>Dataset note</strong>
-      <span>Exploratory results describe this course file only; they are not population estimates or medical advice.</span>
+      <span><code>Heart Disease Status</code> Yes/No are undocumented source labels, not verified diagnoses. Results describe this course file only; they are not population estimates, personal risk estimates, or medical advice.</span>
     </section>
 
     <details class="analysis-workbench" id="analysis-workbench">
@@ -146,15 +152,15 @@
         <ol id="story-list" class="story-list"></ol>
       </article>
 
-      <article class="feature-card benchmark-card" aria-label="Benchmark and data quality">
-        <h4>Benchmark &amp; Quality</h4>
+      <article class="feature-card benchmark-card" aria-label="Summary and data quality">
+        <h4>Summary &amp; Data Quality</h4>
         <div class="benchmark-grid">
           <div class="benchmark-item">
-            <span class="benchmark-label">Sample Size</span>
+            <span class="benchmark-label">Records in active cohort</span>
             <span class="benchmark-value" id="benchmark-sample">-</span>
           </div>
           <div class="benchmark-item">
-            <span class="benchmark-label">Observed outcome = Yes (nominal 95% CI*)</span>
+            <span class="benchmark-label">Recorded Status = Yes (nominal 95% CI*)</span>
             <span class="benchmark-value" id="benchmark-outcome-share">-</span>
           </div>
           <div class="benchmark-item">
@@ -218,26 +224,18 @@
         <h4>Cohort Query</h4>
         <div class="feature-row">
           <label for="ai-query-input">Quick text filter</label>
-          <input id="ai-query-input" class="ai-input" type="text" placeholder="e.g. female smokers over 56 with heart disease" />
+          <input id="ai-query-input" class="ai-input" type="text" placeholder="e.g. female smokers over 56, Status=Yes" />
         </div>
         <div class="feature-actions">
           <button id="ai-ask-btn" class="pill-toggle">Apply filter</button>
         </div>
-        <div class="benchmark-note ai-hint">Tip: try "nam hút thuốc", "female non-smoker", "heart disease yes", "over 64".</div>
+        <div class="benchmark-note ai-hint">Tip: try "nam hút thuốc", "female non-smoker", "status yes", "over 64". Status filters refer to the file's Yes/No labels, not a diagnosis or risk level.</div>
         <div id="ai-query-result" class="ai-result" aria-live="polite">Ready to apply supported filters.</div>
       </article>
 
       <article class="feature-card ai-card">
-        <h4>Smoking Scenario</h4>
-        <div class="feature-row">
-          <label for="whatif-smoking-reduction">Illustrative share of smokers shifted to the observed non-smoker rate: <span id="whatif-smoking-value">20%</span></label>
-          <input id="whatif-smoking-reduction" type="range" min="0" max="80" step="5" value="20" />
-        </div>
-        <div class="benchmark-note">Assumption-based illustration only; it is not a causal estimate or prediction.</div>
-        <div class="feature-actions">
-          <button id="whatif-run-btn" class="pill-toggle">Show scenario</button>
-        </div>
-        <div id="whatif-result" class="ai-result" aria-live="polite">Simulator ready.</div>
+        <h4>Why No Causal Scenario?</h4>
+        <p class="benchmark-note">The observed non-smoker share is not a valid counterfactual for smokers. This file has undocumented sampling, timing, outcome definition, and confounders, so it cannot estimate an intervention effect or projected case count.</p>
       </article>
 
       <article class="feature-card ai-card">
@@ -339,7 +337,7 @@
         <div class="feature-actions">
           <button id="full-report-btn" class="pill-toggle">Generate Full Report PDF</button>
         </div>
-        <div id="full-report-result" class="ai-result" aria-live="polite">Creates a single PDF with filters, KPI summary, insights, compare, what-if, and brief.</div>
+        <div id="full-report-result" class="ai-result" aria-live="polite">Creates a single PDF with filters, KPI summary, descriptive insights, cohort comparison, and brief.</div>
       </article>
     </section>
       </div>
@@ -349,7 +347,7 @@
       <section class="feature-card" aria-label="Clinical usage disclaimer">
         <h4>Intended Use &amp; Limits</h4>
         <div class="benchmark-note">
-          This dashboard summarizes a course dataset for education and exploratory analysis. It is not a validated clinical decision tool and must not be used to diagnose, estimate an individual's risk, or guide care.
+          This dashboard summarizes a course file for education and exploratory analysis. The Yes/No outcome label is not a verified diagnosis. The dashboard is not validated for clinical use and must not be used to diagnose, estimate an individual's risk, or guide care.
         </div>
       </section>
 
@@ -387,7 +385,7 @@
         <h4>Metric Glossary</h4>
         <details>
           <summary>Observed outcome share</summary>
-          <p>Among records with a known outcome in the current cohort, the percentage where <code>Heart Disease Status = Yes</code>. This is a sample summary, not an individual's risk.</p>
+          <p>Among records with a nonblank <code>Heart Disease Status</code> label in the current cohort, the percentage marked <code>Yes</code>. The source definition is undocumented; this file-level share is not a diagnosis, an individual's risk, or population prevalence.</p>
         </details>
         <details>
           <summary>Smoking-group gap</summary>
@@ -403,21 +401,21 @@
         </details>
         <details>
           <summary>Measurement units</summary>
-          <p>The source headers do not document measurement units. Cholesterol is displayed in mg/dL as a project assumption; confirm this against the original data dictionary before reuse.</p>
+          <p>The source headers do not document measurement units. Cholesterol and blood-pressure values are shown as recorded numeric values without assigning units. Verify the original data dictionary before interpreting or reusing them clinically.</p>
         </details>
       </section>
     </section>
 
     <div class="charts-container">
-      <a href="../Domain 1/index.html" target="_blank" rel="noopener" aria-label="Open Domain 1: Heart Disease Outcome Counts by Age Group">
+      <a href="../Domain 1/index.html" target="_blank" rel="noopener" aria-label="Open Domain 1: Recorded Status Counts by Age Group">
         <div class="chart" id="chart1">
-          <h3>Heart Disease Outcome Counts by Age Group</h3>
+          <h3>Recorded Status Counts by Age Group</h3>
         </div>
       </a>
 
-      <a href="../Domain 2/index.html" target="_blank" rel="noopener" aria-label="Open Domain 2: Gender vs Heart Disease Outcome Share">
+      <a href="../Domain 2/index.html" target="_blank" rel="noopener" aria-label="Open Domain 2: Gender vs Recorded Status=Yes Share">
         <div class="chart chart-render" id="chart2">
-          <h3>Gender vs Heart Disease Outcome Share</h3>
+          <h3>Gender vs Recorded Status=Yes Share</h3>
         </div>
       </a>
 

@@ -183,7 +183,7 @@ d3.csv(DATA_URL).then(data => {
             .attr("y", margin.top / 2)
             .attr("text-anchor", "middle")
             .style("font-size", "14px")
-            .text("Heart Disease Outcome Counts by Age Group");
+            .text("Recorded Status Counts by Age Group");
 
         // Legend
         const legend = svg.append("g")
@@ -191,10 +191,10 @@ d3.csv(DATA_URL).then(data => {
             .attr("transform", `translate(${width - margin.right - 10}, ${margin.top})`);
 
         legend.append("rect").attr("x", 0).attr("y", 0).attr("width", 15).attr("height", 15).attr("fill", COLORS.yes);
-        legend.append("text").attr("x", 20).attr("y", 12).text("Heart Disease: Yes");
+        legend.append("text").attr("x", 20).attr("y", 12).text("Recorded Status: Yes");
 
         legend.append("rect").attr("x", 0).attr("y", 20).attr("width", 15).attr("height", 15).attr("fill", COLORS.no);
-        legend.append("text").attr("x", 20).attr("y", 32).text("Heart Disease: No");
+        legend.append("text").attr("x", 20).attr("y", 32).text("Recorded Status: No");
     }
 
     // Initial render

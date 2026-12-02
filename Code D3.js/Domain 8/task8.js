@@ -87,7 +87,7 @@ d3.csv(DATA_URL)
       .attr("fill", "currentColor")
       .attr("text-anchor", "middle")
       .attr("font-size", "14px")
-      .text("Count");
+      .text("Number of Records");
 
     // Bars
     const barGroups = g.selectAll(".bar-group")
@@ -111,7 +111,7 @@ d3.csv(DATA_URL)
                .html(`
                  <strong>Gender:</strong> ${d.key}<br/>
                  <strong>Count:</strong> ${d.value}<br/>
-                 <strong>Range:</strong> ${d.x0}–${d.x1} mg/dL
+                 <strong>Range:</strong> ${d.x0}–${d.x1} (physical unit undocumented)
                `);
         if (COMMON.positionTooltip) {
           COMMON.positionTooltip(tooltip, event, 10, -28);
@@ -159,7 +159,7 @@ d3.csv(DATA_URL)
       .attr("y", height + 60)
       .attr("text-anchor", "middle")
       .attr("font-size", "14px")
-      .text("Cholesterol (mg/dL)");
+      .text("Recorded cholesterol value (unit undocumented)");
   })
   .catch(error => {
     setDomainStatus("Error loading data. Please refresh and try again.", true);

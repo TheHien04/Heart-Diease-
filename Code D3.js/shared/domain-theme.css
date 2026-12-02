@@ -196,6 +196,19 @@ svg text {
   font-weight: 700;
 }
 
+.domain-data-boundary {
+  max-width: 980px;
+  margin: 8px auto 16px;
+  padding: 10px 14px;
+  border-left: 4px solid var(--domain-accent-2);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--domain-accent-2) 10%, var(--domain-surface));
+  color: var(--domain-text);
+  font-size: 13px;
+  line-height: 1.55;
+  text-align: left;
+}
+
 svg {
   display: block;
   margin: 0 auto;

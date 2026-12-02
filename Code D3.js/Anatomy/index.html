@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#102f3a" />
+  <meta name="description" content="An educational, interactive 3D heart anatomy companion with a guided blood-flow map." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="anatomy.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+      }
+    }
+  </script>
+  <title>Heart Anatomy Explorer | Educational companion</title>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to anatomy content</a>
+  <header class="site-header">
+    <a class="brand" href="../Dashboard/dashboard.html" aria-label="Back to Heart Disease Dashboard">
+      <span class="brand-mark" aria-hidden="true">♥</span>
+      <span>Heart Disease <span class="brand-light">/ Anatomy</span></span>
+    </a>
+    <a class="back-link" href="../Dashboard/dashboard.html"><span aria-hidden="true">←</span> Back to data dashboard</a>
+  </header>
+
+  <main id="main-content">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-dot"></span> ANATOMY LEARNING COMPANION</p>
+        <h1 id="page-title">A closer look at the heart.</h1>
+        <p class="hero-description">Explore selected heart structures in 3D, follow blood through the heart, then inspect simplified coronary artery and ECG learning models.</p>
+      </div>
+      <div class="scope-pill"><span aria-hidden="true">◎</span> Education only · not a clinical tool</div>
+    </section>
+
+    <section class="explorer-grid" aria-label="Interactive heart model and anatomy notes">
+      <article class="panel model-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="section-index">01 / ROTATE &amp; EXPLORE</p>
+            <h2>Heart structures in 3D</h2>
+          </div>
+          <span class="live-tag"><span></span> THREE.JS</span>
+        </div>
+        <div class="viewer-shell">
+          <div id="heart-viewer" class="heart-viewer" role="group" aria-label="Interactive 3D heart anatomy model">
+            <canvas id="heart-canvas" tabindex="0" aria-label="3D heart model. Drag or use arrow keys to rotate; scroll or use plus and minus to zoom."></canvas>
+            <div id="model-status" class="model-status" role="status" aria-live="polite">
+              <span class="loading-orbit" aria-hidden="true"></span>
+              <span id="model-status-text">Loading 3D anatomy…</span>
+            </div>
+            <div class="model-hint"><span aria-hidden="true">↻</span> Drag to rotate <i></i> Scroll or pinch to zoom</div>
+          </div>
+          <div class="viewer-toolbar">
+            <div class="view-presets" role="group" aria-label="Camera view">
+              <button type="button" class="view-button is-current" data-view="anterior" aria-pressed="true">Front</button>
+              <button type="button" class="view-button" data-view="posterior" aria-pressed="false">Back</button>
+              <button type="button" class="view-button" data-view="left" aria-pressed="false">Left side</button>
+            </div>
+            <div class="view-tools" role="group" aria-label="3D model controls">
+              <button id="chamber-view" class="reset-button" type="button" aria-pressed="false" title="Hide the combined ventricular wall layer">Chamber view</button>
+              <button id="zoom-out" class="tool-button" type="button" aria-label="Zoom out">−</button>
+              <button id="zoom-in" class="tool-button" type="button" aria-label="Zoom in">+</button>
+              <button id="reset-model" class="reset-button" type="button">Reset view</button>
+            </div>
+          </div>
+        </div>
+        <div class="model-caption">
+          <p><strong>What you are seeing:</strong> selected walls, ventricular cavity surfaces, major vessel segments and coronary arteries from a simplified adult reference model. The model omits valves, several veins and surrounding organs.</p>
+          <a href="https://github.com/organui/heart-3d" target="_blank" rel="noopener noreferrer">Model source &amp; provenance <span aria-hidden="true">↗</span></a>
+        </div>
+      </article>
+
+      <aside class="panel anatomy-panel" aria-labelledby="anatomy-notes-title">
+        <div class="panel-heading">
+          <div>
+            <p class="section-index">02 / SELECT A STRUCTURE</p>
+            <h2 id="anatomy-notes-title">Explore the model</h2>
+          </div>
+          <span class="anatomy-orbit" aria-hidden="true">✳</span>
+        </div>
+        <p class="panel-intro">Choose a structure to highlight it. Use the eye control to hide a layer; Chamber view hides the combined ventricular wall so the selected cavity surfaces are easier to inspect.</p>
+        <div id="structure-list" class="structure-list" aria-label="Available heart structures"></div>
+
+        <div id="selected-structure" class="selected-structure" aria-live="polite" aria-atomic="true">
+          <p class="selected-kicker">MODEL NOTE</p>
+          <h3 id="selected-name">Choose a structure to begin</h3>
+          <p id="selected-description">This educational model is a simplified anatomical reference. It does not show every part of a complete heart.</p>
+          <p id="selected-limit" class="selected-limit">Anatomical expert review of this model is pending.</p>
+        </div>
+
+        <div class="valve-note">
+          <span class="valve-icon" aria-hidden="true">⌁</span>
+          <p><strong>Valves are not included in this 3D model.</strong><br />The flow schematic below labels their place in the normal route.</p>
+        </div>
+        <p class="side-note"><strong>Model source:</strong> a curated subset of BodyParts3D 4.0 via OrganUI's heart model. Geometry and labels describe an educational reference, not a patient scan.</p>
+      </aside>
+    </section>
+
+    <section class="panel flow-panel" aria-labelledby="flow-title">
+      <div class="flow-heading">
+        <div>
+          <p class="section-index">03 / FOLLOW ONE CYCLE</p>
+          <h2 id="flow-title">The route blood takes</h2>
+          <p class="panel-intro">Select a stage to trace one continuous loop: body → heart → lungs → heart → body.</p>
+        </div>
+        <div class="flow-controls" aria-label="Blood flow controls">
+          <button id="flow-prev" class="icon-button" type="button" aria-label="Previous blood-flow stage">←</button>
+          <span id="flow-position" class="flow-position" aria-live="polite">01 / 06</span>
+          <button id="flow-next" class="icon-button primary" type="button" aria-label="Next blood-flow stage">→</button>
+        </div>
+      </div>
+
+      <div class="route-wrap">
+        <svg id="flow-map" class="flow-map" viewBox="0 0 1040 430" role="img" aria-labelledby="flow-map-title flow-map-desc">
+          <title id="flow-map-title">Simplified route of blood through the heart and lungs</title>
+          <desc id="flow-map-desc">Blood returns from the body to the right atrium, passes through the right ventricle to the lungs, returns to the left atrium, passes through the left ventricle, and leaves through the aorta to the body.</desc>
+          <defs>
+            <marker id="arrow-poor" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#287a82" /></marker>
+            <marker id="arrow-rich" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#df725d" /></marker>
+          </defs>
+          <path class="route-line poor" data-stage="1" d="M164 127 H233" marker-end="url(#arrow-poor)" />
+          <path class="route-line poor" data-stage="2" d="M395 127 H470" marker-end="url(#arrow-poor)" />
+          <path class="route-line poor" data-stage="3" d="M632 127 H707" marker-end="url(#arrow-poor)" />
+          <path class="route-line rich" data-stage="4" d="M782 168 V278" marker-end="url(#arrow-rich)" />
+          <path class="route-line rich" data-stage="5" d="M707 319 H632" marker-end="url(#arrow-rich)" />
+          <path class="route-line rich" data-stage="6" d="M470 319 H395" marker-end="url(#arrow-rich)" />
+
+          <text class="route-label" x="198" y="105" text-anchor="middle">Venae cavae</text>
+          <text class="route-label" x="432" y="203" text-anchor="middle">Tricuspid valve</text>
+          <text class="route-label" x="669" y="203" text-anchor="middle">Pulmonary valve + arteries</text>
+          <text class="route-label route-label-vertical" x="800" y="224">Pulmonary veins</text>
+          <text class="route-label" x="669" y="370" text-anchor="middle">Mitral valve</text>
+          <text class="route-label" x="432" y="250" text-anchor="middle">Aortic valve + aorta</text>
+
+          <g class="route-node body-node" data-stage="1" transform="translate(28 86)"><rect width="136" height="82" rx="18"/><text class="node-title" x="68" y="35" text-anchor="middle">BODY</text><text class="node-subtitle" x="68" y="55" text-anchor="middle">systemic veins</text></g>
+          <g class="route-node poor-node" data-stage="1 2" transform="translate(233 86)"><rect width="162" height="82" rx="18"/><text class="node-title" x="81" y="35" text-anchor="middle">RIGHT ATRIUM</text><text class="node-subtitle" x="81" y="55" text-anchor="middle">receives blood</text></g>
+          <g class="route-node poor-node" data-stage="2 3" transform="translate(470 86)"><rect width="162" height="82" rx="18"/><text class="node-title" x="81" y="35" text-anchor="middle">RIGHT VENTRICLE</text><text class="node-subtitle" x="81" y="55" text-anchor="middle">pumps to lungs</text></g>
+          <g class="route-node lungs-node" data-stage="3 4" transform="translate(707 86)"><rect width="150" height="82" rx="18"/><text class="node-title" x="75" y="35" text-anchor="middle">LUNGS</text><text class="node-subtitle" x="75" y="55" text-anchor="middle">oxygen exchange</text></g>
+          <g class="route-node rich-node" data-stage="4 5" transform="translate(707 278)"><rect width="150" height="82" rx="18"/><text class="node-title" x="75" y="35" text-anchor="middle">LEFT ATRIUM</text><text class="node-subtitle" x="75" y="55" text-anchor="middle">receives blood</text></g>
+          <g class="route-node rich-node" data-stage="5 6" transform="translate(470 278)"><rect width="162" height="82" rx="18"/><text class="node-title" x="81" y="35" text-anchor="middle">LEFT VENTRICLE</text><text class="node-subtitle" x="81" y="55" text-anchor="middle">pumps to body</text></g>
+          <g class="route-node body-node" data-stage="6" transform="translate(233 278)"><rect width="162" height="82" rx="18"/><text class="node-title" x="81" y="35" text-anchor="middle">BODY</text><text class="node-subtitle" x="81" y="55" text-anchor="middle">via the aorta</text></g>
+        </svg>
+      </div>
+
+      <div class="flow-readout" aria-live="polite" aria-atomic="true">
+        <div class="readout-step" id="readout-step">STAGE 01</div>
+        <div><h3 id="readout-title">Returning from the body</h3><p id="readout-description">Blood with lower oxygen content returns through the superior and inferior venae cavae and enters the right atrium.</p></div>
+        <div class="oxygen-key"><span class="key-item"><i class="key-dot poor-dot"></i>Lower O₂</span><span class="key-item"><i class="key-dot rich-dot"></i>Higher O₂</span></div>
+      </div>
+      <p class="diagram-note">Schematic route, not to scale. The colors encode relative oxygen content for teaching; blood is red in both states. “Artery” and “vein” describe direction of flow relative to the heart, not oxygen content.</p>
+    </section>
+
+    <section class="health-studio-grid" aria-label="Interactive heart disease learning visuals">
+      <article class="panel studio-panel artery-panel" aria-labelledby="artery-title">
+        <div class="panel-heading">
+          <div>
+            <p class="section-index">04 / CORONARY ARTERY EXPLORER</p>
+            <h2 id="artery-title">How plaque can narrow an artery</h2>
+          </div>
+          <span class="live-tag"><span></span> 3D MODEL</span>
+        </div>
+        <p class="panel-intro">Step through a conceptual artery cross-section. The shapes explain a sequence; they do not estimate a real person’s blockage.</p>
+        <div class="artery-viewer-shell">
+          <canvas id="artery-canvas" tabindex="0" role="img" aria-label="Illustrative 3D coronary artery cross-section. Drag or use arrow keys to rotate; scroll or use plus and minus to zoom. Use stage buttons to inspect plaque progression."></canvas>
+          <div id="artery-status" class="model-status" role="status" aria-live="polite">
+            <span class="loading-orbit" aria-hidden="true"></span>
+            <span id="artery-status-text">Preparing artery model…</span>
+          </div>
+          <span class="artery-orientation">Drag or use arrows to rotate · schematic, not to scale</span>
+        </div>
+        <div class="artery-stage-list" role="group" aria-label="Plaque progression stages">
+          <button class="artery-stage is-current" type="button" data-artery-stage="0" aria-pressed="true"><span>01</span><strong>Open lumen</strong></button>
+          <button class="artery-stage" type="button" data-artery-stage="1" aria-pressed="false"><span>02</span><strong>Plaque develops</strong></button>
+          <button class="artery-stage" type="button" data-artery-stage="2" aria-pressed="false"><span>03</span><strong>Plaque ruptures</strong></button>
+          <button class="artery-stage" type="button" data-artery-stage="3" aria-pressed="false"><span>04</span><strong>Clot can reduce flow</strong></button>
+        </div>
+        <div class="artery-readout" aria-live="polite" aria-atomic="true">
+          <p class="selected-kicker" id="artery-step-label">STAGE 01 / 04</p>
+          <h3 id="artery-stage-title">Open lumen</h3>
+          <p id="artery-stage-description">The central opening is the lumen through which blood travels. This clean cross-section is a simplified teaching baseline.</p>
+        </div>
+        <div class="studio-caveat"><strong>Illustration only.</strong> Geometry is conceptual and not to scale; no blood-flow simulation is shown. This is not a diagnostic or patient-specific model, and it is separate from the course dataset.</div>
+        <p class="source-note">Sequence adapted from the <a href="https://cpr.heart.org/en/-/media/Files/Health-Topics/Answers-by-Heart/What-Are-Heart-Disease-and-Stroke.pdf" target="_blank" rel="noopener noreferrer">American Heart Association’s educational explanation of plaque and clot formation</a>.</p>
+      </article>
+
+      <article class="panel studio-panel ecg-panel" aria-labelledby="ecg-title">
+        <div class="panel-heading">
+          <div>
+            <p class="section-index">05 / ELECTRICAL SIGNAL</p>
+            <h2 id="ecg-title">One heartbeat on an ECG</h2>
+          </div>
+          <span class="anatomy-orbit" aria-hidden="true">⌁</span>
+        </div>
+        <p class="panel-intro">Scrub or play a synthetic tracing to see the P wave, QRS complex, and T wave in sequence.</p>
+        <div class="ecg-chart-shell">
+          <svg id="ecg-chart" class="ecg-chart" viewBox="0 0 780 250" role="img" aria-labelledby="ecg-chart-title ecg-chart-desc">
+            <title id="ecg-chart-title">Synthetic ECG teaching waveform</title>
+            <desc id="ecg-chart-desc">A simplified repeating waveform labels the P wave, QRS complex, and T wave. It is not a clinical ECG.</desc>
+            <defs>
+              <pattern id="ecg-small-grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M 10 0 L 0 0 0 10" fill="none" stroke="#edf0ec" stroke-width="1" /></pattern>
+              <pattern id="ecg-large-grid" width="50" height="50" patternUnits="userSpaceOnUse"><rect width="50" height="50" fill="url(#ecg-small-grid)" /><path d="M 50 0 L 0 0 0 50" fill="none" stroke="#dfe7e3" stroke-width="1.2" /></pattern>
+            </defs>
+            <rect class="ecg-grid-bg" x="24" y="18" width="732" height="190" rx="14" />
+            <path class="ecg-baseline" d="M42 124 H738" />
+            <path class="ecg-wave" d="M42 124 H102 C120 124 124 93 148 93 C171 93 176 124 194 124 H272 L288 139 L305 48 L324 151 L343 124 H426 C448 124 455 83 487 83 C519 83 528 124 550 124 H738" />
+            <line id="ecg-cursor" class="ecg-cursor" x1="42" x2="42" y1="28" y2="198" />
+            <text class="ecg-wave-label" x="148" y="72" text-anchor="middle">P</text>
+            <text class="ecg-wave-label" x="305" y="34" text-anchor="middle">QRS</text>
+            <text class="ecg-wave-label" x="488" y="62" text-anchor="middle">T</text>
+            <text class="ecg-axis-label" x="42" y="226">Synthetic example · one cycle</text>
+          </svg>
+        </div>
+        <div class="ecg-controls">
+          <label class="scrub-label" for="ecg-scrub">Move through the trace</label>
+          <input id="ecg-scrub" type="range" min="0" max="1000" value="0" aria-describedby="ecg-phase-description" />
+          <button id="ecg-play" class="reset-button" type="button" aria-pressed="false">Play trace</button>
+        </div>
+        <div class="ecg-readout" aria-live="polite" aria-atomic="true">
+          <p class="selected-kicker" id="ecg-phase-label">BETWEEN WAVES</p>
+          <h3 id="ecg-phase-title">A quiet interval</h3>
+          <p id="ecg-phase-description">The cursor is between the named waveform segments in this synthetic example; real ECG interpretation uses more than these labels.</p>
+        </div>
+        <div class="studio-caveat"><strong>Synthetic trace only.</strong> It is not a patient recording and cannot be used to identify an arrhythmia or diagnose a heart condition. Clinical ECG interpretation uses the full recording and medical context.</div>
+        <p class="source-note">Wave labels follow <a href="https://medlineplus.gov/lab-tests/electrocardiogram/" target="_blank" rel="noopener noreferrer">MedlinePlus’ ECG overview</a>; the diagram is original and schematic.</p>
+      </article>
+    </section>
+
+    <section class="education-boundary" aria-label="Scope and model attribution">
+      <div class="boundary-icon" aria-hidden="true">i</div>
+      <div>
+        <h2>Use this as an anatomy lesson</h2>
+        <p>This model illustrates external heart anatomy and major vessels. It does not show disease, diagnose a person, represent the course dataset, or provide medical guidance. The course dashboard and this learning page are separate: the 3D model adds anatomy context, not evidence for the dataset’s recorded Yes/No labels.</p>
+        <p class="attribution"><strong>3D model attribution:</strong> BodyParts3D, © The Database Center for Life Science (DBCLS), CC BY 4.0, curated as a simplified heart model by <a href="https://github.com/organui/heart-3d" target="_blank" rel="noopener noreferrer">OrganUI</a>. This page uses the model's selected geometry with its viewer colors applied. <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0 license</a>. The source project notes that the reference is incomplete and has not received expert anatomical review.</p>
+      </div>
+    </section>
+
+    <footer class="page-footer">
+      <a href="../Dashboard/dashboard.html">← Return to the descriptive dashboard</a>
+      <span>Heart Disease Data Analytics · Educational anatomy companion</span>
+    </footer>
+  </main>
+  <script src="anatomy.js"></script>
+  <script src="ecg.js"></script>
+  <script type="module" src="anatomy-3d.js"></script>
+  <script type="module" src="coronary-3d.js"></script>
+</body>
+</html>

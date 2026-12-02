@@ -1918,3 +1918,47 @@ body.layout-horizontal .chart {
   .analysis-workbench-meta { grid-column: 1; font-size: 11px; }
   .analysis-workbench > summary::after { grid-column: 2; }
 }
+
+.ib-anatomy-link {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) 16px;
+  align-items: center;
+  gap: 9px;
+  margin: -6px 0 18px;
+  padding: 10px;
+  border: 1px solid rgba(192, 223, 228, .2);
+  border-radius: 13px;
+  color: #f5fafc;
+  background: linear-gradient(105deg, rgba(37, 143, 139, .28), rgba(255, 255, 255, .06));
+  text-decoration: none;
+  transition: border-color .18s ease, transform .18s ease, background .18s ease;
+}
+.ib-anatomy-link:hover {
+  transform: translateY(-1px);
+  border-color: rgba(192, 223, 228, .48);
+  background: linear-gradient(105deg, rgba(37, 143, 139, .4), rgba(255, 255, 255, .09));
+}
+.ib-anatomy-link > span:first-child {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border-radius: 9px;
+  color: #ffc1ad;
+  background: rgba(255, 255, 255, .11);
+  font-size: 16px;
+}
+.ib-anatomy-link strong,
+.ib-anatomy-link small { display: block; }
+.ib-anatomy-link strong { font-size: 10px; line-height: 1.35; }
+.ib-anatomy-link small { margin-top: 2px; color: #c0d3da; font-size: 8px; line-height: 1.35; }
+.ib-anatomy-arrow { color: #aedbd7; font-size: 13px; text-align: right; }
+
+@media (max-width: 760px) {
+  .ib-anatomy-link { width: min(400px, 100%); margin: 0 0 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ib-anatomy-link { transition: none; }
+  .ib-anatomy-link:hover { transform: none; }
+}

@@ -60,7 +60,7 @@ d3.csv(DATA_URL).then(data => {
         .html(`
           <div style="text-align:center">
             <strong>Status:</strong> ${d.status}<br/>
-            <strong>Average Cholesterol:</strong> ${d.avg.toFixed(1)} mg/dL
+            <strong>Average Cholesterol:</strong> ${d.avg.toFixed(1)} (unit undocumented)
           </div>
         `)
         .style("left", (event.pageX + 10) + "px")
@@ -97,8 +97,8 @@ d3.csv(DATA_URL).then(data => {
     .attr("transform", `translate(${width - margin.right + 10},${margin.top})`);
 
   const legendData = [
-    { label: "Heart Disease: Yes", color: COLORS.yes },
-    { label: "Heart Disease: No", color: COLORS.no }
+    { label: "Recorded Status: Yes", color: COLORS.yes },
+    { label: "Recorded Status: No", color: COLORS.no }
   ];
 
   legend.selectAll("g")

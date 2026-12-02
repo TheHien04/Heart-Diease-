@@ -314,9 +314,9 @@ document.addEventListener("DOMContentLoaded", () => {
       groupField: "Gender",
       order: ["Male", "Female"],
       groupLabel: "Recorded gender",
-      title: "Observed heart disease outcome share by gender",
+      title: "Observed Status=Yes share by recorded gender",
       subtitle: "Points show recorded Yes share; whiskers show pointwise 95% Wilson intervals",
-      axisLabel: "Observed outcome = Yes (%)",
+      axisLabel: "Recorded Status=Yes share (%)",
       note: "Share = records marked Yes / valid gender and outcome records. Intervals are nominal, pointwise and unadjusted; results describe this course file.",
       width: 560,
       height: 400,
@@ -684,7 +684,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .on("mouseover", function (event, d) {
         d3.select(this).attr("opacity", 1);
         tooltip.transition().duration(200).style("opacity", 1);
-        tooltip.html(`Outcome status: ${d.status}<br>Mean cholesterol: ${d.avg.toFixed(1)} mg/dL<br>Sample SD: ${Number.isFinite(d.sd) ? `${d.sd.toFixed(1)} mg/dL` : "—"}<br>Valid measurements n: ${d.n}`)
+        tooltip.html(`Recorded status label: ${d.status}<br>Mean recorded cholesterol: ${d.avg.toFixed(1)} (unit undocumented)<br>Sample SD: ${Number.isFinite(d.sd) ? d.sd.toFixed(1) : "—"} (raw values)<br>Valid measurements n: ${d.n}`)
           .style("left", (event.pageX + 10) + "px")
           .style("top", (event.pageY - 10) + "px");
       })
@@ -715,7 +715,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .attr("fill", "#000")
       .attr("text-anchor", "middle")
       .attr("font-size", "8px")
-      .text("Avg Cholesterol Level");
+      .text("Mean recorded cholesterol");
 
     svg.append("text")
       .attr("x", 330 / 2)
@@ -900,9 +900,9 @@ document.addEventListener("DOMContentLoaded", () => {
       groupField: "Family Heart Disease",
       order: ["Yes", "No"],
       groupLabel: "Recorded family history",
-      title: "Observed heart disease outcome share by family history",
+      title: "Observed Status=Yes share by recorded family history",
       subtitle: "Points show recorded Yes share; whiskers show pointwise 95% Wilson intervals",
-      axisLabel: "Observed outcome = Yes (%)",
+      axisLabel: "Recorded Status=Yes share (%)",
       note: "Share = records marked Yes / valid family-history and outcome records. Intervals are nominal, pointwise and unadjusted; results describe this course file.",
       width: 560,
       height: 400,
@@ -1026,7 +1026,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .attr("fill", "#000")
       .attr("text-anchor", "middle")
       .attr("font-size", "8px")
-      .text("Number of People");
+      .text("Number of Records");
 
     const barGroups = g.selectAll(".bar-group")
       .data(binData)
@@ -1048,7 +1048,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const groupN = genderTotals[d.key] || 0;
         const withinGenderShare = groupN ? ((d.value / groupN) * 100).toFixed(1) : "—";
         tooltip.style("opacity", 1)
-          .html(`<strong>${d.key}</strong><br>Cholesterol bin: ${d.x0}–${d.x1} mg/dL<br>Records in bin: ${d.value}<br>Valid ${d.key} measurements in plotted range n: ${groupN}<br>Within-range share: ${withinGenderShare}%<br>Above 320 and omitted from plot: ${aboveRangeCounts[d.key] || 0}`)
+          .html(`<strong>${d.key}</strong><br>Recorded-value bin: ${d.x0}–${d.x1} (physical unit undocumented)<br>Records in bin: ${d.value}<br>Valid ${d.key} measurements in plotted range n: ${groupN}<br>Within-range share: ${withinGenderShare}%<br>Above 320 and omitted from plot: ${aboveRangeCounts[d.key] || 0}`)
           .style("left", (event.pageX + 5) + "px")
           .style("top", (event.pageY - 10) + "px");
       })
@@ -1152,8 +1152,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const elCholN = document.getElementById("kpi-chol-n");
     if (elTotal) elTotal.textContent = fmtInt(total);
     if (elRate) elRate.textContent = Number.isFinite(rate) ? fmt1(rate) + "%" : "—";
-    if (elRateN) elRateN.textContent = `Outcome n=${fmtInt(outcomeRows.length)}`;
-    if (elChol) elChol.textContent = fmt1(avgChol) + " mg/dL";
+    if (elRateN) elRateN.textContent = `Known status n=${fmtInt(outcomeRows.length)}`;
+    if (elChol) elChol.textContent = fmt1(avgChol);
     if (elCholN) elCholN.textContent = `Valid n=${fmtInt(cholVals.length)}`;
   }
 
@@ -1242,7 +1242,7 @@ document.addEventListener("DOMContentLoaded", () => {
       setInsightCard(
         insight1,
         "Age pattern · active cohort",
-        `${bestAge[0]} has the highest observed Yes share among the populated age bands (${bestAge[1].rate.toFixed(1)}%).`,
+        `${bestAge[0]} has the highest observed Status=Yes share among the populated age bands (${bestAge[1].rate.toFixed(1)}%).`,
         `${bestAge[1].yes}/${bestAge[1].n} records · 95% Wilson CI ${(ci.low * 100).toFixed(1)}–${(ci.high * 100).toFixed(1)}%${nextAge ? ` · next band ${nextAge[0]}: ${nextAge[1].rate.toFixed(1)}% (gap ${(bestAge[1].rate - nextAge[1].rate).toFixed(2)} pp)` : ""}`,
         `Exploratory rank across ${ageRanking.length} populated bands; intervals are pointwise and unadjusted. This does not establish an age trend or causal relationship.`
       );
@@ -1256,7 +1256,7 @@ document.addEventListener("DOMContentLoaded", () => {
       setInsightCard(
         insight2,
         "Smoking comparison · active cohort",
-        `Yes-share difference: ${gap >= 0 ? "+" : ""}${gap.toFixed(1)} percentage points.`,
+        `Recorded Status=Yes share difference: ${gap >= 0 ? "+" : ""}${gap.toFixed(1)} percentage points.`,
         `Smokers ${smokerYes}/${smoker.length} (${smokerRate.toFixed(1)}%) · non-smokers ${nonSmokerYes}/${nonsmoker.length} (${nonSmokerRate.toFixed(1)}%) · 95% Newcombe CI ${(smokingCI.low * 100).toFixed(1)} to ${(smokingCI.high * 100).toFixed(1)} pp`,
         `${crossesZero ? "Interval includes zero." : "Interval excludes zero."} Unadjusted and descriptive; sampling design is unknown.`
       );
@@ -1268,8 +1268,8 @@ document.addEventListener("DOMContentLoaded", () => {
       setInsightCard(
         insight3,
         "Cholesterol · active cohort",
-        `Mean gap (Yes − No): ${cholesterolGap >= 0 ? "+" : ""}${cholesterolGap.toFixed(1)} mg/dL.`,
-        `Status Yes ${meanYes.toFixed(1)} mg/dL (n=${cholYes.length}) · Status No ${meanNo.toFixed(1)} mg/dL (n=${cholNo.length})`,
+        `Mean raw-value gap (Status Yes − No): ${cholesterolGap >= 0 ? "+" : ""}${cholesterolGap.toFixed(1)} (unit undocumented).`,
+        `Status Yes ${meanYes.toFixed(1)} (n=${cholYes.length}) · Status No ${meanNo.toFixed(1)} (n=${cholNo.length}); physical unit undocumented`,
         "Uses non-missing measurements; no uncertainty interval is estimated for these means."
       );
     } else {
@@ -1313,7 +1313,7 @@ document.addEventListener("DOMContentLoaded", () => {
       : NaN;
     const ciWidthPct = outcomeRows.length ? observedShareCI.width * 100 : NaN;
 
-    elSample.textContent = `${fmtInt(total)} records (${fmtInt(outcomeRows.length)} with known outcome)`;
+    elSample.textContent = `${fmtInt(total)} records (${fmtInt(outcomeRows.length)} with known status label)`;
     elOutcomeShare.textContent = Number.isFinite(observedShare)
       ? `${observedShare.toFixed(1)}% (95% CI ${
         (observedShareCI.low * 100).toFixed(1)
@@ -1472,9 +1472,9 @@ document.addEventListener("DOMContentLoaded", () => {
     if (chartId === "chart4") return { caption: "Outcome counts by exercise group · Wilson intervals are nominal, pointwise, and unadjusted", ...categorySummary("Exercise Habits", ["High", "Medium", "Low"]) };
     if (chartId === "chart5") {
       return {
-        caption: `Mean cholesterol among records with valid measurements · sample SD is descriptive; valid n is shown per outcome group`,
+        caption: `Mean recorded cholesterol value; physical unit undocumented · sample SD is descriptive; valid n is shown per outcome group`,
         ...numericSummary("Cholesterol Level", status => knownOutcome.filter(row => row["Heart Disease Status"] === status), {
-          headers: ["Mean cholesterol (mg/dL)", "Sample SD (mg/dL)"],
+          headers: ["Mean cholesterol (raw value)", "Sample SD (raw value)"],
           values: values => values.length
             ? [d3.mean(values).toFixed(1), Number.isFinite(d3.deviation(values)) ? d3.deviation(values).toFixed(1) : "—"]
             : ["—", "—"]
@@ -1498,7 +1498,7 @@ document.addEventListener("DOMContentLoaded", () => {
         .filter(row => ["Male", "Female"].includes(row.Gender))
         .map(row => ({ gender: row.Gender, value: Number(row["Cholesterol Level"]) }))
         .filter(row => Number.isFinite(row.value) && row.value > 0);
-      if (!cholesterol.length) return { caption: `Cholesterol counts by 10 mg/dL bin · active cohort n=${fmtInt(rows.length)}`, headers: ["Bin (mg/dL)", "Male", "Female"], rows: [] };
+      if (!cholesterol.length) return { caption: `Cholesterol counts by fixed-width bins of 10 recorded-value units; physical unit undocumented · active cohort n=${fmtInt(rows.length)}`, headers: ["Recorded-value bin", "Male", "Female"], rows: [] };
       const maleN = cholesterol.filter(row => row.gender === "Male").length;
       const femaleN = cholesterol.filter(row => row.gender === "Female").length;
       const chartable = cholesterol.filter(row => row.value <= 320);
@@ -1522,7 +1522,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (aboveRange.length) {
         bins.push(["Above 320 · outside plotted range", fmtInt(aboveRange.filter(row => row.gender === "Male").length), fmtInt(aboveRange.filter(row => row.gender === "Female").length)]);
       }
-      return { caption: `Cholesterol counts by 10 mg/dL bin · valid male n=${fmtInt(maleN)}, female n=${fmtInt(femaleN)}; values above 320 are listed outside the plotted range`, headers: ["Bin (mg/dL)", "Male", "Female"], rows: bins };
+      return { caption: `Cholesterol counts by fixed-width bins of 10 recorded-value units; physical unit undocumented · valid male n=${fmtInt(maleN)}, female n=${fmtInt(femaleN)}; values above 320 are listed outside the plotted range`, headers: ["Recorded-value bin", "Male", "Female"], rows: bins };
     }
     return { caption: "Chart data", headers: ["Value"], rows: [] };
   }
@@ -1575,24 +1575,24 @@ document.addEventListener("DOMContentLoaded", () => {
   function renderChartLegends() {
     const legends = {
       chart1: [
-        { label: "Heart Disease: Yes", color: VIZ.diseaseYes },
-        { label: "Heart Disease: No", color: VIZ.diseaseNo }
+        { label: "Recorded Status: Yes", color: VIZ.diseaseYes },
+        { label: "Recorded Status: No", color: VIZ.diseaseNo }
       ],
       chart3: [
-        { label: "Heart Disease: Yes", color: VIZ.diseaseYes },
-        { label: "Heart Disease: No", color: VIZ.diseaseNo }
+        { label: "Recorded Status: Yes", color: VIZ.diseaseYes },
+        { label: "Recorded Status: No", color: VIZ.diseaseNo }
       ],
       chart4: [
-        { label: "Heart Disease: Yes", color: VIZ.diseaseYes },
-        { label: "Heart Disease: No", color: VIZ.diseaseNo }
+        { label: "Recorded Status: Yes", color: VIZ.diseaseYes },
+        { label: "Recorded Status: No", color: VIZ.diseaseNo }
       ],
       chart5: [
-        { label: "Heart Disease: Yes", color: VIZ.diseaseYes },
-        { label: "Heart Disease: No", color: VIZ.diseaseNo }
+        { label: "Recorded Status: Yes", color: VIZ.diseaseYes },
+        { label: "Recorded Status: No", color: VIZ.diseaseNo }
       ],
       chart6: [
-        { label: "Heart Disease: Yes", color: VIZ.diseaseYes },
-        { label: "Heart Disease: No", color: VIZ.diseaseNo }
+        { label: "Recorded Status: Yes", color: VIZ.diseaseYes },
+        { label: "Recorded Status: No", color: VIZ.diseaseNo }
       ],
       chart8: [
         { label: "Male", color: VIZ.genderMale },
@@ -1697,7 +1697,7 @@ document.addEventListener("DOMContentLoaded", () => {
         chart5: "Bars compare mean cholesterol by recorded outcome. Tooltips and the accessible table provide valid n and sample standard deviation.",
         chart6: "Box plots show the BMI median, quartiles, 1.5 times interquartile-range whiskers, and potential outliers by recorded outcome. The accessible table provides quartiles and valid n.",
         chart7: "A dot-and-whisker chart compares observed Yes outcome shares by recorded family-history group on a common percentage scale. Whiskers show nominal pointwise 95% Wilson intervals; labels show Yes counts and valid denominators.",
-        chart8: "Grouped bars show cholesterol record counts in 10 mg/dL bins by recorded gender. Tooltips provide valid group denominators and within-gender bin shares."
+        chart8: "Grouped bars show raw cholesterol record counts in fixed-width bins of 10 recorded-value units by recorded gender; physical unit undocumented. Tooltips show valid denominators and within-gender bin shares."
       };
       svgEl.setAttribute("role", "img");
       svgEl.setAttribute("aria-label", `${title}. ${descriptions[chartEl.id] || "An accessible data table is available from the chart data selector."}`);
@@ -1759,14 +1759,14 @@ document.addEventListener("DOMContentLoaded", () => {
     const femaleChol = validNumericValues(filtered.filter(d => d.Gender === "Female"), "Cholesterol Level").filter(v => v > 0);
 
     return [
-      { chartId: "chart1", text: `Active cohort: ${filtered.length} records; overall observed Yes share ${shareText(overall)}. Highest age-band share: ${ageRanking.length ? `${ageRanking[0].band} ${shareText(ageRanking[0])}${ageRanking[1] ? `; next ${ageRanking[1].band} ${shareText(ageRanking[1])}` : ""}. Exploratory maximum across ${ageRanking.length} populated bands, not a confirmatory age effect.` : "unavailable because no valid ages are present."}` },
+      { chartId: "chart1", text: `Active cohort: ${filtered.length} records; overall recorded Status=Yes share ${shareText(overall)}. Highest age-band share: ${ageRanking.length ? `${ageRanking[0].band} ${shareText(ageRanking[0])}${ageRanking[1] ? `; next ${ageRanking[1].band} ${shareText(ageRanking[1])}` : ""}. Exploratory maximum across ${ageRanking.length} populated bands, not a confirmatory age effect.` : "unavailable because no valid ages are present."}` },
       { chartId: "chart2", text: `Observed Yes share by gender: Male ${shareText(genderGroups[0])}; Female ${shareText(genderGroups[1])}. Descriptive group summaries.` },
       { chartId: "chart3", text: `Observed Yes share by smoking: Yes ${shareText(smokingGroups[0])}; No ${shareText(smokingGroups[1])}. Unadjusted; no causal interpretation.` },
       { chartId: "chart4", text: `Observed Yes share by exercise: High ${shareText(exerciseGroups[0])}; Medium ${shareText(exerciseGroups[1])}; Low ${shareText(exerciseGroups[2])}.` },
-      { chartId: "chart5", text: `Cholesterol mean ± sample SD by outcome: Yes ${numericText(cholYes)} mg/dL; No ${numericText(cholNo)} mg/dL.` },
+      { chartId: "chart5", text: `Cholesterol mean ± sample SD by recorded status label (raw values; unit undocumented): Yes ${numericText(cholYes)}; No ${numericText(cholNo)}.` },
       { chartId: "chart6", text: `BMI distribution by outcome: Yes ${boxText(bmiYes)}; No ${boxText(bmiNo)}.` },
       { chartId: "chart7", text: `Observed Yes share by recorded family history: Yes ${shareText(familyGroups[0])}; No ${shareText(familyGroups[1])}.` },
-      { chartId: "chart8", text: `Cholesterol mean ± sample SD by gender: Male ${numericText(maleChol)} mg/dL; Female ${numericText(femaleChol)} mg/dL.` }
+      { chartId: "chart8", text: `Cholesterol mean ± sample SD by recorded gender (raw values; unit undocumented): Male ${numericText(maleChol)}; Female ${numericText(femaleChol)}.` }
     ];
   }
 
@@ -1949,7 +1949,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const svg = container.append("svg").attr("width", width).attr("height", height);
     const cholesterolMax = Math.max(...[a.avgChol, b.avgChol].filter(Number.isFinite), 1) * 1.1;
     const rows = [
-      { label: "Observed outcome = Yes (%)", max: 100, a: a.rate, b: b.rate },
+      { label: "Recorded Status=Yes share (%)", max: 100, a: a.rate, b: b.rate },
       { label: "Avg Cholesterol", max: cholesterolMax, a: a.avgChol, b: b.avgChol }
     ];
 
@@ -2047,10 +2047,6 @@ document.addEventListener("DOMContentLoaded", () => {
     const aiQueryInput = document.getElementById("ai-query-input");
     const aiAskBtn = document.getElementById("ai-ask-btn");
     const aiQueryResult = document.getElementById("ai-query-result");
-    const whatIfRange = document.getElementById("whatif-smoking-reduction");
-    const whatIfValue = document.getElementById("whatif-smoking-value");
-    const whatIfRunBtn = document.getElementById("whatif-run-btn");
-    const whatIfResult = document.getElementById("whatif-result");
     const briefGenerateBtn = document.getElementById("brief-generate-btn");
     const briefExportBtn = document.getElementById("brief-export-btn");
     const briefOutput = document.getElementById("brief-output");
@@ -2398,7 +2394,7 @@ document.addEventListener("DOMContentLoaded", () => {
         .filter(d => d.rate != null)
         .sort((a, b) => (b.rate || 0) - (a.rate || 0))[0];
       riskMatrixSummary.textContent = best
-        ? `Highest observed Yes share: age ${best.ageBin}, smoking ${best.smoking}, ${best.rate.toFixed(1)}% (${best.yes}/${best.n}). Exploratory maximum across age × smoking cells; pointwise ranking is not adjusted or causal.`
+        ? `Highest recorded Status=Yes share: age ${best.ageBin}, smoking ${best.smoking}, ${best.rate.toFixed(1)}% (${best.yes}/${best.n}). Exploratory maximum across age × smoking cells; pointwise ranking is not adjusted or causal.`
         : "Matrix rendered but no valid segments found.";
     }
 
@@ -2548,7 +2544,7 @@ document.addEventListener("DOMContentLoaded", () => {
       writeScenarios(list.slice(0, 30));
       refreshScenarioUi();
       if (scenarioSelect) scenarioSelect.value = record.id;
-      scenarioResult.textContent = `Saved '${name}' with records n=${record.cohortSize}, known outcome n=${record.outcomeN}, observed Yes share=${record.diseaseRate.toFixed(1)}%.`;
+      scenarioResult.textContent = `Saved '${name}' with records n=${record.cohortSize}, known status-label n=${record.outcomeN}, recorded Status=Yes share=${record.diseaseRate.toFixed(1)}%.`;
     }
 
     function loadScenario() {
@@ -2725,7 +2721,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const statA = summary(rowsA);
       const statB = summary(rowsB);
       if (!statA.n || !statB.n) {
-        scenarioCompareResult.textContent = `A (${a.name}): known outcome n=${statA.n}; B (${b.name}): known outcome n=${statB.n}. A share comparison is unavailable when either cohort has no known outcomes.`;
+        scenarioCompareResult.textContent = `A (${a.name}): known status-label n=${statA.n}; B (${b.name}): known status-label n=${statB.n}. A share comparison is unavailable when either cohort has no known labels.`;
         return;
       }
       const rowsBSet = new Set(rowsB);
@@ -2778,7 +2774,6 @@ document.addEventListener("DOMContentLoaded", () => {
       const insight2 = (document.getElementById("insight-2") || {}).textContent || "-";
       const insight3 = (document.getElementById("insight-3") || {}).textContent || "-";
       const compareText = (compareSummary || {}).textContent || "-";
-      const whatIfText = (whatIfResult || {}).textContent || "-";
       if (briefOutput && briefOutput.textContent === "No brief generated yet.") {
         generateClinicalBrief();
       }
@@ -2813,20 +2808,20 @@ document.addEventListener("DOMContentLoaded", () => {
         y += bodyLines.length * 14 + 8;
       }
 
-      addSection("Heart Disease Dashboard - Cohort Analysis Report", [
+      addSection("Heart Disease Dashboard - Exploratory Cohort Report", [
         `Timestamp: ${new Date().toLocaleString("en-GB", { hour12: false })}`,
         `Filters: ${formatFilterSnapshot()}`
       ]);
 
       addSection("Cohort Summary", [
-        `Sample size: ${total.toLocaleString("en-US")}`,
-        `Outcome Yes share: ${rate.toFixed(1)}% (${yes.toLocaleString("en-US")} records)`,
-        `Average cholesterol: ${Number.isFinite(avgChol) ? avgChol.toFixed(1) : "-"} mg/dL`
+        `Records in active cohort: ${total.toLocaleString("en-US")}`,
+        `Recorded Status=Yes share: ${rate.toFixed(1)}% (${yes.toLocaleString("en-US")} records)`,
+        `Mean recorded cholesterol value: ${Number.isFinite(avgChol) ? avgChol.toFixed(1) : "-"} (unit undocumented)`,
+        "Data note: Yes/No are undocumented source labels, not verified diagnoses. Results describe this course file only."
       ]);
 
       addSection("Top Insights", [insight1, insight2, insight3]);
       addSection("A/B Compare", compareText);
-      addSection("Smoking scenario", whatIfText);
       addSection("Cohort Brief", briefText);
 
       pdf.save("heart-disease-full-report.pdf");
@@ -2862,13 +2857,13 @@ document.addEventListener("DOMContentLoaded", () => {
           setFilter("age", "all", "Age=all");
         }
         if (/(clear|bo|xoa|remove|reset)\s*(disease|heart)|\ball disease\b/.test(q)) {
-          setFilter("status", "all", "Disease=all");
+          setFilter("status", "all", "Recorded Status=all");
         }
       }
 
       if (/\breset\s*(all|filter)?\b|\bclear\s*all\b|dat\s*lai|mac\s*dinh/.test(q)) {
         setFilter("age", "all", "Age=all");
-        setFilter("status", "all", "Disease=all");
+        setFilter("status", "all", "Status=all");
         setFilter("gender", "all", "Gender=all");
         setFilter("smoking", "all", "Smoking=all");
         actions.push("Reset all filters");
@@ -2894,13 +2889,13 @@ document.addEventListener("DOMContentLoaded", () => {
           setFilter("smoking", "all", "Smoking=all");
         }
 
-        if (/heart\s*disease\s*no|khong\s*benh\s*tim/.test(q)) {
-          setFilter("status", "No", "Disease=No");
-        } else if (/heart\s*disease\s*yes|benh\s*tim|high\s*risk|nguy\s*co\s*cao/.test(q)) {
-          setFilter("status", "Yes", "Disease=Yes");
+        if (/\b(status|outcome)\s*no\b|heart\s*disease\s*no|\bkhong\s*benh\s*tim\b|benh\s*tim\s*no/.test(q)) {
+          setFilter("status", "No", "Recorded Status=No");
+        } else if (/\b(status|outcome)\s*yes\b|heart\s*disease\s*yes|\bco\s*benh\s*tim\b|benh\s*tim\s*yes/.test(q)) {
+          setFilter("status", "Yes", "Recorded Status=Yes");
         }
-        if (/\bdisease\s*all\b|\bheart\s*disease\s*all\b|\bany risk\b/.test(q)) {
-          setFilter("status", "all", "Disease=all");
+        if (/\b(status|outcome)\s*all\b|\bheart\s*disease\s*status\s*all\b/.test(q)) {
+          setFilter("status", "all", "Recorded Status=all");
         }
 
         if (/\bage\s*all\b|\bany age\b/.test(q)) {
@@ -2923,8 +2918,8 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         const outcomeRows = rows.filter(d => ["Yes", "No"].includes(d["Heart Disease Status"]));
         const yes = outcomeRows.filter(d => d["Heart Disease Status"] === "Yes").length;
-        const rateText = outcomeRows.length ? `${(yes / outcomeRows.length * 100).toFixed(1)}% (${yes}/${outcomeRows.length})` : "not available (known outcome n=0)";
-        aiQueryResult.textContent = `I could not map your query to filters. Current cohort: records n=${rows.length}, observed outcome Yes share=${rateText}.`;
+        const rateText = outcomeRows.length ? `${(yes / outcomeRows.length * 100).toFixed(1)}% (${yes}/${outcomeRows.length})` : "not available (known status-label n=0)";
+        aiQueryResult.textContent = `I could not map your query to filters. Current cohort: records n=${rows.length}, recorded Status=Yes share=${rateText}. This is an undocumented source label, not a verified diagnosis.`;
         return;
       }
 
@@ -2937,63 +2932,23 @@ document.addEventListener("DOMContentLoaded", () => {
       }
       const outcomeRows = rows.filter(d => ["Yes", "No"].includes(d["Heart Disease Status"]));
       const yes = outcomeRows.filter(d => d["Heart Disease Status"] === "Yes").length;
-      const rateText = outcomeRows.length ? `${(yes / outcomeRows.length * 100).toFixed(1)}% (${yes}/${outcomeRows.length})` : "not available (known outcome n=0)";
-      aiQueryResult.textContent = `Filters applied: ${actions.join(", ")}. Cohort records n=${rows.length}, observed outcome Yes share=${rateText}. Filters: ${formatFilterSnapshot()}.`;
+      const rateText = outcomeRows.length ? `${(yes / outcomeRows.length * 100).toFixed(1)}% (${yes}/${outcomeRows.length})` : "not available (known status-label n=0)";
+      aiQueryResult.textContent = `Filters applied: ${actions.join(", ")}. Cohort records n=${rows.length}, recorded Status=Yes share=${rateText}. The source label is not a verified diagnosis. Filters: ${formatFilterSnapshot()}.`;
     }
-
-    function runWhatIfScenario() {
-      if (!whatIfResult || !whatIfRange) return;
-      const rows = currentFilteredData;
-      if (!rows.length) {
-        whatIfResult.textContent = "No records in current cohort. Broaden filters first.";
-        return;
-      }
-
-      const reduction = Number(whatIfRange.value) / 100;
-      const eligible = rows.filter(d =>
-        ["Yes", "No"].includes(d["Heart Disease Status"]) &&
-        ["Yes", "No"].includes(normalizeSmoking(d.Smoking))
-      );
-      const smokers = eligible.filter(d => normalizeSmoking(d.Smoking) === "Yes");
-      const nonSmokers = eligible.filter(d => normalizeSmoking(d.Smoking) === "No");
-
-      if (!smokers.length || !nonSmokers.length) {
-        whatIfResult.textContent = "What-if needs both smoking groups in the active cohort.";
-        return;
-      }
-
-      const smokerYes = smokers.filter(d => d["Heart Disease Status"] === "Yes").length;
-      const nonSmokerYes = nonSmokers.filter(d => d["Heart Disease Status"] === "Yes").length;
-      const smokerRate = smokerYes / smokers.length;
-      const nonSmokerRate = nonSmokerYes / nonSmokers.length;
-      const currentYes = eligible.filter(d => d["Heart Disease Status"] === "Yes").length;
-      const currentRate = (currentYes / eligible.length) * 100;
-
-      const shifted = smokers.length * reduction;
-      const expectedYes =
-        nonSmokerYes +
-        (smokers.length - shifted) * smokerRate +
-        shifted * nonSmokerRate;
-      const projectedRate = (expectedYes / eligible.length) * 100;
-      const delta = projectedRate - currentRate;
-
-      whatIfResult.dataset.hasRun = "1";
-      whatIfResult.textContent = `Arithmetic illustration: if ${(reduction * 100).toFixed(0)}% of records in the observed smoker group were assigned the observed non-smoker rate, the share would change from ${currentRate.toFixed(1)}% to ${projectedRate.toFixed(1)}% (${delta.toFixed(1)} pts; eligible records n=${smokers.length + nonSmokers.length}). This is not a forecast or causal intervention estimate.`;
-    }
-
     function generateClinicalBriefText() {
       const rows = currentFilteredData;
       const total = rows.length;
       const outcomeRows = rows.filter(d => ["Yes", "No"].includes(d["Heart Disease Status"]));
       const yes = outcomeRows.filter(d => d["Heart Disease Status"] === "Yes").length;
-      const rateText = outcomeRows.length ? `${(yes / outcomeRows.length * 100).toFixed(1)}% (${yes}/${outcomeRows.length})` : "not available (known outcome n=0)";
+      const rateText = outcomeRows.length ? `${(yes / outcomeRows.length * 100).toFixed(1)}% (${yes}/${outcomeRows.length})` : "not available (known status-label n=0)";
       if (!total) {
         return [
-          "Cohort Brief - Heart Disease Dashboard",
+          "Exploratory Cohort Brief - Heart Disease Dashboard",
           `Timestamp: ${new Date().toLocaleString("en-GB", { hour12: false })}`,
           `Active filters: ${formatFilterSnapshot()}`,
           "Cohort records: 0",
-          "Observed outcome = Yes: not available because no records match the active filters.",
+          "Recorded Status=Yes share: not available because no records match the active filters.",
+          "The Yes/No labels are undocumented source values, not verified diagnoses.",
           "Reset or widen filters before interpreting cohort metrics.",
           "Disclaimer: educational analytics only; not validated for clinical use."
         ].join("\n");
@@ -3009,14 +2964,15 @@ document.addEventListener("DOMContentLoaded", () => {
       const timestamp = new Date().toLocaleString("en-GB", { hour12: false });
 
       return [
-        "Cohort Brief - Heart Disease Dashboard",
+        "Exploratory Cohort Brief - Heart Disease Dashboard",
         `Timestamp: ${timestamp}`,
         `Active filters: ${formatFilterSnapshot()}`,
         `Cohort records: ${total.toLocaleString("en-US")}`,
         `Known outcome records: ${outcomeRows.length.toLocaleString("en-US")}`,
-        `Observed outcome = Yes share: ${rateText}`,
-        `Average cholesterol: ${Number.isFinite(avgChol) ? avgChol.toFixed(1) : "-"} mg/dL as assumed in this project (valid n=${chol.length})`,
-        `Observed outcome share by smoking group: Smoking Yes ${shareFor(smoker)} vs Smoking No ${shareFor(nonSmoker)}`,
+        `Recorded Status=Yes share: ${rateText}`,
+        `Mean recorded cholesterol value: ${Number.isFinite(avgChol) ? avgChol.toFixed(1) : "-"} (unit undocumented; valid n=${chol.length})`,
+        `Recorded Status=Yes share by smoking label: Smoking Yes ${shareFor(smoker)} vs Smoking No ${shareFor(nonSmoker)}`,
+        "The source Yes/No outcome labels are undocumented and are not verified diagnoses.",
         "Interpretation: descriptive within this file only; sampling design and target population are undocumented.",
         "Disclaimer: educational analytics only; not validated for clinical use."
       ].join("\n");
@@ -3075,8 +3031,8 @@ document.addEventListener("DOMContentLoaded", () => {
         : null;
 
       if (compareSummary) {
-        const cholA = Number.isFinite(mA.avgChol) ? `${mA.avgChol.toFixed(1)} mg/dL` : "not available";
-        const cholB = Number.isFinite(mB.avgChol) ? `${mB.avgChol.toFixed(1)} mg/dL` : "not available";
+        const cholA = Number.isFinite(mA.avgChol) ? `${mA.avgChol.toFixed(1)} (unit undocumented)` : "not available";
+        const cholB = Number.isFinite(mB.avgChol) ? `${mB.avgChol.toFixed(1)} (unit undocumented)` : "not available";
         const rateA = mA.outcomeN && ciA
           ? `${mA.yes}/${mA.outcomeN} (${mA.rate.toFixed(1)}%; nominal 95% Wilson CI ${(ciA.low * 100).toFixed(1)}–${(ciA.high * 100).toFixed(1)}%)`
           : "not available (no known outcomes)";
@@ -3090,7 +3046,7 @@ document.addEventListener("DOMContentLoaded", () => {
             ? `Observed difference A − B=${rateDifference >= 0 ? "+" : ""}${rateDifference.toFixed(1)} pp (nominal 95% Newcombe hybrid-score CI ${(rd.low * 100).toFixed(1)} to ${(rd.high * 100).toFixed(1)}; independent-binomial assumption).`
             : `Observed difference A − B=${rateDifference >= 0 ? "+" : ""}${rateDifference.toFixed(1)} pp; no independent-group difference interval shown because cohorts overlap (${fmtInt(overlapCount)} shared outcome records).`;
         }
-        compareSummary.textContent = `A: records n=${mA.total}, known outcome n=${mA.outcomeN}, Yes=${rateA}, mean cholesterol=${cholA} | B: records n=${mB.total}, known outcome n=${mB.outcomeN}, Yes=${rateB}, mean cholesterol=${cholB}. ${differenceText} Descriptive and unadjusted; target population and sampling design are undocumented.`;
+        compareSummary.textContent = `A: records n=${mA.total}, known status-label n=${mA.outcomeN}, Status=Yes=${rateA}, mean raw cholesterol=${cholA} | B: records n=${mB.total}, known status-label n=${mB.outcomeN}, Status=Yes=${rateB}, mean raw cholesterol=${cholB}. ${differenceText} Descriptive and unadjusted; source label definition, target population, and sampling design are undocumented.`;
       }
       renderCompareChart(mA, mB);
     }
@@ -3187,13 +3143,6 @@ document.addEventListener("DOMContentLoaded", () => {
         if (event.key === "Enter") runAiQuery();
       });
     }
-    if (whatIfRange && whatIfValue) {
-      whatIfValue.textContent = `${whatIfRange.value}%`;
-      whatIfRange.addEventListener("input", () => {
-        whatIfValue.textContent = `${whatIfRange.value}%`;
-      });
-    }
-    if (whatIfRunBtn) whatIfRunBtn.addEventListener("click", runWhatIfScenario);
     if (briefGenerateBtn) briefGenerateBtn.addEventListener("click", generateClinicalBrief);
     if (briefExportBtn) briefExportBtn.addEventListener("click", exportClinicalBriefPdf);
     if (aiExplainBtn) aiExplainBtn.addEventListener("click", runAiExplainChart);

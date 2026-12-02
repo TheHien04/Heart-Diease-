@@ -171,8 +171,8 @@ function drawChart() {
 
   // Legend
   const legendData = [
-    { label: "Heart Disease: Yes", color: COLORS.yes },
-    { label: "Heart Disease: No", color: COLORS.no }
+    { label: "Recorded Status: Yes", color: COLORS.yes },
+    { label: "Recorded Status: No", color: COLORS.no }
   ];
 
   svg.selectAll(".legend").remove();
