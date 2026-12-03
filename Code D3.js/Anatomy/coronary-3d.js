@@ -9,6 +9,9 @@ const stageTitle = document.getElementById("artery-stage-title");
 const stageDescription = document.getElementById("artery-stage-description");
 const stageLabel = document.getElementById("artery-step-label");
 const stageButtons = [...document.querySelectorAll("[data-artery-stage]")];
+let renderer;
+let resizeObserver;
+let controls;
 
 const stages = [
   {
@@ -116,6 +119,12 @@ function setStage(index) {
   if (plaque) plaque.visible = index >= 1;
   if (ruptureMark) ruptureMark.visible = index >= 2;
   if (clot) clot.visible = index >= 3;
+  const plaqueFallback = document.getElementById("artery-fallback-plaque");
+  const ruptureFallback = document.getElementById("artery-fallback-rupture");
+  const clotFallback = document.getElementById("artery-fallback-clot");
+  if (plaqueFallback) plaqueFallback.style.display = index >= 1 ? "block" : "none";
+  if (ruptureFallback) ruptureFallback.style.display = index >= 2 ? "block" : "none";
+  if (clotFallback) clotFallback.style.display = index >= 3 ? "block" : "none";
   renderScene();
 }
 
@@ -126,8 +135,9 @@ let renderScene = () => {};
 
 function initialize() {
   try {
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "low-power" });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "low-power" });
+    const mobileViewport = window.matchMedia("(max-width: 680px)");
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobileViewport.matches ? 1.1 : 1.5));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.08;
@@ -171,7 +181,7 @@ function initialize() {
     artery.add(plaque, ruptureMark, clot);
     scene.add(artery);
 
-    const controls = new OrbitControls(camera, canvas);
+    controls = new OrbitControls(camera, canvas);
     controls.enableDamping = false;
     controls.enablePan = false;
     controls.minDistance = 2.8;
@@ -204,26 +214,53 @@ function initialize() {
     const resize = () => {
       const { width, height } = shell.getBoundingClientRect();
       if (!width || !height) return;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobileViewport.matches ? 1.1 : 1.5));
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
       renderScene();
     };
-    const resizeObserver = new ResizeObserver(resize);
+    resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(shell);
     controls.addEventListener("change", renderScene);
     resize();
 
     stageButtons.forEach((button) => button.addEventListener("click", () => setStage(Number(button.dataset.arteryStage))));
     setStage(0);
+    shell.classList.remove("has-error");
+    shell.classList.add("is-ready");
     status.classList.add("is-ready");
     status.setAttribute("aria-hidden", "true");
     renderScene();
+    canvas.addEventListener("webglcontextlost", (event) => {
+      event.preventDefault();
+      showError("The 3D graphics context was lost. The 2D cross-section and stage notes remain available.");
+    });
   } catch (error) {
-    status.classList.add("is-error");
-    statusText.textContent = `${error instanceof Error ? error.message : "The illustrative 3D model could not start."} The written stage guide remains available below.`;
-    status.setAttribute("role", "alert");
+    showError(error instanceof Error ? error.message : "The illustrative 3D model could not start.");
   }
 }
+
+function showError(message) {
+  shell.classList.add("has-error");
+  shell.classList.remove("is-ready");
+  status.classList.remove("is-ready");
+  status.classList.add("is-error");
+  statusText.textContent = `${message} A 2D cross-section is shown; use the stage buttons and notes below.`;
+  status.setAttribute("role", "alert");
+  status.removeAttribute("aria-hidden");
+  stageButtons.forEach((button) => { button.disabled = false; });
+  renderScene = () => {};
+  if (renderer) renderer.setAnimationLoop(null);
+}
+
+window.addEventListener("pagehide", () => {
+  if (renderer) {
+    renderer.setAnimationLoop(null);
+    renderer.dispose();
+  }
+  if (controls) controls.dispose();
+  if (resizeObserver) resizeObserver.disconnect();
+}, { once: true });
 
 initialize();

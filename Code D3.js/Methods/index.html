@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#102f3a" />
+  <meta name="description" content="Methods, data-quality profile, field definitions, and interpretation limits for the Heart Disease Data Analytics course project." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="methods.css" />
+  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.2/dist/d3.min.js" integrity="sha384-LxfWGZyh6PaLjBRPf7NWiEYs9Mn0UQ6ZmqbLLZhxlOBBNWF2a2K0Pfc5efkrNnhQ" crossorigin="anonymous" defer></script>
+  <script src="methods.js" defer></script>
+  <title>Methods &amp; Data | Heart Disease Data Analytics</title>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to methods and data</a>
+  <header class="site-header">
+    <a class="brand" href="../Dashboard/dashboard.html" aria-label="Return to the Heart Disease dashboard">
+      <span class="brand-mark" aria-hidden="true">♥</span>
+      <span>Heart Disease <span class="brand-light">/ Methods &amp; Data</span></span>
+    </a>
+    <nav class="header-links" aria-label="Project pages">
+      <a href="../Dashboard/dashboard.html">Dashboard</a>
+      <a href="../Health%20Guide/index.html">Health guide</a>
+      <a href="../Anatomy/index.html">3D anatomy</a>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <section class="hero" aria-labelledby="page-title">
+      <div>
+        <p class="eyebrow"><span aria-hidden="true"></span> REPRODUCIBILITY · DATA QUALITY · INTERPRETATION</p>
+        <h1 id="page-title">Show the work behind the charts.</h1>
+        <p class="hero-copy">A transparent account of the course file, preprocessing choices, chart denominators, uncertainty summaries, and what this analysis can and cannot establish.</p>
+      </div>
+      <aside class="scope-card" role="note">
+        <span class="scope-icon" aria-hidden="true">i</span>
+        <div><strong>Descriptive course analysis</strong><p>The recorded Yes/No field has no verified clinical case definition. Results describe this file only.</p></div>
+      </aside>
+    </section>
+
+    <nav class="section-nav" aria-label="Methods sections">
+      <a href="#profile">File profile</a>
+      <a href="#processing">Processing</a>
+      <a href="#statistics">Chart methods</a>
+      <a href="#provenance">Provenance &amp; limits</a>
+    </nav>
+
+    <section class="profile-section" id="profile" aria-labelledby="profile-title">
+      <div class="section-heading">
+        <div><p class="section-index">01 / THE FILE USED BY THE DASHBOARD</p><h2 id="profile-title">Dataset profile</h2></div>
+        <p class="section-intro">The values below are calculated from the dashboard input file when this page loads.</p>
+      </div>
+      <div class="metric-grid" aria-live="polite">
+        <article class="metric-card"><span>Records</span><strong id="profile-records">Loading…</strong><small>Rows in the course CSV</small></article>
+        <article class="metric-card"><span>Fields</span><strong id="profile-fields">Loading…</strong><small>Predictors and recorded label</small></article>
+        <article class="metric-card"><span>Recorded label = Yes</span><strong id="profile-outcome">Loading…</strong><small>File share; not population prevalence</small></article>
+        <article class="metric-card"><span>Blank predictor cells</span><strong id="profile-missing">Loading…</strong><small>Not imputed</small></article>
+      </div>
+      <div class="profile-grid">
+        <article class="panel profile-table-panel">
+          <div class="panel-heading"><div><p class="section-index">FIELD-LEVEL COMPLETENESS</p><h3>Missing values by field</h3></div><span id="profile-status" class="status-pill">Loading file</span></div>
+          <p class="panel-copy">Blank values are reported as supplied. The denominator is the full row count for every field.</p>
+          <div class="table-wrap" id="missing-table-wrap"><p class="loading-copy">Reading the dashboard CSV…</p></div>
+        </article>
+        <article class="panel fingerprint-panel">
+          <p class="section-index">INPUT FILE</p>
+          <h3>Reproducible source snapshot</h3>
+          <dl class="file-meta">
+            <div><dt>Dashboard input</dt><dd><code>Dataset &amp; Preprocessing/project_heart_disease.csv</code></dd></div>
+          <div><dt>Duplicate-row audit</dt><dd id="profile-duplicates">Loading…</dd></div>
+            <div><dt>SHA-256</dt><dd id="profile-sha" class="hash-value">Calculating…</dd></div>
+          </dl>
+          <p class="panel-copy">The hash fingerprints the exact local file bytes. It does not authenticate the original source or grant reuse rights.</p>
+          <button id="copy-hash" class="quiet-button" type="button" disabled>Copy file hash</button>
+          <span id="copy-hash-status" class="sr-only" role="status" aria-live="polite"></span>
+        </article>
+      </div>
+    </section>
+
+    <section class="content-section" id="processing" aria-labelledby="processing-title">
+      <div class="section-heading"><div><p class="section-index">02 / PREPROCESSING DECISIONS</p><h2 id="processing-title">What happens to the records</h2></div></div>
+      <div class="process-grid">
+        <article class="process-step"><span>01</span><h3>Load the supplied CSV</h3><p>The dashboard reads the course-provided file from the repository. It contains 10 predictor fields and one Yes/No field named <code>Heart Disease Status</code>.</p></article>
+        <article class="process-step"><span>02</span><h3>Preserve rows and blanks</h3><p>Whitespace is trimmed for summaries. Blank predictor values are not imputed; a chart excludes a row only when the variable it needs is missing or invalid.</p></article>
+        <article class="process-step"><span>03</span><h3>Use chart-specific denominators</h3><p>Each view reports counts or shares from records with valid values for the fields in that view. The same row can be available to one chart and absent from another.</p></article>
+        <article class="process-step"><span>04</span><h3>Describe, do not predict</h3><p>The project summarizes observed groups. It does not fit a diagnostic model, estimate personal risk, identify causal effects, or simulate an intervention.</p></article>
+      </div>
+      <div class="callout"><strong>Duplicate handling:</strong> matching row signatures are counted after trimming surrounding whitespace. Rows are retained because the file has no documented record identifier or duplicate-resolution rule.</div>
+    </section>
+
+    <section class="content-section" id="statistics" aria-labelledby="statistics-title">
+      <div class="section-heading"><div><p class="section-index">03 / HOW TO READ THE VIEWS</p><h2 id="statistics-title">Chart and uncertainty methods</h2></div></div>
+      <div class="method-grid">
+        <article class="panel method-card"><span class="method-number">A</span><h3>Counts and within-group shares</h3><p>Count charts show records with the required fields. Where a share is shown, it is the number marked <code>Yes</code> divided by the valid records in that group with a known outcome label.</p></article>
+        <article class="panel method-card"><span class="method-number">B</span><h3>Proportion intervals</h3><p>Group outcome shares use nominal, pointwise 95% Wilson intervals. These are unadjusted summaries under independent-binomial assumptions; the source sampling design and record independence are undocumented.</p></article>
+        <article class="panel method-card"><span class="method-number">C</span><h3>Difference intervals</h3><p>Where eligible, group differences use a Newcombe hybrid-score interval. The dashboard suppresses an independent-group difference interval when the compared saved cohorts overlap.</p></article>
+        <article class="panel method-card"><span class="method-number">D</span><h3>Numeric distributions</h3><p>Means, sample standard deviations, quartiles, and histogram bins summarize the values recorded in the file. Units and measurement protocols are not assigned when the source does not document them.</p></article>
+        <article class="panel method-card"><span class="method-number">E</span><h3>Multiplicity and exploration</h3><p>Intervals are pointwise and are not adjusted for inspecting multiple groups or charts. Findings are exploratory; the project has no prespecified confirmatory analysis plan.</p></article>
+        <article class="panel method-card"><span class="method-number">F</span><h3>Interactive filters</h3><p>Age, gender, and smoking selections define the active descriptive cohort. A chart click applies the same filter to the other views; reset returns all three filters to “All”.</p></article>
+      </div>
+      <div class="callout callout-coral"><strong>Interpret the outcome carefully:</strong> “Status = Yes” means the source row contains the label <code>Yes</code>. It is not verified as a diagnosis, an incident case, or a heart-failure outcome.</div>
+    </section>
+
+    <section class="content-section provenance-section" id="provenance" aria-labelledby="provenance-title">
+      <div class="section-heading"><div><p class="section-index">04 / EVIDENCE BOUNDARIES</p><h2 id="provenance-title">Provenance, units, and intended use</h2></div></div>
+      <div class="provenance-grid">
+        <article class="panel provenance-card"><span class="provenance-mark">01</span><h3>Source identity is provisional</h3><p>The repository records a probable upstream match to the <a href="https://www.kaggle.com/datasets/oktayrdeki/heart-disease" target="_blank" rel="noopener noreferrer">Kaggle “Heart Disease” listing</a> based on shared columns and missing counts. Row-level identity has not been verified against an original snapshot.</p></article>
+        <article class="panel provenance-card"><span class="provenance-mark">02</span><h3>Original study details are unknown</h3><p>Population, collection dates, sites, sampling frame, record unit, outcome definition, and measurement procedures are not established in the project files.</p></article>
+        <article class="panel provenance-card"><span class="provenance-mark">03</span><h3>Units and reuse rights need verification</h3><p>Field headers do not document units. The source listing’s license and redistribution terms remain unverified; confirm them before reusing or redistributing the data.</p></article>
+      </div>
+      <div class="closing-row">
+        <p>This is an educational dashboard for descriptive exploration. It is not a clinical decision-support tool and has not been validated for healthcare use.</p>
+        <a class="primary-link" href="../Dashboard/dashboard.html">Return to the dashboard <span aria-hidden="true">↗</span></a>
+      </div>
+      <details class="technical-details">
+        <summary>View the machine-readable data-quality contract</summary>
+        <p>The contract and quality profile are maintained in the repository and can be reviewed alongside the preprocessing scripts.</p>
+        <a href="../../contracts/heart_disease_data_contract.json">Data contract ↗</a>
+        <a href="../../contracts/heart_disease_data_quality.json">Quality profile ↗</a>
+      </details>
+    </section>
+  </main>
+  <footer class="page-footer"><span>Heart Disease Data Analytics · course project</span><span>Descriptive use · source limitations apply</span></footer>
+</body>
+</html>

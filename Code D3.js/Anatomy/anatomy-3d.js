@@ -34,6 +34,10 @@ let camera;
 let controls;
 let model;
 let modelRadius = 1;
+let scene;
+let resizeObserver;
+let visibilityObserver;
+let visibleInViewport = true;
 let selectedId = null;
 const hiddenIds = new Set();
 const meshesById = new Map();
@@ -136,6 +140,27 @@ function selectStructure(id) {
   updateSelectionUI();
 }
 
+function focusStructureFromFlow(id) {
+  const structure = structures.find((item) => item.id === id);
+  if (!structure) return;
+  if (hiddenIds.has(id)) {
+    hiddenIds.delete(id);
+    (meshesById.get(id) || []).forEach((mesh) => { mesh.visible = true; });
+  }
+  selectedId = id;
+  updateSelectionUI();
+  const focusStatus = document.getElementById("flow-focus-status");
+  if (focusStatus) {
+    focusStatus.textContent = viewer.classList.contains("viewer-ready")
+      ? `${structure.name} highlighted in the 3D model.`
+      : `${structure.name} selected. The highlight will appear if the 3D model finishes loading.`;
+  }
+  const selectButton = document.querySelector(`.structure-select[data-structure-id="${id}"]`);
+  selectButton?.scrollIntoView({ block: "nearest", behavior: reducedMotion.matches ? "auto" : "smooth" });
+}
+
+window.addEventListener("anatomy:focus-structure", (event) => focusStructureFromFlow(event.detail?.id));
+
 function toggleStructureVisibility(id) {
   if (hiddenIds.has(id)) hiddenIds.delete(id);
   else hiddenIds.add(id);
@@ -187,12 +212,28 @@ function toggleChamberView() {
 }
 
 function showError(message) {
+  if (renderer) renderer.setAnimationLoop(null);
   statusBox.classList.remove("is-ready");
   statusBox.classList.add("is-error");
   statusText.textContent = `${message} Use the structure list and blood-flow guide below while the 3D viewer is unavailable.`;
   statusBox.setAttribute("role", "alert");
   statusBox.removeAttribute("aria-hidden");
   viewer.classList.add("viewer-unavailable");
+  document.querySelectorAll(".view-button, #chamber-view, #zoom-in, #zoom-out, #reset-model").forEach((button) => {
+    button.disabled = true;
+  });
+}
+
+function toggleAnimation() {
+  if (!renderer) return;
+  if (!visibleInViewport || document.hidden || viewer.classList.contains("viewer-unavailable")) {
+    renderer.setAnimationLoop(null);
+    return;
+  }
+  renderer.setAnimationLoop(() => {
+    controls.update();
+    renderer.render(scene, camera);
+  });
 }
 
 function onCanvasPointerDown(event) {
@@ -239,13 +280,14 @@ function enableKeyboardControls() {
 function initialize3D() {
   try {
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: "high-performance" });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    const mobileViewport = window.matchMedia("(max-width: 760px)");
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobileViewport.matches ? 1.15 : 1.5));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.15;
     renderer.setClearColor("#edf4f3", 1);
 
-    const scene = new THREE.Scene();
+    scene = new THREE.Scene();
     scene.background = new THREE.Color("#edf4f3");
     camera = new THREE.PerspectiveCamera(32, 1, 0.01, 100);
     camera.position.set(0, 0, 3.2);
@@ -275,13 +317,25 @@ function initialize3D() {
     const resize = () => {
       const { width, height } = viewer.getBoundingClientRect();
       if (!width || !height) return;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobileViewport.matches ? 1.15 : 1.5));
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
+      if (model && visibleInViewport && !document.hidden) renderer.render(scene, camera);
     };
-    const resizeObserver = new ResizeObserver(resize);
+    resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(viewer);
     resize();
+    visibilityObserver = new IntersectionObserver(([entry]) => {
+      visibleInViewport = entry.isIntersecting;
+      toggleAnimation();
+    }, { threshold: 0.02 });
+    visibilityObserver.observe(viewer);
+    document.addEventListener("visibilitychange", toggleAnimation);
+    canvas.addEventListener("webglcontextlost", (event) => {
+      event.preventDefault();
+      showError("The 3D graphics context was lost. The 2D illustration and anatomy notes remain available.");
+    });
 
     async function loadModel() {
       try {
@@ -332,6 +386,12 @@ function initialize3D() {
         statusText.textContent = "3D model ready. Drag to rotate or choose a structure.";
         statusBox.classList.add("is-ready");
         statusBox.setAttribute("aria-hidden", "true");
+        viewer.classList.remove("viewer-unavailable");
+        viewer.classList.add("viewer-ready");
+        document.querySelectorAll(".view-button, #chamber-view, #zoom-in, #zoom-out, #reset-model").forEach((button) => {
+          button.disabled = false;
+        });
+        toggleAnimation();
       } catch (error) {
         const reason = error instanceof Error ? error.message : "The 3D model could not be loaded.";
         showError(reason);
@@ -348,14 +408,23 @@ function initialize3D() {
     chamberViewButton.addEventListener("click", toggleChamberView);
     reducedMotion.addEventListener("change", () => { controls.enableDamping = !reducedMotion.matches; });
 
-    renderer.setAnimationLoop(() => {
-      controls.update();
-      renderer.render(scene, camera);
-    });
+    toggleAnimation();
   } catch (error) {
     showError(error instanceof Error ? error.message : "WebGL could not start.");
   }
 }
 
+window.addEventListener("pagehide", () => {
+  if (renderer) {
+    renderer.setAnimationLoop(null);
+    renderer.dispose();
+  }
+  if (controls) controls.dispose();
+  if (resizeObserver) resizeObserver.disconnect();
+  if (visibilityObserver) visibilityObserver.disconnect();
+  document.removeEventListener("visibilitychange", toggleAnimation);
+}, { once: true });
+
 renderStructureList();
+if (window.pendingHeartFlowStructure) focusStructureFromFlow(window.pendingHeartFlowStructure);
 initialize3D();

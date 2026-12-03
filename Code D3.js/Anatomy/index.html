@@ -26,7 +26,11 @@
       <span class="brand-mark" aria-hidden="true">♥</span>
       <span>Heart Disease <span class="brand-light">/ Anatomy</span></span>
     </a>
-    <a class="back-link" href="../Dashboard/dashboard.html"><span aria-hidden="true">←</span> Back to data dashboard</a>
+    <nav class="header-actions" aria-label="Related project pages">
+      <a class="anatomy-guide-link" href="../Methods/index.html">Methods &amp; data</a>
+      <a class="anatomy-guide-link" href="../Health%20Guide/index.html">Heart health guide</a>
+      <a class="back-link" href="../Dashboard/dashboard.html"><span aria-hidden="true">←</span> Back to data dashboard</a>
+    </nav>
   </header>
 
   <main id="main-content">
@@ -36,10 +40,18 @@
         <h1 id="page-title">A closer look at the heart.</h1>
         <p class="hero-description">Explore selected heart structures in 3D, follow blood through the heart, then inspect simplified coronary artery and ECG learning models.</p>
       </div>
-      <div class="scope-pill"><span aria-hidden="true">◎</span> Education only · not a clinical tool</div>
+      <div class="scope-pill"><span aria-hidden="true">◎</span> Learning only · no diagnosis or treatment</div>
     </section>
 
-    <section class="explorer-grid" aria-label="Interactive heart model and anatomy notes">
+    <nav class="section-nav" aria-label="Anatomy page sections">
+      <a class="section-nav-link is-active" href="#heart-model" aria-current="location"><span>01</span> Heart model</a>
+      <a class="section-nav-link" href="#blood-flow"><span>02</span> Blood flow</a>
+      <a class="section-nav-link" href="#flow-check"><span>03</span> Flow check</a>
+      <a class="section-nav-link" href="#plaque-model"><span>04</span> Plaque model</a>
+      <a class="section-nav-link" href="#ecg-model"><span>05</span> ECG lesson</a>
+    </nav>
+
+    <section class="explorer-grid" id="heart-model" aria-label="Interactive heart model and anatomy notes">
       <article class="panel model-panel">
         <div class="panel-heading">
           <div>
@@ -50,6 +62,15 @@
         </div>
         <div class="viewer-shell">
           <div id="heart-viewer" class="heart-viewer" role="group" aria-label="Interactive 3D heart anatomy model">
+            <svg class="heart-fallback" viewBox="0 0 380 310" role="img" aria-labelledby="heart-fallback-title heart-fallback-desc">
+              <title id="heart-fallback-title">Simplified heart illustration</title>
+              <desc id="heart-fallback-desc">A two-dimensional educational illustration used when the interactive 3D model is unavailable. It is schematic and not to scale.</desc>
+              <path d="M187 257C158 229 88 181 82 128c-5-47 32-76 68-60 17 8 28 22 37 40 14-34 46-53 77-39 42 19 39 69 13 109-25 38-62 65-90 79Z" fill="#df806e" stroke="#bd6358" stroke-width="4"/>
+              <path d="M188 108c-6-38 3-68 29-84 18-11 42-7 58 8M153 111c-22-22-45-33-67-30" fill="none" stroke="#c37f6a" stroke-width="19" stroke-linecap="round"/>
+              <path d="M179 113c-8-25-7-52 6-75M207 106c13-22 35-31 55-25" fill="none" stroke="#789aab" stroke-width="13" stroke-linecap="round"/>
+              <path d="M111 165c31 5 51 19 71 44m85-97c-20 31-39 48-66 66m-30-4c-4 26 4 51 16 77" fill="none" stroke="#efc39a" stroke-width="6" stroke-linecap="round"/>
+              <text x="190" y="294" text-anchor="middle" fill="#5e7880" font-size="13" font-family="Arial">2D fallback · simplified, not to scale</text>
+            </svg>
             <canvas id="heart-canvas" tabindex="0" aria-label="3D heart model. Drag or use arrow keys to rotate; scroll or use plus and minus to zoom."></canvas>
             <div id="model-status" class="model-status" role="status" aria-live="polite">
               <span class="loading-orbit" aria-hidden="true"></span>
@@ -103,10 +124,10 @@
       </aside>
     </section>
 
-    <section class="panel flow-panel" aria-labelledby="flow-title">
+    <section class="panel flow-panel" id="blood-flow" aria-labelledby="flow-title">
       <div class="flow-heading">
         <div>
-          <p class="section-index">03 / FOLLOW ONE CYCLE</p>
+          <p class="section-index">02 / FOLLOW ONE CYCLE</p>
           <h2 id="flow-title">The route blood takes</h2>
           <p class="panel-intro">Select a stage to trace one continuous loop: body → heart → lungs → heart → body.</p>
         </div>
@@ -122,8 +143,8 @@
           <title id="flow-map-title">Simplified route of blood through the heart and lungs</title>
           <desc id="flow-map-desc">Blood returns from the body to the right atrium, passes through the right ventricle to the lungs, returns to the left atrium, passes through the left ventricle, and leaves through the aorta to the body.</desc>
           <defs>
-            <marker id="arrow-poor" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#287a82" /></marker>
-            <marker id="arrow-rich" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#df725d" /></marker>
+            <marker id="arrow-poor" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="var(--oxygen-low)" /></marker>
+            <marker id="arrow-rich" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="var(--oxygen-high)" /></marker>
           </defs>
           <path class="route-line poor" data-stage="1" d="M164 127 H233" marker-end="url(#arrow-poor)" />
           <path class="route-line poor" data-stage="2" d="M395 127 H470" marker-end="url(#arrow-poor)" />
@@ -151,14 +172,43 @@
 
       <div class="flow-readout" aria-live="polite" aria-atomic="true">
         <div class="readout-step" id="readout-step">STAGE 01</div>
-        <div><h3 id="readout-title">Returning from the body</h3><p id="readout-description">Blood with lower oxygen content returns through the superior and inferior venae cavae and enters the right atrium.</p></div>
+        <div><h3 id="readout-title">Returning from the body</h3><p id="readout-description">Blood with lower oxygen content returns through the superior and inferior venae cavae and enters the right atrium.</p><div class="flow-focus-row"><button id="flow-focus-button" class="flow-focus-button" type="button">Highlight in 3D: Superior vena cava</button><span id="flow-focus-note" class="flow-focus-note">The model omits the inferior vena cava; this highlights the included upper-body return vessel.</span></div><span id="flow-focus-status" class="flow-focus-status" role="status" aria-live="polite"></span></div>
         <div class="oxygen-key"><span class="key-item"><i class="key-dot poor-dot"></i>Lower O₂</span><span class="key-item"><i class="key-dot rich-dot"></i>Higher O₂</span></div>
       </div>
       <p class="diagram-note">Schematic route, not to scale. The colors encode relative oxygen content for teaching; blood is red in both states. “Artery” and “vein” describe direction of flow relative to the heart, not oxygen content.</p>
     </section>
 
+    <section class="panel flow-quiz-panel" id="flow-check" aria-labelledby="flow-quiz-title">
+      <div class="flow-quiz-heading">
+        <div>
+          <p class="section-index">03 / CHECK THE ROUTE</p>
+          <h2 id="flow-quiz-title">Can you follow the flow?</h2>
+          <p class="panel-intro">Five short questions revisit the normal blood-flow sequence. Each answer includes a brief explanation and a link back to its diagram stage.</p>
+        </div>
+        <span class="quiz-badge"><span aria-hidden="true">✓</span> Ungraded learning check</span>
+      </div>
+      <div id="flow-quiz" class="flow-quiz">
+        <div class="quiz-progress-row">
+          <span id="quiz-progress-label" class="quiz-progress-label">Question 1 of 5</span>
+          <span id="quiz-score-label" class="quiz-score-label">No score saved</span>
+        </div>
+        <div class="quiz-progress-track" role="progressbar" aria-label="Learning check progress" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0"><span id="quiz-progress-bar"></span></div>
+        <fieldset class="quiz-fieldset">
+          <legend id="quiz-question">Loading question…</legend>
+          <div id="quiz-options" class="quiz-options"></div>
+        </fieldset>
+        <div id="quiz-feedback" class="quiz-feedback" role="status" aria-live="polite" aria-atomic="true" hidden></div>
+        <div class="quiz-actions">
+          <button id="quiz-previous" class="quiz-secondary-button" type="button">Previous</button>
+          <button id="quiz-review-stage" class="quiz-secondary-button" type="button" hidden>Review this flow step</button>
+          <button id="quiz-next" class="quiz-primary-button" type="button" disabled>Next question</button>
+        </div>
+        <p class="quiz-scope-note">Normal-flow anatomy only. This ungraded activity is not a clinical assessment and does not use the course dataset.</p>
+      </div>
+    </section>
+
     <section class="health-studio-grid" aria-label="Interactive heart disease learning visuals">
-      <article class="panel studio-panel artery-panel" aria-labelledby="artery-title">
+      <article class="panel studio-panel artery-panel" id="plaque-model" aria-labelledby="artery-title">
         <div class="panel-heading">
           <div>
             <p class="section-index">04 / CORONARY ARTERY EXPLORER</p>
@@ -168,6 +218,17 @@
         </div>
         <p class="panel-intro">Step through a conceptual artery cross-section. The shapes explain a sequence; they do not estimate a real person’s blockage.</p>
         <div class="artery-viewer-shell">
+          <svg class="artery-fallback" viewBox="0 0 420 300" role="img" aria-labelledby="artery-fallback-title artery-fallback-desc">
+            <title id="artery-fallback-title">Schematic artery cross-section fallback</title>
+            <desc id="artery-fallback-desc">A two-dimensional cross-section shows the artery wall and open lumen. The stage buttons below update the teaching description and conceptual overlay.</desc>
+            <circle cx="210" cy="137" r="102" fill="#a95754" stroke="#824844" stroke-width="3" />
+            <circle cx="210" cy="137" r="82" fill="#d78674" stroke="#b9695e" stroke-width="3" />
+            <circle cx="210" cy="137" r="56" fill="#743b45" stroke="#fff7f2" stroke-width="3" />
+            <path id="artery-fallback-plaque" d="M210 55 A82 82 0 0 1 281 96 Q252 110 210 103 Q190 103 178 83Z" fill="#d7a365" stroke="#9b6a3d" stroke-width="3" style="display:none" />
+            <path id="artery-fallback-rupture" d="M250 66 266 83 251 91 270 105" fill="none" stroke="#fff4db" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" style="display:none" />
+            <path id="artery-fallback-clot" d="M193 104 Q211 87 229 104 L235 129 Q214 140 190 127Z" fill="#a53e45" stroke="#722f39" stroke-width="3" style="display:none" />
+            <text x="210" y="275" text-anchor="middle" fill="#5e7880" font-size="13" font-family="Arial">2D fallback · schematic, not to scale</text>
+          </svg>
           <canvas id="artery-canvas" tabindex="0" role="img" aria-label="Illustrative 3D coronary artery cross-section. Drag or use arrow keys to rotate; scroll or use plus and minus to zoom. Use stage buttons to inspect plaque progression."></canvas>
           <div id="artery-status" class="model-status" role="status" aria-live="polite">
             <span class="loading-orbit" aria-hidden="true"></span>
@@ -190,7 +251,7 @@
         <p class="source-note">Sequence adapted from the <a href="https://cpr.heart.org/en/-/media/Files/Health-Topics/Answers-by-Heart/What-Are-Heart-Disease-and-Stroke.pdf" target="_blank" rel="noopener noreferrer">American Heart Association’s educational explanation of plaque and clot formation</a>.</p>
       </article>
 
-      <article class="panel studio-panel ecg-panel" aria-labelledby="ecg-title">
+      <article class="panel studio-panel ecg-panel" id="ecg-model" aria-labelledby="ecg-title">
         <div class="panel-heading">
           <div>
             <p class="section-index">05 / ELECTRICAL SIGNAL</p>
@@ -247,6 +308,7 @@
     </footer>
   </main>
   <script src="anatomy.js"></script>
+  <script src="flow-quiz.js"></script>
   <script src="ecg.js"></script>
   <script type="module" src="anatomy-3d.js"></script>
   <script type="module" src="coronary-3d.js"></script>

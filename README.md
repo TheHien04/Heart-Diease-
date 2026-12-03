@@ -19,7 +19,7 @@ This project presents an interactive D3.js dashboard for exploratory description
 ### Project Snapshot
 - **Objective:** Build an interactive visual analytics system for descriptive exploration of a course dataset.
 - **Methodology:** Design Thinking-informed interface prototyping + descriptive EDA + interactive D3.js visualization. No formal user research or clinical validation is claimed.
-- **Deliverables:** 8 domain dashboards, integrated overview dashboard, QA scripts, and CI smoke workflow.
+- **Deliverables:** Integrated D3.js dashboard with 8 domains, a separate anatomy companion, a source-linked heart-health learning guide, a live Methods & Data profile, QA scripts, and CI smoke workflow.
 - **Primary users:** Students, instructors, and analysts reviewing descriptive data patterns.
 
 ### Methodology (Research Format)
@@ -176,20 +176,20 @@ The evidence log distinguishes observed project artifacts from assumptions and f
 ---
 ## 7. Dashboard Experience Overview
 
-The screenshots below were captured from the running local dashboard on 2 December 2026 after the source-label and unit-language updates. They show the current `Fresh Clinic` light theme at a wide desktop viewport; each image is a viewport capture, not a full-page image.
+Figures 1-5 are viewport captures of the local project in the `Fresh Clinic` light theme, captured on 4 December 2026. Figure 6 is an original vector overview of the learning guide layout, not a screenshot. A separate 390 × 844 px mobile viewport capture is available as [`dashboard-mobile-vertical-light.png`](Report/figures/dashboard-mobile-vertical-light.png).
 
 ### 7.1 Integrated dashboard — current build
 
 <figure>
   <img src="Report/figures/dashboard-overview-current.png" alt="Current Heart Disease Dashboard overview showing filters, cohort KPIs, descriptive insights, the dataset boundary note, age-group record counts, and gender-specific recorded Status=Yes shares with intervals" width="100%" />
-  <figcaption><strong>Figure 1.</strong> Integrated overview with all filters set to All. The KPI and chart labels refer to recorded source values; the dataset note states that Yes/No are undocumented labels, not verified diagnoses.</figcaption>
+  <figcaption><strong>Figure 1.</strong> Integrated overview with all filters set to All. Coral marks recorded Status=Yes and teal marks recorded Status=No. The dataset note states that these are undocumented source labels, not verified diagnoses.</figcaption>
 </figure>
 
 ### 7.2 Domain 8 chart — current build
 
 <figure>
   <img src="Report/figures/domain8-current-screenshot.png" alt="Current Domain 8 cholesterol-value distribution by recorded gender, with number of records on the y-axis and an explicit note that the physical unit is undocumented" width="100%" />
-  <figcaption><strong>Figure 2.</strong> Domain 8 uses 9,951 records with valid gender and cholesterol values. The x-axis reports recorded cholesterol values without assigning a physical unit; the y-axis counts records.</figcaption>
+  <figcaption><strong>Figure 2.</strong> Domain 8 uses 9,951 records with valid gender and cholesterol values. Teal and coral distinguish the recorded gender categories; the x-axis reports cholesterol values without assigning a physical unit, and the y-axis counts records.</figcaption>
 </figure>
 
 ### 7.3 Dashboard and Website Functions (Purpose + Example)
@@ -199,12 +199,16 @@ The table below summarizes the core functions in a reviewer-friendly format: wha
 | Function | What It Does | Practical Example |
 |---|---|---|
 | Global Filter Bar | Filters records by age group, gender, and smoking status across the overview charts. | A reader selects `Age: 56-64` and `Smoking: Yes` to inspect the corresponding record counts and recorded Status=Yes share. |
+| Linked Chart Selection | Age, gender, and smoking marks can be selected by pointer or keyboard to update all dashboard views; selecting the same mark again clears that filter. | A reader selects a gender mark, then checks how the active cohort appears in the age, smoking, and numeric distribution charts. |
+| Chart Reading Notes | Each overview chart states its visual encoding and the main interpretive limit directly below the plot. | A reader sees that stacked counts show group size, while rate plots show the within-group Yes share and pointwise interval. |
+| Print / Save as PDF | Opens a landscape print layout that keeps the active cohort label and chart notes while removing interactive controls. | A presenter prints the filtered dashboard to a clean PDF without the sidebar or filter widgets. |
 | KPI Summary Cards | Shows active-cohort record counts, the recorded Status=Yes share, and selected measurements; cholesterol is shown without an assumed unit. | After changing filters, the reader can inspect updated denominators and file-level recorded-label shares. |
 | Domain 1-8 Pages | Breaks analysis into focused topics (age, gender, smoking, exercise, BMI, cholesterol, family history, distributions). | An instructor compares the age counts with the smoking-group outcome shares. |
-| Heart Anatomy Companion | Opens a separate educational page with a 3D heart reference model, six-step blood-flow schematic, illustrative coronary plaque sequence, and synthetic ECG trace. | A reader explores anatomy concepts and waveform labels; the page is separate from the course outcome data and is not a clinical tool. |
+| Heart Anatomy Companion | Opens a separate educational page with a 3D heart reference model, a six-step flow schematic linked to structure highlighting, an ungraded flow knowledge check, an illustrative coronary plaque sequence, and a synthetic ECG trace. | A reader reviews an answer, jumps back to its flow stage, and highlights the closest included 3D structure while seeing which anatomy is omitted. |
+| Heart Health Learning Guide | Brings together a sourced overview of heart-disease groups, a rotatable 3D anatomy reference, an illustrated heart-failure explainer, and the exact analytical-field groups used in this project. | A reader explores normal heart anatomy, learns the health context, then sees which fields the course dataset does and does not contain. |
 | Descriptive Insight Tools | Uses fixed rules and templates for cohort queries, chart notes, and summary text; it is not a generative AI system. | A reader applies a supported text filter, then reviews the deterministic summary and its sample counts. |
 | Compare A/B | Compares two selected cohorts and reports descriptive differences; interval calculations are suppressed or qualified when cohorts overlap. | A reader compares disjoint gender groups and inspects their observed outcome-share difference. |
-| Story Mode | Walks users through a guided, step-by-step narrative sequence of major findings. | During a presentation, Story Mode is used to standardize flow and avoid skipping key evidence points. |
+| Story Mode | Guides readers through the active-cohort summaries with previous/next controls, pause/resume, progress, and clickable steps. | A presenter can move through the eight descriptive charts at their own pace or use timed playback. |
 | Theme Variants (Light/Dark) | Supports readability and presentation flexibility in different viewing conditions. | Presenter uses light mode in classroom and dark mode in projector environment to maintain chart legibility. |
 | Export and Reporting Workflow | Exports chart images or a PDF summary for course presentation, alongside documented QA instructions. | A student exports a chart for the project presentation and cites the denominator and interpretation limits. |
 
@@ -212,17 +216,52 @@ Website-level navigation and communication support:
 
 | Website Element | Purpose | Practical Example |
 |---|---|---|
-| Landing + Context Sections | Introduces disease context, dataset scope, and analytical objective for first-time readers. | A reviewer quickly understands project intent before opening technical files. |
-| Visual Evidence Gallery | Shows current-build viewport captures of the integrated overview and a standalone chart. | A reviewer can inspect current-build screenshots of the integrated dashboard and a standalone distribution chart. |
+| Learning Guide + Context Sections | Introduces heart-disease categories, heart failure, and the project’s analytical fields with direct source links and explicit dataset limits. | A reviewer can distinguish established health context from the summaries of this course file. |
+| Visual Evidence Gallery | Shows current-build viewport captures of the integrated dashboard, a standalone chart, the anatomy companion, and the heart-health guide. | A reviewer can inspect the data product and its separate educational companions. |
 | Methodology and QA Sections | Documents data preparation, metric definitions, validation scripts, and CI smoke checks. | Another contributor can reproduce the descriptive data checks and interface checks. |
+| Methods & Data Page | Profiles the dashboard input at load time, reports field-level blanks and an exact file hash, and explains processing, denominators, interval methods, and provenance limits. | A reviewer checks the CSV fingerprint and missing-value counts before interpreting the charts. |
 
 ### 7.4 Separate heart anatomy companion
 
+<figure>
+  <img src="Report/figures/anatomy-learning-current.png" alt="Heart anatomy learning page with compact section navigation, an interactive 3D heart model, and a structure explorer in the shared coral and teal visual theme" width="100%" />
+  <figcaption><strong>Figure 3.</strong> Anatomy learning page showing the section navigation, 3D heart reference, and structure explorer. The surrounding interface shares the dashboard palette; the model uses anatomical tissue colors and remains a separate educational illustration.</figcaption>
+</figure>
+
 The dashboard links to [`Code D3.js/Anatomy/index.html`](Code%20D3.js/Anatomy/index.html), a separate anatomy-learning page. It uses a custom Three.js viewer and a pinned 2.5 MB GLB from [OrganUI's heart model](https://github.com/organui/heart-3d), which curates selected BodyParts3D geometry. The model is loaded from jsDelivr at a fixed source revision and is not stored in this repository. The underlying BodyParts3D data is attributed to the Database Center for Life Science (DBCLS) under CC BY 4.0; the upstream model notes that its reference is incomplete and has not received expert anatomical review. This page credits the source and describes omitted anatomy beside the viewer. The Chamber view control hides the source's combined ventricular-wall mesh to expose cavity surfaces; it is a visibility toggle, not a true anatomical cutaway, and the mesh cannot separate the two ventricular walls.
 
-The model contains selected heart walls, ventricular cavity surfaces, major vessel segments, and coronary artery trees. It omits valves, atrial cavities, several veins, and other anatomy; some source meshes combine structures. The adjacent flow schematic is an original simplified teaching diagram, not to scale. It makes the normal route explicit: body → right atrium → right ventricle → lungs → left atrium → left ventricle → body. The color key represents relative oxygen content; it does not imply that blood is literally blue. Anatomy labels and route descriptions follow the [NHLBI heart anatomy](https://www.nhlbi.nih.gov/health/heart/anatomy) and [blood-flow guide](https://www.nhlbi.nih.gov/health/heart/blood-flow).
+The model contains selected heart walls, ventricular cavity surfaces, major vessel segments, and coronary artery trees. It omits valves, atrial cavities, several veins, and other anatomy; some source meshes combine structures. The adjacent flow schematic is an original simplified teaching diagram, not to scale. It makes the normal route explicit: body → right atrium → right ventricle → lungs → left atrium → left ventricle → body. Each flow stage can request a highlight for the closest matching structure included in the 3D model; an accompanying note identifies omitted structures, and the focus control scrolls the model into view. A five-question, ungraded self-check gives an explanation after each answer and jumps back to the relevant flow stage. The check teaches normal anatomy only, is not a clinical assessment, and does not use course records. The color key represents relative oxygen content; it does not imply that blood is literally blue. Anatomy labels and route descriptions follow the [NHLBI heart anatomy](https://www.nhlbi.nih.gov/health/heart/anatomy) and [blood-flow guide](https://www.nhlbi.nih.gov/health/heart/blood-flow).
 
 Two original learning visuals extend the page without using course records: a procedural Three.js artery cross-section lets readers step through an open lumen, plaque development, possible rupture, and possible clot formation; an SVG synthetic ECG trace lets readers scrub or play through P, QRS, and T labels. These are qualitative teaching illustrations, not to-scale anatomy, hemodynamic simulation, patient recordings, diagnostic aids, or risk estimates. The plaque sequence is framed as possible rather than inevitable and is informed by the [AHA educational material on plaque and clot formation](https://cpr.heart.org/en/-/media/Files/Health-Topics/Answers-by-Heart/What-Are-Heart-Disease-and-Stroke.pdf); waveform labels follow [MedlinePlus' ECG overview](https://medlineplus.gov/lab-tests/electrocardiogram/). The anatomy page remains separate from the descriptive course data and makes no clinical claims.
+
+<figure>
+  <img src="Report/figures/anatomy-flow-check-current.png" alt="Interactive schematic of blood returning from the body through the right atrium, right ventricle, lungs, left atrium, and left ventricle, with a selected stage, oxygen-content key, and a control to highlight the closest included 3D structure" width="100%" />
+  <figcaption><strong>Figure 4.</strong> Blood-flow teaching view with the return-from-body stage active. The diagram is schematic and not to scale; the color key represents relative oxygen content, and the adjacent note identifies anatomy omitted from the 3D reference model.</figcaption>
+</figure>
+
+### 7.5 Heart-health learning guide
+
+<figure>
+  <img src="Report/figures/health-guide-current-screenshot.png" alt="Current heart-health learning guide viewport showing its hero, Types of Heart Disease introduction, rotatable 3D anatomy reference, and interactive 2D condition concept map" width="100%" />
+  <figcaption><strong>Figure 5.</strong> Current Health Guide viewport showing the shared coral and teal interface, a cited anatomy reference, and a 2D map of condition groups. This is a learning overview, not a complete clinical taxonomy.</figcaption>
+</figure>
+
+<figure>
+  <img src="Report/figures/health-guide-overview.svg" alt="Original vector overview showing the heart health guide hero, six-part Types of Heart Disease concept map, heart failure pump illustration, and project attribute summary" width="100%" />
+  <figcaption><strong>Figure 6.</strong> Original vector overview of the learning guide layout—not a screenshot. The implemented page uses interactive, source-linked vector illustrations and links each medical overview to an established source.</figcaption>
+</figure>
+
+The guide is available at [`Code D3.js/Health Guide/index.html`](Code%20D3.js/Health%20Guide/index.html), linked from the dashboard sidebar, Story Mode, and anatomy companion. It has three sections matching this project’s README: **Types of Heart Disease**, **Spotlight on Heart Failure**, and **The analytical attributes are grouped as follows**. The condition map treats disease groups as overlapping teaching categories. The page also embeds the same selected BodyParts3D/OrganUI reference model as the anatomy companion, with camera controls, visible attribution, and its omissions stated beside the viewer; the model illustrates anatomy and does not show disease. The pump/fill SVG is a schematic, not a physiological simulation. The ejection-fraction definitions follow the 2022 AHA/ACC/HFSA guideline and explain that EF alone does not diagnose heart failure.
+
+The attribute cards reproduce the README’s four groups: demographics (Age, Gender), lifestyle (Exercise Habits, Smoking, Alcohol Consumption), health-related fields (Cholesterol Level, Blood Pressure, BMI, Family Heart Disease, Stress Level), and the recorded `Heart Disease Status` label. Original 2D icons visualize those four categories. The course file contains no documented heart-failure diagnosis, ejection fraction, symptoms, or treatment field. A record marked `Yes` therefore cannot be interpreted as a heart-failure case. The guide surfaces the Australian Heart Foundation’s broad heart-disease context and Harvard Health’s clinical-interpretation boundary from the earlier README sections. It does not reproduce the eight domain findings, which remain in the dashboard and research analysis. The guide is educational and source-linked, not for diagnosis or treatment.
+
+### 7.6 Methods and data profile
+
+The [`Methods & Data` page](Code%20D3.js/Methods/index.html) links from the dashboard, anatomy companion, and learning guide. It reads the same course CSV as the dashboard and calculates the row count, field count, recorded outcome share, predictor-cell missingness, per-field blanks, duplicate row signatures after trimming surrounding whitespace, and a SHA-256 fingerprint in the browser. The page documents the preprocessing policy, chart-specific denominators, Wilson and Newcombe interval assumptions, and unresolved source and unit questions. It labels the Kaggle source as a probable match only; the page does not treat the candidate listing as verified provenance or license clearance.
+
+### 7.7 Chart reading and presentation output
+
+The dashboard now places a short encoding note under each plot so readers can distinguish counts from within-group shares, understand Wilson intervals and boxplot marks, and see when a measurement unit or plotted range is undocumented. The chart panel can expand to use more of its available width. **Print / save as PDF** produces an A4 landscape overview with the active cohort and generation time, chart notes, and the data boundary; interactive controls and the sidebar are omitted from print output.
 
 ---
 ## 8. Cross-Domain Summary Insights
@@ -344,6 +383,7 @@ python3 -m http.server 5500
 
 Then open `http://127.0.0.1:5500/Code%20D3.js/Dashboard/dashboard.html`.
 The anatomy companion is available at `http://127.0.0.1:5500/Code%20D3.js/Anatomy/index.html` or from the dashboard sidebar. Its 3D model is remotely hosted and requires an internet connection.
+The heart-health learning guide is available at `http://127.0.0.1:5500/Code%20D3.js/Health%20Guide/index.html` or from the dashboard sidebar and Story Mode. Its Three.js libraries, selected 3D reference model, and source links require an internet connection; the 2D concept art and fallback illustration are local SVG.
 
 The dashboard reads the committed course source CSV directly. To rebuild the standardized copies used by the validation scripts and regenerate the aggregate audit, run:
 

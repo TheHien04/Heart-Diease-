@@ -23,12 +23,24 @@
     </div>
 
     <p class="ib-desc">
-      Exploring 8 descriptive domains in a course dataset; not a clinical tool.
+      Exploring 8 descriptive domains in a course dataset. For learning only; not for diagnosis or treatment.
     </p>
 
     <a class="ib-anatomy-link" href="../Anatomy/index.html">
       <span aria-hidden="true">✦</span>
       <span><strong>Explore heart anatomy</strong><small>Interactive 3D learning page</small></span>
+      <span class="ib-anatomy-arrow" aria-hidden="true">↗</span>
+    </a>
+
+    <a class="ib-anatomy-link ib-guide-link" href="../Health%20Guide/index.html">
+      <span aria-hidden="true">＋</span>
+      <span><strong>Heart health guide</strong><small>Conditions · heart failure · data fields</small></span>
+      <span class="ib-anatomy-arrow" aria-hidden="true">↗</span>
+    </a>
+
+    <a class="ib-anatomy-link ib-methods-link" href="../Methods/index.html">
+      <span aria-hidden="true">≋</span>
+      <span><strong>Methods &amp; data</strong><small>Definitions · quality · limits</small></span>
       <span class="ib-anatomy-arrow" aria-hidden="true">↗</span>
     </a>
 
@@ -58,7 +70,20 @@
   </aside>
 
   <main class="dashboard-container" id="main-content">
-    <h1 class="sr-only">Heart Disease Dashboard</h1>
+    <section class="dashboard-intro" id="overview" aria-labelledby="dashboard-title">
+      <div>
+        <p class="dashboard-eyebrow">HEART DATA · EXPLORATORY VIEW</p>
+        <h1 id="dashboard-title">A clear view of this course dataset.</h1>
+        <p>Start with the observed patterns, then inspect the denominators and methods behind each chart.</p>
+      </div>
+      <nav class="dashboard-nav" aria-label="Dashboard sections">
+        <a href="#chart-gallery">Charts</a>
+        <a href="#chart-data-heading">Data tables</a>
+        <a href="../Methods/index.html">Methods &amp; data ↗</a>
+        <a href="#analysis-workbench">Analysis Lab</a>
+      </nav>
+    </section>
+    <p class="print-only print-cohort-summary" id="print-cohort-summary"></p>
     <section class="control-panel">
       <div class="control-group">
         <label for="global-age-filter">Age Group</label>
@@ -102,6 +127,7 @@
       </div>
     </section>
     <p id="cohort-link-status" class="cohort-link-status" role="status" aria-live="polite"></p>
+    <p class="linked-filter-hint">Tip: select a bar in the age, gender, or smoking chart to update the whole dashboard. Select it again or use Reset Filters to clear.</p>
 
     <section class="insight-panel" aria-label="Auto insights" aria-live="polite">
       <article class="insight-card" id="insight-1">Loading insight...</article>
@@ -116,7 +142,7 @@
 
     <details class="analysis-workbench" id="analysis-workbench">
       <summary>
-        <span class="analysis-workbench-heading">Explore and export</span>
+        <span class="analysis-workbench-heading">Analysis Lab</span>
         <span class="analysis-workbench-meta">Story, cohort comparisons, scenarios, notes, and downloads</span>
       </summary>
       <div class="analysis-workbench-content">
@@ -142,14 +168,19 @@
         </div>
       </article>
 
-      <article class="feature-card">
+      <article class="feature-card story-feature-card">
         <h4>Story Mode</h4>
-        <div class="feature-actions">
-          <button id="story-play-btn" class="pill-toggle">Play Story</button>
-          <button id="story-stop-btn" class="pill-toggle">Stop</button>
+        <p class="story-intro">Step through the active cohort summaries and focus each chart in turn.</p>
+        <div class="story-controls" role="group" aria-label="Story mode controls">
+          <button id="story-previous-btn" class="pill-toggle" type="button" aria-label="Previous story step">← Previous</button>
+          <button id="story-play-btn" class="pill-toggle" type="button">Play</button>
+          <button id="story-stop-btn" class="pill-toggle" type="button">Pause</button>
+          <button id="story-next-btn" class="pill-toggle" type="button" aria-label="Next story step">Next →</button>
         </div>
-        <div id="story-status" class="story-status" aria-live="polite">Story ready. Press Play Story.</div>
+        <progress id="story-progress" class="story-progress" value="0" max="8" aria-label="Story progress"></progress>
+        <div id="story-status" class="story-status" aria-live="polite">Story ready. Choose Play or Next.</div>
         <ol id="story-list" class="story-list"></ol>
+        <a class="story-guide-link" href="../Health%20Guide/index.html">Read the heart health learning guide <span aria-hidden="true">↗</span></a>
       </article>
 
       <article class="feature-card benchmark-card" aria-label="Summary and data quality">
@@ -343,6 +374,128 @@
       </div>
     </details>
 
+    <section class="chart-section-heading" aria-labelledby="chart-gallery-title">
+      <div>
+        <p class="dashboard-eyebrow">EIGHT DESCRIPTIVE DOMAINS</p>
+        <h2 id="chart-gallery-title">Explore the recorded patterns</h2>
+        <p>Counts and shares describe this file. Use each chart’s data table and method note to inspect its denominator.</p>
+      </div>
+      <div class="chart-section-actions">
+        <button class="print-dashboard-button" id="print-dashboard" type="button">Print / save as PDF</button>
+        <a href="../Methods/index.html">How these charts are calculated ↗</a>
+      </div>
+    </section>
+    <div class="charts-container" id="chart-gallery">
+      <article class="chart-card" data-linked-chart="chart1">
+        <div class="chart" id="chart1">
+          <h3>Recorded Status Counts by Age Group</h3>
+        </div>
+        <p class="chart-reading-note"><strong>How to read:</strong> Bars count records labelled Yes or No in each age band. Band sizes differ, so counts are not within-band shares.</p>
+        <div class="chart-card-actions">
+          <a href="../Domain 1/index.html" target="_blank" rel="noopener" aria-label="Open Domain 1: Recorded Status Counts by Age Group">Open full chart <span aria-hidden="true">↗</span></a>
+          <a href="../Health%20Guide/index.html#field-demographics" aria-label="Read health guide context for Recorded Status Counts by Age Group">Field context: Demographics <span aria-hidden="true">↗</span></a>
+        </div>
+      </article>
+
+      <article class="chart-card" data-linked-chart="chart2">
+        <div class="chart chart-render" id="chart2">
+          <h3>Gender vs Recorded Status=Yes Share</h3>
+        </div>
+        <p class="chart-reading-note"><strong>How to read:</strong> Points show the recorded Yes share; whiskers show nominal, pointwise 95% Wilson intervals. Labels include the Yes count and valid denominator.</p>
+        <div class="chart-card-actions">
+          <a href="../Domain 2/index.html" target="_blank" rel="noopener" aria-label="Open Domain 2: Gender vs Recorded Status=Yes Share">Open full chart <span aria-hidden="true">↗</span></a>
+          <a href="../Health%20Guide/index.html#field-demographics" aria-label="Read health guide context for Gender vs Recorded Status=Yes Share">Field context: Demographics <span aria-hidden="true">↗</span></a>
+        </div>
+      </article>
+
+      <article class="chart-card" data-linked-chart="chart3">
+        <div class="chart" id="chart3">
+          <h3>Smoking Status vs Heart Disease Status</h3>
+        </div>
+        <p class="chart-reading-note"><strong>How to read:</strong> Side-by-side bars show record counts by smoking label and outcome label. Compare within-group shares in the data table; counts alone reflect group size.</p>
+        <div class="chart-card-actions">
+          <a href="../Domain 3/index.html" target="_blank" rel="noopener" aria-label="Open Domain 3: Smoking Status vs Heart Disease Status">Open full chart <span aria-hidden="true">↗</span></a>
+          <a href="../Health%20Guide/index.html#field-lifestyle" aria-label="Read health guide context for Smoking Status vs Heart Disease Status">Field context: Lifestyle <span aria-hidden="true">↗</span></a>
+        </div>
+      </article>
+
+      <article class="chart-card" data-linked-chart="chart4">
+        <div class="chart" id="chart4">
+          <h3>Exercise Habits vs Heart Disease Status</h3>
+        </div>
+        <p class="chart-reading-note"><strong>How to read:</strong> Stacked bars show the Yes and No record counts in each recorded exercise category. Bar height is total group size, not a rate.</p>
+        <div class="chart-card-actions">
+          <a href="../Domain 4/index.html" target="_blank" rel="noopener" aria-label="Open Domain 4: Exercise Habits vs Heart Disease Status">Open full chart <span aria-hidden="true">↗</span></a>
+          <a href="../Health%20Guide/index.html#field-lifestyle" aria-label="Read health guide context for Exercise Habits vs Heart Disease Status">Field context: Lifestyle <span aria-hidden="true">↗</span></a>
+        </div>
+      </article>
+
+      <article class="chart-card" data-linked-chart="chart5">
+        <div class="chart" id="chart5">
+          <h3>Average Cholesterol Level by Heart Disease Status</h3>
+        </div>
+        <p class="chart-reading-note"><strong>How to read:</strong> Bars show mean recorded values for each status label. The physical unit is undocumented; hover for sample size and standard deviation.</p>
+        <div class="chart-card-actions">
+          <a href="../Domain 5/index.html" target="_blank" rel="noopener" aria-label="Open Domain 5: Average Cholesterol Level by Heart Disease Status">Open full chart <span aria-hidden="true">↗</span></a>
+          <a href="../Health%20Guide/index.html#field-health" aria-label="Read health guide context for Average Cholesterol Level by Heart Disease Status">Field context: Health-related fields <span aria-hidden="true">↗</span></a>
+        </div>
+      </article>
+
+      <article class="chart-card" data-linked-chart="chart6">
+        <div class="chart" id="chart6">
+          <h3>BMI vs Heart Disease Status</h3>
+        </div>
+        <p class="chart-reading-note"><strong>How to read:</strong> Boxes span Q1–Q3, the center line is the median, and whiskers reach the most extreme values within 1.5×IQR. Dots are potential outliers.</p>
+        <div class="chart-card-actions">
+          <a href="../Domain 6/index.html" target="_blank" rel="noopener" aria-label="Open Domain 6: BMI vs Heart Disease Status">Open full chart <span aria-hidden="true">↗</span></a>
+          <a href="../Health%20Guide/index.html#field-health" aria-label="Read health guide context for BMI vs Heart Disease Status">Field context: Health-related fields <span aria-hidden="true">↗</span></a>
+        </div>
+      </article>
+
+      <article class="chart-card" data-linked-chart="chart7">
+        <div class="chart chart-render" id="chart7">
+          <h3>Heart disease outcome share by family history</h3>
+        </div>
+        <p class="chart-reading-note"><strong>How to read:</strong> Points show the recorded Yes share; whiskers show nominal, pointwise 95% Wilson intervals. This is an unadjusted description of this file.</p>
+        <div class="chart-card-actions">
+          <a href="../Domain 7/index.html" target="_blank" rel="noopener" aria-label="Open Domain 7: Heart disease outcome share by family history">Open full chart <span aria-hidden="true">↗</span></a>
+          <a href="../Health%20Guide/index.html#field-health" aria-label="Read health guide context for Heart disease outcome share by family history">Field context: Health-related fields <span aria-hidden="true">↗</span></a>
+        </div>
+      </article>
+
+      <article class="chart-card" data-linked-chart="chart8">
+        <div class="chart" id="chart8">
+          <h3>Cholesterol Level Distribution by Gender</h3>
+        </div>
+        <p class="chart-reading-note"><strong>How to read:</strong> Bars count records in fixed-width bins of 10 recorded-value units. Values above 320 are listed outside the plotted range; units are undocumented.</p>
+        <div class="chart-card-actions">
+          <a href="../Domain 8/index.html" target="_blank" rel="noopener" aria-label="Open Domain 8: Cholesterol Level Distribution by Gender">Open full chart <span aria-hidden="true">↗</span></a>
+          <a href="../Health%20Guide/index.html#field-health" aria-label="Read health guide context for Cholesterol Level Distribution by Gender">Field context: Health-related fields <span aria-hidden="true">↗</span></a>
+        </div>
+      </article>
+    </div>
+
+    <section class="chart-data-access" aria-labelledby="chart-data-heading">
+      <h2 id="chart-data-heading">Chart data tables</h2>
+      <p>Keyboard and screen-reader friendly tables provide the values behind each chart for the active cohort.</p>
+      <div class="feature-row chart-data-controls">
+        <label for="accessible-chart-select">Choose a chart</label>
+        <select id="accessible-chart-select">
+          <option value="chart1">Age outcome counts</option>
+          <option value="chart2">Gender outcome share</option>
+          <option value="chart3">Smoking outcome counts</option>
+          <option value="chart4">Exercise outcome counts</option>
+          <option value="chart5">Cholesterol by outcome</option>
+          <option value="chart6">BMI by outcome</option>
+          <option value="chart7">Family history outcome share</option>
+          <option value="chart8">Cholesterol distribution by gender</option>
+        </select>
+      </div>
+      <div id="chart-data-table" class="chart-data-table-wrap" aria-live="polite">
+        <p class="chart-data-empty">Loading chart data…</p>
+      </div>
+    </section>
+
     <section class="support-grid" aria-label="Dashboard notes and data quality">
       <section class="feature-card" aria-label="Clinical usage disclaimer">
         <h4>Intended Use &amp; Limits</h4>
@@ -404,77 +557,6 @@
           <p>The source headers do not document measurement units. Cholesterol and blood-pressure values are shown as recorded numeric values without assigning units. Verify the original data dictionary before interpreting or reusing them clinically.</p>
         </details>
       </section>
-    </section>
-
-    <div class="charts-container">
-      <a href="../Domain 1/index.html" target="_blank" rel="noopener" aria-label="Open Domain 1: Recorded Status Counts by Age Group">
-        <div class="chart" id="chart1">
-          <h3>Recorded Status Counts by Age Group</h3>
-        </div>
-      </a>
-
-      <a href="../Domain 2/index.html" target="_blank" rel="noopener" aria-label="Open Domain 2: Gender vs Recorded Status=Yes Share">
-        <div class="chart chart-render" id="chart2">
-          <h3>Gender vs Recorded Status=Yes Share</h3>
-        </div>
-      </a>
-
-      <a href="../Domain 3/index.html" target="_blank" rel="noopener" aria-label="Open Domain 3: Smoking Status vs Heart Disease Status">
-        <div class="chart" id="chart3">
-          <h3>Smoking Status vs Heart Disease Status</h3>
-        </div>
-      </a>
-
-      <a href="../Domain 4/index.html" target="_blank" rel="noopener" aria-label="Open Domain 4: Exercise Habits vs Heart Disease Status">
-        <div class="chart" id="chart4">
-          <h3>Exercise Habits vs Heart Disease Status</h3>
-        </div>
-      </a>
-
-      <a href="../Domain 5/index.html" target="_blank" rel="noopener" aria-label="Open Domain 5: Average Cholesterol Level by Heart Disease Status">
-        <div class="chart" id="chart5">
-          <h3>Average Cholesterol Level by Heart Disease Status</h3>
-        </div>
-      </a>
-
-      <a href="../Domain 6/index.html" target="_blank" rel="noopener" aria-label="Open Domain 6: BMI vs Heart Disease Status">
-        <div class="chart" id="chart6">
-          <h3>BMI vs Heart Disease Status</h3>
-        </div>
-      </a>
-
-      <a href="../Domain 7/index.html" target="_blank" rel="noopener" aria-label="Open Domain 7: Heart disease outcome share by family history">
-        <div class="chart chart-render" id="chart7">
-          <h3>Heart disease outcome share by family history</h3>
-        </div>
-      </a>
-
-      <a href="../Domain 8/index.html" target="_blank" rel="noopener" aria-label="Open Domain 8: Cholesterol Level Distribution by Gender">
-        <div class="chart" id="chart8">
-          <h3>Cholesterol Level Distribution by Gender</h3>
-        </div>
-      </a>
-    </div>
-
-    <section class="chart-data-access" aria-labelledby="chart-data-heading">
-      <h2 id="chart-data-heading">Chart data tables</h2>
-      <p>Keyboard and screen-reader friendly tables provide the values behind each chart for the active cohort.</p>
-      <div class="feature-row chart-data-controls">
-        <label for="accessible-chart-select">Choose a chart</label>
-        <select id="accessible-chart-select">
-          <option value="chart1">Age outcome counts</option>
-          <option value="chart2">Gender outcome share</option>
-          <option value="chart3">Smoking outcome counts</option>
-          <option value="chart4">Exercise outcome counts</option>
-          <option value="chart5">Cholesterol by outcome</option>
-          <option value="chart6">BMI by outcome</option>
-          <option value="chart7">Family history outcome share</option>
-          <option value="chart8">Cholesterol distribution by gender</option>
-        </select>
-      </div>
-      <div id="chart-data-table" class="chart-data-table-wrap" aria-live="polite">
-        <p class="chart-data-empty">Loading chart data…</p>
-      </div>
     </section>
   </main>
   <script src="../shared/chart-common.js"></script>

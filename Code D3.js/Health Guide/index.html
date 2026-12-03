@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#102f3a" />
+  <meta name="description" content="An illustrated, source-linked learning guide to heart disease, heart failure, and the fields used in this course dataset." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="guide.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+      }
+    }
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.2/dist/d3.min.js" integrity="sha384-LxfWGZyh6PaLjBRPf7NWiEYs9Mn0UQ6ZmqbLLZhxlOBBNWF2a2K0Pfc5efkrNnhQ" crossorigin="anonymous" defer></script>
+  <script src="guide.js" defer></script>
+  <script type="module" src="guide-heart-3d.js"></script>
+  <title>Heart Disease Guide | Heart Disease Data Analytics</title>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to learning guide</a>
+  <header class="site-header">
+    <a class="brand" href="../Dashboard/dashboard.html" aria-label="Return to Heart Disease Dashboard">
+      <span class="brand-mark" aria-hidden="true">♥</span>
+      <span>Heart Disease <span class="brand-light">/ Learning Guide</span></span>
+    </a>
+    <nav class="header-links" aria-label="Project pages">
+      <a href="../Dashboard/dashboard.html">Data dashboard</a>
+      <a href="../Methods/index.html">Methods &amp; data</a>
+      <a href="../Anatomy/index.html">3D anatomy</a>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <section class="guide-hero" aria-labelledby="page-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span> HEART HEALTH · LEARNING COMPANION</p>
+        <h1 id="page-title">Heart disease, <em>in context.</em></h1>
+        <p class="hero-description">A visual guide to common heart-condition groups, a closer look at heart failure, and the attributes explored in this course project.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#condition-types">Explore conditions <span aria-hidden="true">↓</span></a>
+          <a class="button button-secondary" href="../Dashboard/dashboard.html">Open the dataset dashboard <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+      <figure class="hero-art" aria-label="Original vector illustration of a heart and branching circulation lines">
+        <svg viewBox="0 0 360 270" role="img" aria-labelledby="hero-art-title hero-art-desc">
+          <title id="hero-art-title">Heart and circulation illustration</title>
+          <desc id="hero-art-desc">A simplified coral heart silhouette surrounded by teal circulation paths. This is an educational icon, not an anatomical model.</desc>
+          <path class="hero-orbit orbit-a" d="M33 130 C47 45 155 19 235 57 C311 94 334 185 274 229" />
+          <path class="hero-orbit orbit-b" d="M62 215 C24 167 38 98 83 70 C126 44 160 55 184 78" />
+          <path class="hero-heart" d="M180 220 C164 201 103 160 99 118 C95 79 130 57 162 74 C176 81 184 95 188 104 C198 75 224 61 249 71 C281 84 286 119 268 149 C248 183 206 207 180 220Z" />
+          <path class="hero-vessel" d="M184 104 C178 78 181 52 199 36 C215 23 233 26 246 35" />
+          <path class="hero-vessel" d="M164 105 C143 94 126 85 111 69" />
+          <circle class="hero-node node-one" cx="51" cy="145" r="7" />
+          <circle class="hero-node node-two" cx="296" cy="111" r="7" />
+          <circle class="hero-node node-three" cx="263" cy="224" r="7" />
+          <path class="hero-pulse" d="M36 245 H104 L118 225 L135 258 L150 236 H226" />
+        </svg>
+        <figcaption>Conceptual illustration · explore the <a href="../Anatomy/index.html">3D anatomy lesson</a> and its limitations.</figcaption>
+      </figure>
+      <div class="scope-chip"><span aria-hidden="true">i</span> Learning only · no diagnosis or treatment</div>
+    </section>
+
+    <nav class="section-nav" aria-label="Guide sections">
+      <a class="section-nav-link is-active" href="#condition-types" aria-current="location"><span>01</span> Types of heart disease</a>
+      <a class="section-nav-link" href="#heart-failure"><span>02</span> Heart failure</a>
+      <a class="section-nav-link" href="#project-fields"><span>03</span> Project attributes</a>
+    </nav>
+
+    <section class="guide-section" id="condition-types" aria-labelledby="types-heading">
+      <div class="section-heading">
+        <div>
+          <p class="section-index">01 / A SHARED ORGAN, DIFFERENT CONDITIONS</p>
+          <h2 id="types-heading">Types of heart disease</h2>
+          <p>Heart disease is an umbrella term. Conditions can affect blood supply, electrical rhythm, muscle, valves, or heart structure—and some people may have more than one.</p>
+        </div>
+        <span class="section-count">A learning overview · not exhaustive</span>
+      </div>
+
+      <div class="condition-explorer-grid">
+      <article class="guide-3d-panel panel" aria-labelledby="guide-3d-heading">
+        <div class="panel-heading">
+          <div><p class="map-kicker">ANATOMY REFERENCE · THREE.JS</p><h3 id="guide-3d-heading">Explore the heart in 3D</h3></div>
+          <span class="three-tag"><span aria-hidden="true"></span> 3D</span>
+        </div>
+        <p class="panel-intro">Rotate a selected anatomical reference for context. The condition groups beside it are concepts, not diseases shown on this model.</p>
+        <div class="guide-3d-viewer" id="guide-3d-viewer">
+          <canvas id="guide-heart-canvas" tabindex="0" aria-label="Interactive 3D reference heart. Drag to rotate and scroll or pinch to zoom. Use the camera view buttons below for front, back, and left views."></canvas>
+          <svg class="guide-3d-fallback" viewBox="0 0 380 310" role="img" aria-labelledby="guide-3d-fallback-title guide-3d-fallback-desc">
+            <title id="guide-3d-fallback-title">Simplified heart illustration</title>
+            <desc id="guide-3d-fallback-desc">A schematic heart and vessel illustration for orientation only. It is not to scale or a clinical anatomical model.</desc>
+            <path d="M186 258C158 229 86 180 82 126 78 79 116 51 151 68c17 8 27 24 34 39 13-36 48-56 79-42 43 20 38 70 12 111-23 37-61 65-90 82Z" fill="#df806e" stroke="#bd6358" stroke-width="4"/>
+            <path d="M188 108c-6-38 3-70 29-86 18-11 42-7 58 8M155 111c-23-23-47-34-68-31" fill="none" stroke="#c37f6a" stroke-width="19" stroke-linecap="round"/>
+            <path d="M179 113c-8-25-7-52 6-75M207 106c13-22 35-31 55-25" fill="none" stroke="#789aab" stroke-width="13" stroke-linecap="round"/>
+            <path d="M112 166c31 5 50 18 70 43m85-97c-20 31-39 48-66 66m-30-4c-4 26 4 51 16 77" fill="none" stroke="#efc39a" stroke-width="6" stroke-linecap="round"/>
+            <text x="190" y="295" text-anchor="middle" fill="#5e7880" font-size="13" font-family="Arial">Simplified 2D fallback illustration</text>
+          </svg>
+          <div id="guide-3d-status" class="guide-3d-status" role="status" aria-live="polite"><span class="loading-dot" aria-hidden="true"></span><span id="guide-3d-status-text">Loading the 3D reference model…</span></div>
+          <div class="guide-3d-hint"><span aria-hidden="true">↻</span> Drag to rotate <i></i> Scroll or pinch to zoom</div>
+        </div>
+        <div class="guide-3d-toolbar">
+          <div class="guide-3d-presets" role="group" aria-label="Choose a model view">
+            <button type="button" data-guide-view="anterior" class="is-current" aria-pressed="true" disabled>Front</button>
+            <button type="button" data-guide-view="posterior" aria-pressed="false" disabled>Back</button>
+            <button type="button" data-guide-view="left" aria-pressed="false" disabled>Left</button>
+          </div>
+          <div class="guide-3d-tools" role="group" aria-label="3D viewer controls">
+            <button type="button" data-guide-zoom="out" aria-label="Zoom out" disabled>−</button>
+            <button type="button" data-guide-zoom="in" aria-label="Zoom in" disabled>+</button>
+            <button type="button" data-guide-reset disabled>Reset</button>
+          </div>
+        </div>
+        <p class="model-limit-note">Selected anatomical structures only. Valves, some veins, atrial cavities, and surrounding organs are omitted. This is not an image of disease, a patient scan, or a clinical model. <a href="../Anatomy/index.html">Open the full 3D anatomy lesson ↗</a></p>
+        <p class="model-attribution">Model: <a href="https://github.com/organui/heart-3d" target="_blank" rel="noopener noreferrer">OrganUI’s curated BodyParts3D heart</a>. BodyParts3D © The Database Center for Life Science (DBCLS), <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. The source notes that this reference is incomplete and has not received expert anatomical review.</p>
+      </article>
+
+      <div class="condition-map-panel panel">
+        <div class="map-heading">
+          <div>
+            <p class="map-kicker">INTERACTIVE 2D CONCEPT MAP</p>
+            <h3>Where a condition can act</h3>
+          </div>
+          <p>Select a condition card below to highlight its place in this conceptual map.</p>
+        </div>
+        <div class="map-scroll">
+          <svg id="condition-map" class="condition-map" viewBox="0 0 760 420" role="group" aria-labelledby="map-title map-desc">
+            <title id="map-title">Concept map of heart-disease condition groups</title>
+            <desc id="map-desc">Six condition groups connect to a central heart symbol: coronary vessels, rhythm, heart failure, valves, heart muscle, and congenital structure. The links are conceptual and do not show exact anatomy.</desc>
+            <g class="map-fallback">
+              <path class="map-link" d="M333 190 C272 163 222 103 122 82" /><path class="map-link" d="M427 190 C488 163 538 103 638 82" />
+              <path class="map-link" d="M321 210 C253 210 210 210 122 210" /><path class="map-link" d="M439 210 C507 210 550 210 638 210" />
+              <path class="map-link" d="M333 230 C272 257 222 317 122 338" /><path class="map-link" d="M427 230 C488 257 538 317 638 338" />
+              <circle class="map-center" cx="380" cy="210" r="66" />
+              <path class="map-heart" d="M380 235 C368 220 345 203 345 185 C345 166 363 158 378 174 C392 158 411 166 411 185 C411 203 391 220 380 235Z" />
+              <text class="map-center-label" x="380" y="270" text-anchor="middle">Heart &amp; circulation</text>
+              <g class="map-node" data-node="coronary"><circle cx="90" cy="82" r="27" /><text class="map-number" x="90" y="87" text-anchor="middle">01</text><text class="map-label" x="132" y="78">Coronary vessels</text><text class="map-sub-label" x="132" y="97">blood supply</text></g>
+              <g class="map-node" data-node="arrhythmia"><circle cx="670" cy="82" r="27" /><text class="map-number" x="670" y="87" text-anchor="middle">02</text><text class="map-label" x="628" y="78" text-anchor="end">Electrical rhythm</text><text class="map-sub-label" x="628" y="97" text-anchor="end">rate &amp; timing</text></g>
+              <g class="map-node" data-node="failure"><circle cx="90" cy="210" r="27" /><text class="map-number" x="90" y="215" text-anchor="middle">03</text><text class="map-label" x="132" y="206">Pump &amp; filling</text><text class="map-sub-label" x="132" y="225">heart failure</text></g>
+              <g class="map-node" data-node="valve"><circle cx="670" cy="210" r="27" /><text class="map-number" x="670" y="215" text-anchor="middle">04</text><text class="map-label" x="628" y="206" text-anchor="end">Heart valves</text><text class="map-sub-label" x="628" y="225" text-anchor="end">open &amp; close</text></g>
+              <g class="map-node" data-node="muscle"><circle cx="90" cy="338" r="27" /><text class="map-number" x="90" y="343" text-anchor="middle">05</text><text class="map-label" x="132" y="334">Heart muscle</text><text class="map-sub-label" x="132" y="353">cardiomyopathy</text></g>
+              <g class="map-node" data-node="congenital"><circle cx="670" cy="338" r="27" /><text class="map-number" x="670" y="343" text-anchor="middle">06</text><text class="map-label" x="628" y="334" text-anchor="end">Heart structure</text><text class="map-sub-label" x="628" y="353" text-anchor="end">present at birth</text></g>
+            </g>
+          </svg>
+        </div>
+        <p class="diagram-note">Concept map only; nodes are not to scale and links do not imply diagnosis or a one-to-one anatomical location.</p>
+      </div>
+      </div>
+
+      <div class="condition-grid" id="condition-options" aria-label="Heart disease condition groups">
+        <button class="condition-card is-selected" type="button" data-condition="coronary" aria-pressed="true">
+          <span class="card-index">01 · CORONARY VESSELS</span><strong>Coronary artery disease</strong>
+          <span>Plaque can narrow the arteries supplying the heart muscle, limiting blood flow.</span><span class="card-action">Focus this concept <b aria-hidden="true">↗</b></span>
+        </button>
+        <button class="condition-card" type="button" data-condition="arrhythmia" aria-pressed="false">
+          <span class="card-index">02 · ELECTRICAL RHYTHM</span><strong>Arrhythmias</strong>
+          <span>A problem with the rate or rhythm of the heartbeat: too fast, too slow, or irregular.</span><span class="card-action">Focus this concept <b aria-hidden="true">↗</b></span>
+        </button>
+        <button class="condition-card" type="button" data-condition="failure" aria-pressed="false">
+          <span class="card-index">03 · PUMP &amp; FILLING</span><strong>Heart failure</strong>
+          <span>A syndrome in which the heart cannot meet the body’s needs through pumping or filling.</span><span class="card-action">Focus this concept <b aria-hidden="true">↗</b></span>
+        </button>
+        <button class="condition-card" type="button" data-condition="valve" aria-pressed="false">
+          <span class="card-index">04 · HEART VALVES</span><strong>Valve disease</strong>
+          <span>Valves may be narrowed, leak backward, or have an opening that did not form normally.</span><span class="card-action">Focus this concept <b aria-hidden="true">↗</b></span>
+        </button>
+        <button class="condition-card" type="button" data-condition="muscle" aria-pressed="false">
+          <span class="card-index">05 · HEART MUSCLE</span><strong>Cardiomyopathy</strong>
+          <span>Heart-muscle conditions can change its size, thickness, stiffness, or pumping function.</span><span class="card-action">Focus this concept <b aria-hidden="true">↗</b></span>
+        </button>
+        <button class="condition-card" type="button" data-condition="congenital" aria-pressed="false">
+          <span class="card-index">06 · HEART STRUCTURE</span><strong>Congenital heart defects</strong>
+          <span>Structural differences present at birth can affect how blood flows through the heart.</span><span class="card-action">Focus this concept <b aria-hidden="true">↗</b></span>
+        </button>
+      </div>
+      <p class="overlap-note"><strong>How to read this:</strong> these groups describe different aspects of heart disease; they can overlap and are not a complete diagnostic taxonomy. Sources: <a href="https://medlineplus.gov/heartdiseases.html" target="_blank" rel="noopener noreferrer">MedlinePlus overview</a>, <a href="https://www.nhlbi.nih.gov/health/arrhythmias" target="_blank" rel="noopener noreferrer">NHLBI on arrhythmias</a>, <a href="https://www.nhlbi.nih.gov/health/heart-valve-diseases/types" target="_blank" rel="noopener noreferrer">NHLBI on valve disease</a>, <a href="https://www.nhlbi.nih.gov/health/cardiomyopathy" target="_blank" rel="noopener noreferrer">NHLBI on cardiomyopathy</a>, and <a href="https://www.cdc.gov/heart-defects/about/" target="_blank" rel="noopener noreferrer">CDC on congenital heart defects</a>.</p>
+      <p class="overlap-note clinical-context-note">The <a href="https://www.heartfoundation.org.au/your-heart/what-is-heart-disease" target="_blank" rel="noopener noreferrer">Australian Heart Foundation</a> uses heart disease as a broad term for different conditions. The course file does not document which condition, if any, its Yes/No label represents.</p>
+    </section>
+
+    <section class="guide-section failure-section" id="heart-failure" aria-labelledby="failure-heading">
+      <div class="section-heading">
+        <div>
+          <p class="section-index">02 / SPOTLIGHT ON HEART FAILURE</p>
+          <h2 id="failure-heading">Heart failure is a change in function.</h2>
+          <p>It does not mean that the heart has stopped. The heart may not pump enough blood, may not fill as it should, or both.</p>
+        </div>
+        <a class="text-link" href="https://www.heart.org/en/health-topics/heart-failure/heart-failure-explained" target="_blank" rel="noopener noreferrer">Read the AHA overview <span aria-hidden="true">↗</span></a>
+      </div>
+
+      <div class="failure-grid">
+        <article class="panel mechanism-panel">
+          <div class="panel-heading">
+            <div><p class="map-kicker">TWO FUNCTIONS TO EXPLORE</p><h3>Pump · then fill</h3></div>
+            <span class="diagram-tag">2D teaching visual</span>
+          </div>
+          <p class="panel-intro">Choose a phase to see a simplified view of one part of the heartbeat.</p>
+          <div class="mechanism-controls" role="group" aria-label="Choose a heart-function phase">
+            <button class="mechanism-button is-selected" type="button" data-mechanism="pump" aria-pressed="true">Pump</button>
+            <button class="mechanism-button" type="button" data-mechanism="fill" aria-pressed="false">Fill</button>
+          </div>
+          <svg id="mechanism-visual" class="mechanism-visual" viewBox="0 0 640 280" role="img" aria-labelledby="mechanism-title mechanism-desc" data-mode="pump">
+            <title id="mechanism-title">A simplified left-ventricle pump and fill diagram</title>
+            <desc id="mechanism-desc">A conceptual illustration of blood leaving the left ventricle during a pump phase. Use the buttons to change to the filling phase.</desc>
+            <defs><marker id="guide-arrow-coral" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#d65e47" /></marker><marker id="guide-arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#218f8b" /></marker></defs>
+            <path class="vessel-line" d="M371 95 C386 52 393 36 421 32 L470 32" />
+            <path class="ventricle-shape" d="M324 74 C288 58 248 78 241 119 C232 169 269 214 326 249 C381 219 408 176 401 128 C395 91 365 68 324 74Z" />
+            <path class="ventricle-inner" d="M324 102 C298 92 274 109 273 138 C272 169 297 193 326 212 C354 193 373 167 370 139 C367 113 346 99 324 102Z" />
+            <path class="flow-arrow pump-arrow" d="M330 138 C359 112 389 86 430 68" marker-end="url(#guide-arrow-coral)" />
+            <path class="flow-arrow fill-arrow" d="M485 188 C449 187 421 173 386 157" marker-end="url(#guide-arrow-teal)" />
+            <text class="diagram-label" x="456" y="56">to the aorta</text>
+            <text class="diagram-label" x="460" y="218">from the left atrium</text>
+            <text class="diagram-label strong" x="324" y="274" text-anchor="middle">Left ventricle · conceptual shape</text>
+          </svg>
+          <div class="mechanism-readout" aria-live="polite"><span class="readout-marker" aria-hidden="true"></span><p id="mechanism-copy">During contraction, the left ventricle pushes blood toward the aorta. Reduced ejection fraction is one classification used after heart failure is clinically established.</p></div>
+          <p class="diagram-note">Schematic, not to scale. It does not simulate pressure, flow, tissue damage, or an individual heart.</p>
+        </article>
+
+        <article class="panel ef-panel" aria-labelledby="ef-heading">
+          <p class="map-kicker">CLASSIFICATION FRAMEWORK</p>
+          <h3 id="ef-heading">Ejection fraction (EF)</h3>
+          <p class="panel-intro">EF describes the share of blood in the left ventricle pumped out with a beat. In heart-failure classification, it is considered with other clinical evidence.</p>
+          <div class="ef-range" aria-label="Ejection fraction classification ranges used in the 2022 AHA/ACC/HFSA guideline">
+            <div class="ef-axis"><span>0%</span><span>40%</span><span>50%</span><span>100%</span></div>
+            <div class="ef-track" role="img" aria-label="Ranges: reduced ejection fraction at 40 percent or below, mildly reduced at 41 to 49 percent, and preserved at 50 percent or above">
+              <span class="ef-segment hfr-ef" title="HFrEF: 40% or below">HFrEF</span>
+              <span class="ef-segment hfm-ef" title="HFmrEF: 41% to 49%">HFmrEF</span>
+              <span class="ef-segment hfp-ef" title="HFpEF: 50% or above">HFpEF</span>
+            </div>
+          </div>
+          <dl class="ef-definitions">
+            <div><dt>HFrEF</dt><dd>≤40% left-ventricular EF</dd></div>
+            <div><dt>HFmrEF</dt><dd>41–49% plus evidence of increased filling pressures</dd></div>
+            <div><dt>HFpEF</dt><dd>≥50% plus evidence of increased filling pressures</dd></div>
+            <div><dt>HFimpEF</dt><dd>Previously ≤40%, with a follow-up EF &gt;40%</dd></div>
+          </dl>
+          <p class="failure-classification-note"><strong>Two ways to describe heart failure:</strong> left-sided, right-sided, and biventricular refer to the side or sides affected; the EF categories above are a separate classification based on pumping function and clinical evidence. See the <a href="https://www.heart.org/en/health-topics/heart-failure/heart-failure-explained" target="_blank" rel="noopener noreferrer">AHA overview</a>.</p>
+          <p class="clinical-note"><strong>Interpretation:</strong> EF ranges support classification after clinical assessment. EF alone does not establish or rule out heart failure. See the <a href="https://professional.heart.org/en/-/media/832EA0F4E73948848612F228F7FA2D35.pdf" target="_blank" rel="noopener noreferrer">2022 AHA/ACC/HFSA guideline</a>.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="guide-section fields-section" id="project-fields" aria-labelledby="fields-heading">
+      <div class="section-heading">
+        <div>
+          <p class="section-index">03 / HOW THIS PROJECT ORGANIZES ITS DATA</p>
+          <h2 id="fields-heading">The analytical attributes</h2>
+          <p>These are the fields available in the course file, grouped using the project README. They describe what the dashboard can summarize—not a clinical assessment.</p>
+        </div>
+        <a class="text-link" href="../Dashboard/dashboard.html">Explore the dataset views <span aria-hidden="true">↗</span></a>
+      </div>
+
+      <div class="attribute-grid">
+        <article class="attribute-card" id="field-demographics">
+          <p class="attribute-number">01 · 2 FIELDS</p>
+          <svg class="attribute-art demographic-art" viewBox="0 0 56 56" aria-hidden="true"><circle cx="20" cy="17" r="7"/><circle cx="38" cy="20" r="6"/><path d="M7 44c1-9 6-15 13-15s12 6 13 15M31 33c2-4 5-6 8-6 6 0 10 5 11 13"/></svg>
+          <h3>Demographics</h3>
+          <div class="field-chips"><span>Age</span><span>Gender</span></div>
+          <p>Used to describe the records across the two demographic fields.</p>
+        </article>
+        <article class="attribute-card" id="field-lifestyle">
+          <p class="attribute-number">02 · 3 FIELDS</p>
+          <svg class="attribute-art lifestyle-art" viewBox="0 0 56 56" aria-hidden="true"><path d="M6 31h10l5-13 8 23 6-16 5 6h10"/><circle cx="11" cy="13" r="3"/><path d="M11 18v6m-5-3h10"/></svg>
+          <h3>Lifestyle</h3>
+          <div class="field-chips"><span>Exercise Habits</span><span>Smoking</span><span>Alcohol Consumption</span></div>
+          <p>Recorded categories are summarized as supplied; missing values remain missing.</p>
+        </article>
+        <article class="attribute-card" id="field-health">
+          <p class="attribute-number">03 · 5 FIELDS</p>
+          <svg class="attribute-art health-art" viewBox="0 0 56 56" aria-hidden="true"><rect x="7" y="28" width="7" height="19" rx="2"/><rect x="20" y="19" width="7" height="28" rx="2"/><rect x="33" y="24" width="7" height="23" rx="2"/><path d="M39 19c0-5 7-7 10-2 3-5 10-3 10 2 0 5-10 13-10 13s-10-8-10-13Z" transform="translate(-7 0)"/></svg>
+          <h3>Health-related fields</h3>
+          <div class="field-chips"><span>Cholesterol Level</span><span>Blood Pressure</span><span>BMI</span><span>Family Heart Disease</span><span>Stress Level</span></div>
+          <p>Units, measurement protocols, and some category definitions are not established by the source file.</p>
+        </article>
+        <article class="attribute-card outcome-card" id="field-outcome">
+          <p class="attribute-number">04 · 1 OUTCOME FIELD</p>
+          <svg class="attribute-art outcome-art" viewBox="0 0 56 56" aria-hidden="true"><rect x="9" y="7" width="36" height="43" rx="7"/><path d="M17 18h18M17 25h11"/><path d="m18 37 5 5 11-12"/></svg>
+          <h3>Recorded label</h3>
+          <div class="field-chips"><span>Heart Disease Status</span></div>
+          <p>Source Yes/No labels. The dataset has no documented case definition for this field.</p>
+        </article>
+      </div>
+
+      <div class="data-boundary" role="note">
+        <span class="boundary-icon" aria-hidden="true">i</span>
+        <div><strong>Keep the two purposes separate</strong><p>This course dataset does not document heart-failure diagnoses, ejection fraction, clinical symptoms, or treatment. A row marked <code>Yes</code> cannot be interpreted as a heart-failure case. The guide provides health background; the dashboard provides descriptive summaries of this file only.</p></div>
+        <a class="button button-primary" href="../Dashboard/dashboard.html">View the data dashboard <span aria-hidden="true">↗</span></a>
+      </div>
+      <p class="overlap-note clinical-context-note">The <a href="https://www.harvardhealth.org/heart-health/diagnosing-coronary-artery-disease" target="_blank" rel="noopener noreferrer">Harvard Health clinical-boundary guidance</a> cited in the README reinforces that clinical interpretation depends on more than this file’s undocumented label. No individual diagnosis or risk estimate is made here.</p>
+    </section>
+
+    <section class="source-panel panel" aria-labelledby="sources-heading">
+      <div>
+        <p class="section-index">READING &amp; SOURCE NOTES</p>
+        <h2 id="sources-heading">Learn from established health sources</h2>
+        <p>These links support the educational descriptions on this page. They are not a substitute for professional medical guidance.</p>
+      </div>
+      <ul class="source-list">
+        <li><a href="https://www.heartfoundation.org.au/your-heart/what-is-heart-disease" target="_blank" rel="noopener noreferrer">Australian Heart Foundation · What is heart disease?</a></li>
+        <li><a href="https://medlineplus.gov/heartdiseases.html" target="_blank" rel="noopener noreferrer">MedlinePlus · Heart diseases</a></li>
+        <li><a href="https://www.nhlbi.nih.gov/health/arrhythmias" target="_blank" rel="noopener noreferrer">NHLBI · Arrhythmias</a></li>
+        <li><a href="https://www.nhlbi.nih.gov/health/heart-valve-diseases/types" target="_blank" rel="noopener noreferrer">NHLBI · Types of heart valve disease</a></li>
+        <li><a href="https://www.nhlbi.nih.gov/health/cardiomyopathy" target="_blank" rel="noopener noreferrer">NHLBI · Cardiomyopathy</a></li>
+        <li><a href="https://www.cdc.gov/heart-defects/about/" target="_blank" rel="noopener noreferrer">CDC · Congenital heart defects</a></li>
+        <li><a href="https://www.heart.org/en/health-topics/heart-failure/heart-failure-explained" target="_blank" rel="noopener noreferrer">American Heart Association · Heart failure explained</a></li>
+        <li><a href="https://professional.heart.org/en/-/media/832EA0F4E73948848612F228F7FA2D35.pdf" target="_blank" rel="noopener noreferrer">AHA/ACC/HFSA · 2022 heart failure guideline</a></li>
+        <li><a href="https://www.harvardhealth.org/heart-health/diagnosing-coronary-artery-disease" target="_blank" rel="noopener noreferrer">Harvard Health Publishing · Diagnosing coronary artery disease</a></li>
+      </ul>
+    </section>
+
+    <footer class="page-footer">
+      <span>Heart Disease Data Analytics · Educational guide</span>
+      <a href="../Anatomy/index.html">Continue to the interactive 3D anatomy page ↗</a>
+    </footer>
+  </main>
+</body>
+</html>

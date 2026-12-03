@@ -9,6 +9,8 @@
   --domain-accent: #147d77;
   --domain-accent-2: #e56f55;
   --domain-accent-3: #249c90;
+  --domain-outcome-yes: #d65e47;
+  --domain-outcome-no: #218f8b;
 }
 
 html.style-youth,
@@ -376,7 +378,7 @@ select:focus-visible {
 
 .chart-svg text {
   fill: var(--domain-text);
-  font-size: 12px;
+  font-size: 11px;
 }
 
 .chart-svg .chart-grid .tick line { stroke: color-mix(in oklab, var(--domain-muted) 18%, transparent); }
@@ -384,20 +386,20 @@ select:focus-visible {
 .chart-svg .chart-y-axis .domain { stroke: var(--domain-border); }
 .chart-svg .chart-y-axis .tick line { stroke: transparent; }
 .chart-svg .chart-axis-title { fill: var(--domain-muted); font-size: 11px; font-weight: 700; }
-.chart-svg .chart-figure-title { fill: var(--domain-text); font-size: 19px; font-weight: 800; }
-.chart-svg .chart-figure-subtitle { fill: var(--domain-muted); font-size: 12px; font-weight: 600; }
-.chart-svg .rate-interval { stroke: var(--domain-accent-3); stroke-width: 3; stroke-linecap: round; }
-.chart-svg .rate-cap { stroke: var(--domain-accent-3); stroke-width: 2; }
-.chart-svg .rate-dot { fill: var(--domain-accent-2); stroke: #fff; stroke-width: 2; }
+.chart-svg .chart-figure-title { fill: var(--domain-text); font-size: 18px; font-weight: 800; }
+.chart-svg .chart-figure-subtitle { fill: var(--domain-muted); font-size: 11px; font-weight: 600; }
+.chart-svg .rate-interval { stroke: var(--domain-outcome-no); stroke-width: 3; stroke-linecap: round; }
+.chart-svg .rate-cap { stroke: var(--domain-outcome-no); stroke-width: 2; }
+.chart-svg .rate-dot { fill: var(--domain-outcome-yes); stroke: #fff; stroke-width: 2; }
 .chart-svg .rate-value { fill: var(--domain-text); font-size: 12px; font-weight: 800; }
 .chart-svg .rate-denominator { fill: var(--domain-muted); font-size: 10px; font-weight: 600; }
 .chart-svg .box-whisker,
 .chart-svg .box-cap { stroke: var(--domain-muted); stroke-width: 1.6; }
 .chart-svg .box-rect { stroke-width: 1.5; }
-.chart-svg .box-rect.disease { fill: color-mix(in oklab, var(--domain-accent-2) 22%, var(--domain-surface)); stroke: var(--domain-accent-2); }
-.chart-svg .box-rect.comparison { fill: color-mix(in oklab, var(--domain-accent-3) 22%, var(--domain-surface)); stroke: var(--domain-accent-3); }
+.chart-svg .box-rect.disease { fill: color-mix(in oklab, var(--domain-outcome-yes) 22%, var(--domain-surface)); stroke: var(--domain-outcome-yes); }
+.chart-svg .box-rect.comparison { fill: color-mix(in oklab, var(--domain-outcome-no) 22%, var(--domain-surface)); stroke: var(--domain-outcome-no); }
 .chart-svg .box-median { stroke: var(--domain-text); stroke-width: 2.5; }
-.chart-svg .box-outlier { fill: var(--domain-accent-2); fill-opacity: 0.72; }
+.chart-svg .box-outlier { fill: var(--domain-outcome-yes); fill-opacity: 0.72; }
 .chart-svg .histogram-bar { fill-opacity: 1; }
 .chart-svg .chart-legend text { fill: var(--domain-text); font-size: 11px; }
 .chart-svg .empty-chart-label { fill: var(--domain-muted); font-size: 15px; font-weight: 700; }
@@ -405,7 +407,7 @@ select:focus-visible {
 .chart-method-note {
   margin: 4px 0 10px;
   color: var(--domain-muted);
-  font-size: 12px;
+  font-size: 11px;
   line-height: 1.55;
 }
 

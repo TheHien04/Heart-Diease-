@@ -107,6 +107,10 @@
 
 
 document.addEventListener("DOMContentLoaded", () => {
+  const requestLinkedFilter = (key, value) => {
+    window.dispatchEvent(new CustomEvent("dashboard:linked-filter", { detail: { key, value } }));
+  };
+
   // Danh sách các biểu đồ
   const charts = [
     { id: "chart1", title: "", type: "bar" },
@@ -120,12 +124,12 @@ document.addEventListener("DOMContentLoaded", () => {
   ];
 
   const VIZ = {
-    diseaseYes: "#E56F55",
-    diseaseNo: "#249C90",
-    genderMale: "#249C90",
-    genderFemale: "#E56F55",
-    cohortA: "#E56F55",
-    cohortB: "#249C90"
+    diseaseYes: "#D65E47",
+    diseaseNo: "#218F8B",
+    genderMale: "#218F8B",
+    genderFemale: "#D65E47",
+    cohortA: "#D65E47",
+    cohortB: "#218F8B"
   };
 
   // ============ HÀM VẼ – GIỮ NGUYÊN LOGIC, CHỈ CHỈNH TOOLTIP CHUNG ============
@@ -230,6 +234,16 @@ document.addEventListener("DOMContentLoaded", () => {
       .attr("height", d => height - margin.bottom - y(d.Yes))
       .attr("fill", VIZ.diseaseYes)
       .attr("opacity", 1)
+      .attr("role", "button")
+      .attr("tabindex", 0)
+      .attr("aria-label", d => `Filter all charts to age group ${d.ageGroup}`)
+      .on("click", (_, d) => requestLinkedFilter("age", d.ageGroup === "80+" ? ">80" : d.ageGroup))
+      .on("keydown", (event, d) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          requestLinkedFilter("age", d.ageGroup === "80+" ? ">80" : d.ageGroup);
+        }
+      })
       .on("mouseover", function (event, d) {
         d3.select(this).attr("opacity", 1);
         tooltip.transition().duration(200).style("opacity", 1);
@@ -253,6 +267,16 @@ document.addEventListener("DOMContentLoaded", () => {
       .attr("height", d => height - margin.bottom - y(d.No))
       .attr("fill", VIZ.diseaseNo)
       .attr("opacity", 1)
+      .attr("role", "button")
+      .attr("tabindex", 0)
+      .attr("aria-label", d => `Filter all charts to age group ${d.ageGroup}`)
+      .on("click", (_, d) => requestLinkedFilter("age", d.ageGroup === "80+" ? ">80" : d.ageGroup))
+      .on("keydown", (event, d) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          requestLinkedFilter("age", d.ageGroup === "80+" ? ">80" : d.ageGroup);
+        }
+      })
       .on("mouseover", function (event, d) {
         d3.select(this).attr("opacity", 1);
         tooltip.transition().duration(200).style("opacity", 1);
@@ -323,7 +347,8 @@ document.addEventListener("DOMContentLoaded", () => {
       rowHeight: 68,
       margin: { top: 28, right: 132, bottom: 62, left: 104 },
       maxShare: 0.3,
-      includeTable: false
+      includeTable: false,
+      onGroupSelect: (label) => requestLinkedFilter("gender", label)
     });
   }
 
@@ -436,7 +461,21 @@ document.addEventListener("DOMContentLoaded", () => {
       .data(currentData)
       .join("g")
       .attr("class", "bar-group")
+      .attr("role", "button")
+      .attr("tabindex", 0)
+      .attr("aria-label", d => `Filter all charts to smoking group ${d.Smoking === "Yes" ? "Yes" : "No"}`)
       .attr("transform", d => `translate(${x0(d.Smoking)},0)`)
+      .on("click", (event, d) => {
+        event.stopPropagation();
+        requestLinkedFilter("smoking", d.Smoking);
+      })
+      .on("keydown", (event, d) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          event.stopPropagation();
+          requestLinkedFilter("smoking", d.Smoking);
+        }
+      })
       .selectAll("rect")
       .data(d => keys.map(key => ({ key, value: d[key], total: d.Total, smoking: d.Smoking })))
       .join("rect")
@@ -1780,6 +1819,7 @@ document.addEventListener("DOMContentLoaded", () => {
   function clearStoryFocus() {
     const nodes = document.querySelectorAll(".chart");
     nodes.forEach(el => el.classList.remove("story-focus"));
+    document.body.classList.remove("story-stepping");
   }
 
   function renderStoryList() {
@@ -1788,56 +1828,157 @@ document.addEventListener("DOMContentLoaded", () => {
     storyList.innerHTML = "";
     currentStorySteps.forEach((step, idx) => {
       const li = document.createElement("li");
-      li.textContent = step.text;
-      if (idx === storyIndex && storyPlaying) li.classList.add("active");
+      if (idx === storyIndex) li.classList.add("active");
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "story-step-button";
+      button.textContent = step.text;
+      button.setAttribute("aria-label", `Step ${idx + 1} of ${currentStorySteps.length}: ${step.text}`);
+      if (idx === storyIndex) button.setAttribute("aria-current", "step");
+      button.addEventListener("click", () => {
+        pauseStory(false);
+        displayStoryStep(idx);
+      });
+      li.appendChild(button);
       storyList.appendChild(li);
     });
+    syncStoryControls();
   }
 
   function updateStoryDraft(filtered) {
     currentStorySteps = buildStorySteps(filtered);
-    storyIndex = 0;
+    storyIndex = -1;
+    storyHasStarted = false;
+    storyComplete = false;
     if (!storyPlaying) {
+      clearStoryFocus();
       const status = document.getElementById("story-status");
-      if (status) status.textContent = "Story ready. Press Play Story.";
+      if (status) status.textContent = "Story ready. Choose Play or Next to begin.";
       renderStoryList();
     }
   }
 
-  function playStory() {
-    if (!currentStorySteps.length) return;
-    stopStory(false);
-    storyPlaying = true;
-    document.body.classList.add("story-playing");
-    const status = document.getElementById("story-status");
-
-    const runStep = () => {
-      const step = currentStorySteps[storyIndex];
-      if (!step) return;
-      setStoryFocus(step.chartId);
-      if (status) status.textContent = `Step ${storyIndex + 1}/${currentStorySteps.length}: ${step.text}`;
-      renderStoryList();
-      storyIndex += 1;
-      if (storyIndex >= currentStorySteps.length) storyIndex = 0;
-    };
-
-    runStep();
-    storyTimer = setInterval(runStep, 3500);
+  function syncStoryControls() {
+    const playButton = document.getElementById("story-play-btn");
+    const pauseButton = document.getElementById("story-stop-btn");
+    const previousButton = document.getElementById("story-previous-btn");
+    const nextButton = document.getElementById("story-next-btn");
+    const progress = document.getElementById("story-progress");
+    const hasSteps = currentStorySteps.length > 0;
+    if (playButton) {
+      playButton.disabled = !hasSteps || storyPlaying;
+      playButton.textContent = storyPlaying ? "Playing…" : storyHasStarted && !storyComplete ? "Resume" : "Play";
+    }
+    if (pauseButton) {
+      pauseButton.disabled = !storyPlaying && !storyHasStarted;
+      pauseButton.textContent = storyPlaying ? "Pause" : storyHasStarted ? "Exit focus" : "Pause";
+    }
+    if (previousButton) previousButton.disabled = !hasSteps || storyIndex <= 0;
+    if (nextButton) nextButton.disabled = !hasSteps || storyComplete;
+    if (progress) {
+      progress.max = Math.max(1, currentStorySteps.length);
+      progress.value = storyIndex >= 0 ? storyIndex + 1 : 0;
+      progress.setAttribute("aria-valuetext", storyIndex >= 0
+        ? `Step ${storyIndex + 1} of ${currentStorySteps.length}`
+        : `0 of ${currentStorySteps.length} steps`);
+    }
   }
 
-  function stopStory(updateStatus = true) {
+  function displayStoryStep(index) {
+    if (!currentStorySteps.length) return;
+    storyIndex = Math.max(0, Math.min(index, currentStorySteps.length - 1));
+    storyHasStarted = true;
+    storyComplete = false;
+    const step = currentStorySteps[storyIndex];
+    setStoryFocus(step.chartId);
+    document.body.classList.add("story-stepping");
+    const status = document.getElementById("story-status");
+    if (status) status.textContent = `Step ${storyIndex + 1} of ${currentStorySteps.length}. ${step.text}`;
+    const chart = document.getElementById(step.chartId);
+    if (chart && !document.body.classList.contains("story-auto-playing")) {
+      const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      chart.scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth", block: "center" });
+    }
+    renderStoryList();
+  }
+
+  function completeStory() {
     storyPlaying = false;
     if (storyTimer) {
       clearInterval(storyTimer);
       storyTimer = null;
     }
     document.body.classList.remove("story-playing");
+    document.body.classList.remove("story-auto-playing");
+    storyComplete = true;
+    const status = document.getElementById("story-status");
+    if (status) status.textContent = `Story complete · ${currentStorySteps.length} descriptive views reviewed. Choose Play to start again.`;
+    renderStoryList();
+  }
+
+  function advanceStory() {
+    if (storyIndex >= currentStorySteps.length - 1) {
+      completeStory();
+      return;
+    }
+    displayStoryStep(storyIndex + 1);
+  }
+
+  function playStory() {
+    if (!currentStorySteps.length || storyPlaying) return;
+    if (storyComplete || storyIndex < 0) displayStoryStep(0);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const status = document.getElementById("story-status");
+      if (status) status.textContent = `Reduced motion is enabled. Use Next to advance through the story. Step ${storyIndex + 1} of ${currentStorySteps.length}: ${currentStorySteps[storyIndex].text}`;
+      syncStoryControls();
+      return;
+    }
+    storyPlaying = true;
+    document.body.classList.add("story-playing", "story-auto-playing");
+    const status = document.getElementById("story-status");
+    const announceCurrent = () => {
+      const step = currentStorySteps[storyIndex];
+      if (step && status) status.textContent = `Playing · Step ${storyIndex + 1} of ${currentStorySteps.length}. ${step.text}`;
+    };
+    announceCurrent();
+    syncStoryControls();
+    storyTimer = setInterval(() => {
+      if (storyIndex >= currentStorySteps.length - 1) {
+        completeStory();
+        return;
+      }
+      displayStoryStep(storyIndex + 1);
+      announceCurrent();
+    }, 6200);
+  }
+
+  function pauseStory(announce = true) {
+    if (storyTimer) {
+      clearInterval(storyTimer);
+      storyTimer = null;
+    }
+    const wasPlaying = storyPlaying;
+    storyPlaying = false;
+    document.body.classList.remove("story-playing", "story-auto-playing");
+    if (announce && wasPlaying) {
+      const status = document.getElementById("story-status");
+      if (status) status.textContent = storyIndex >= 0
+        ? `Paused at step ${storyIndex + 1} of ${currentStorySteps.length}. Use Previous, Next, or Resume.`
+        : "Story paused.";
+    }
+    syncStoryControls();
+  }
+
+  function stopStory(updateStatus = true) {
+    pauseStory(false);
     clearStoryFocus();
     if (updateStatus) {
       const status = document.getElementById("story-status");
-      if (status) status.textContent = "Story stopped.";
+      if (status) status.textContent = storyIndex >= 0
+        ? `Story focus cleared at step ${storyIndex + 1} of ${currentStorySteps.length}. Choose Resume or Next to continue.`
+        : "Story stopped. Choose Play or Next to continue.";
     }
-    renderStoryList();
+    syncStoryControls();
   }
 
   async function svgToPngDataUrl(svgEl) {
@@ -2000,9 +2141,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
   let currentFilteredData = [];
   let currentStorySteps = [];
-  let storyIndex = 0;
+  let storyIndex = -1;
   let storyTimer = null;
   let storyPlaying = false;
+  let storyHasStarted = false;
+  let storyComplete = false;
   let refreshVisualTimer = null;
 
   function pulseChartRefresh() {
@@ -2031,6 +2174,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const smokingSel = document.getElementById("global-smoking-filter");
     const resetBtn = document.getElementById("global-reset-filter");
     const copyCohortLinkBtn = document.getElementById("copy-cohort-link");
+    const printDashboardBtn = document.getElementById("print-dashboard");
+    const printCohortSummary = document.getElementById("print-cohort-summary");
     const cohortLinkStatus = document.getElementById("cohort-link-status");
     const accessibleChartSelect = document.getElementById("accessible-chart-select");
     const exportChartSel = document.getElementById("export-chart-select");
@@ -2038,6 +2183,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const exportPdfBtn = document.getElementById("export-pdf-btn");
     const storyPlayBtn = document.getElementById("story-play-btn");
     const storyStopBtn = document.getElementById("story-stop-btn");
+    const storyPreviousBtn = document.getElementById("story-previous-btn");
+    const storyNextBtn = document.getElementById("story-next-btn");
     const compareRunBtn = document.getElementById("compare-run-btn");
     const cohortAGender = document.getElementById("cohort-a-gender");
     const cohortASmoking = document.getElementById("cohort-a-smoking");
@@ -2128,6 +2275,15 @@ document.addEventListener("DOMContentLoaded", () => {
       if (ageSel) ageSel.value = filters.age;
       if (genderSel) genderSel.value = filters.gender;
       if (smokingSel) smokingSel.value = filters.smoking;
+    }
+
+    function updatePrintCohortSummary() {
+      if (!printCohortSummary) return;
+      const ageLabel = filters.age === "all" ? "All age bands" : filters.age === "<16" ? "Under 16" : filters.age === ">80" ? "80+" : `${filters.age} years`;
+      const genderLabel = filters.gender === "all" ? "All genders" : filters.gender;
+      const smokingLabel = filters.smoking === "all" ? "All smoking groups" : filters.smoking === "Yes" ? "Recorded smoker" : "Recorded non-smoker";
+      const generated = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short" }).format(new Date());
+      printCohortSummary.textContent = `Active cohort: ${ageLabel} · ${genderLabel} · ${smokingLabel}. Generated ${generated}. Outcome values are undocumented source labels; results describe this course file.`;
     }
 
     function ageBinForValue(value, direction) {
@@ -3052,6 +3208,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function refresh() {
+      updatePrintCohortSummary();
       renderAll(data, filters);
       runCompare();
       renderRiskMatrix();
@@ -3062,6 +3219,18 @@ document.addEventListener("DOMContentLoaded", () => {
         playStory();
       }
     }
+
+    window.addEventListener("dashboard:linked-filter", (event) => {
+      const { key, value } = event.detail || {};
+      if (!["age", "gender", "smoking"].includes(key)) return;
+      filters[key] = filters[key] === value ? "all" : value;
+      syncFilterControlsFromState();
+      refresh();
+      const status = document.getElementById("cohort-link-status");
+      if (status) status.textContent = filters[key] === "all"
+        ? `Cleared ${key} selection. All linked charts show the broader cohort.`
+        : `Filtered all charts by ${key}: ${value}. Select the same mark again or use Reset Filters to clear.`;
+    });
 
     if (ageSel) {
       ageSel.addEventListener("change", function () {
@@ -3092,6 +3261,7 @@ document.addEventListener("DOMContentLoaded", () => {
         refresh();
       });
     }
+    if (printDashboardBtn) printDashboardBtn.addEventListener("click", () => window.print());
     if (copyCohortLinkBtn) copyCohortLinkBtn.addEventListener("click", copyCohortLink);
     if (accessibleChartSelect) {
       accessibleChartSelect.addEventListener("change", () => renderAccessibleChartTable(currentFilteredData));
@@ -3131,7 +3301,19 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     if (storyPlayBtn) storyPlayBtn.addEventListener("click", playStory);
-    if (storyStopBtn) storyStopBtn.addEventListener("click", () => stopStory(true));
+    if (storyStopBtn) storyStopBtn.addEventListener("click", () => {
+      if (storyPlaying) pauseStory(true);
+      else stopStory(true);
+    });
+    if (storyPreviousBtn) storyPreviousBtn.addEventListener("click", () => {
+      pauseStory(false);
+      displayStoryStep(storyIndex <= 0 ? 0 : storyIndex - 1);
+    });
+    if (storyNextBtn) storyNextBtn.addEventListener("click", () => {
+      pauseStory(false);
+      if (storyIndex < 0) displayStoryStep(0);
+      else advanceStory();
+    });
 
     if (compareRunBtn) {
       compareRunBtn.addEventListener("click", runCompare);

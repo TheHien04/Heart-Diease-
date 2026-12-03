@@ -5,12 +5,12 @@
     grid: "#d9e3ec",
     accent: "#147d77",
     accentSoft: "#d9efec",
-    disease: "#E56F55",
-    no: "#249C90",
-    male: "#249C90",
-    female: "#E56F55",
-    cohortA: "#E56F55",
-    cohortB: "#249C90"
+    disease: "#D65E47",
+    no: "#218F8B",
+    male: "#218F8B",
+    female: "#D65E47",
+    cohortA: "#D65E47",
+    cohortB: "#218F8B"
   };
 
   function applyPageEntrance() {
@@ -207,7 +207,24 @@
 
     const group = svg.selectAll(".rate-row").data(summaries).join("g")
       .attr("class", "rate-row")
+      .attr("role", options.onGroupSelect ? "button" : null)
+      .attr("tabindex", options.onGroupSelect ? 0 : null)
+      .attr("aria-label", options.onGroupSelect ? item => `Filter linked dashboard charts to ${item.label}` : null)
       .attr("transform", item => `translate(0,${y(item.label) + y.bandwidth() / 2})`);
+    if (options.onGroupSelect) {
+      group
+        .on("click", (event, item) => {
+          event.stopPropagation();
+          options.onGroupSelect(item.label, item);
+        })
+        .on("keydown", (event, item) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            event.stopPropagation();
+            options.onGroupSelect(item.label, item);
+          }
+        });
+    }
     group.append("line").attr("class", "rate-interval")
       .attr("x1", item => x(item.low)).attr("x2", item => x(item.high)).attr("y1", 0).attr("y2", 0);
     group.append("line").attr("class", "rate-cap")

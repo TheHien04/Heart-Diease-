@@ -12,3 +12,8 @@ __pycache__/
 
 # Editor
 .vscode/
+
+# Microsoft Office temporary lock files
+~$*.docx
+~$*.xlsx
+~$*.pptx
