@@ -196,11 +196,11 @@ Figures 1-5 and 7 are viewport captures of the local project in the `Fresh Clini
   <figcaption><strong>Figure 1.</strong> Integrated overview with all filters set to All. Coral marks recorded Status=Yes and teal marks recorded Status=No. The dataset note states that these are undocumented source labels, not verified diagnoses.</figcaption>
 </figure>
 
-### 7.2 Domain 8 chart — current build
+### 7.2 Standalone chart view — Domain 8
 
 <figure>
-  <img src="Report/figures/domain8-current-screenshot.png" alt="Current Domain 8 cholesterol-value distribution by recorded gender, with number of records on the y-axis and an explicit note that the physical unit is undocumented" width="100%" />
-  <figcaption><strong>Figure 2.</strong> Domain 8 uses 9,951 records with valid gender and cholesterol values. Teal and coral distinguish the recorded gender categories; the x-axis reports cholesterol values without assigning a physical unit, and the y-axis counts records.</figcaption>
+  <img src="Report/figures/domain8-current-screenshot.png" alt="Standalone current-build Domain 8 page showing the cholesterol-value distribution by recorded gender, with record counts and an explicit note that the physical unit is undocumented" width="100%" />
+  <figcaption><strong>Figure 2.</strong> Standalone current-build view of the Domain 8 chart. The analysis is presented in Section 5 under Domain 8; it is shown again here to document the chart in its page context. Grouped bars count records in 10-value bins (Male n=4,987; Female n=4,964; total n=9,951). The source does not document the cholesterol measurement unit.</figcaption>
 </figure>
 
 ### 7.3 Dashboard and Website Functions (Purpose + Example)
