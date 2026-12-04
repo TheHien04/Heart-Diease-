@@ -50,7 +50,7 @@ def wilson_ci(successes: int, total: int, z: float = 1.96) -> tuple[float, float
     return p, low, high
 
 
-def risk_diff_ci(success_a: int, total_a: int, success_b: int, total_b: int) -> tuple[float, float, float]:
+def observed_share_difference_ci(success_a: int, total_a: int, success_b: int, total_b: int) -> tuple[float, float, float]:
     if total_a <= 0 or total_b <= 0:
         return 0.0, 0.0, 0.0
     p_a, low_a, high_a = wilson_ci(success_a, total_a)
@@ -79,6 +79,7 @@ def main() -> int:
         return 1
 
     total = 0
+    outcome_valid = 0
     disease_yes = 0
     smokers_total = 0
     smokers_yes = 0
@@ -92,6 +93,9 @@ def main() -> int:
             status = (row.get("Heart Disease Status") or "").strip()
             smoke = normalize_smoking((row.get("Smoking") or "").strip())
 
+            if status not in {"Yes", "No"}:
+                continue
+            outcome_valid += 1
             if status == "Yes":
                 disease_yes += 1
             if smoke == "Yes":
@@ -108,7 +112,7 @@ def main() -> int:
     if total < args.min_total:
         failures.append(f"total rows {total} < min_total {args.min_total}")
 
-    p, low, high = wilson_ci(disease_yes, total)
+    p, low, high = wilson_ci(disease_yes, outcome_valid)
     ci_width_pts = (high - low) * 100
 
     if not (0 <= p <= 1 and 0 <= low <= high <= 1):
@@ -129,7 +133,7 @@ def main() -> int:
             f"non-smoker segment size {non_total} < min_segment {args.min_segment}"
         )
 
-    diff, diff_low, diff_high = risk_diff_ci(smokers_yes, smokers_total, non_yes, non_total)
+    diff, diff_low, diff_high = observed_share_difference_ci(smokers_yes, smokers_total, non_yes, non_total)
     if not all(math.isfinite(x) for x in (diff, diff_low, diff_high)):
         failures.append("outcome-share difference CI produced non-finite value")
     if diff_low > diff_high:
@@ -139,7 +143,7 @@ def main() -> int:
 
     print("Statistical sanity summary")
     print(f" - Total rows: {total}")
-    print(f" - Observed outcome share = Yes: {p * 100:.2f}% (95% Wilson CI {low * 100:.2f}–{high * 100:.2f}%)")
+    print(f" - Observed Yes share: {p * 100:.2f}% ({disease_yes}/{outcome_valid}; 95% Wilson CI {low * 100:.2f}–{high * 100:.2f}%)")
     print(f" - CI width: {ci_width_pts:.2f} percentage points")
     print(
         " - Observed smoker minus non-smoker outcome-share difference: "

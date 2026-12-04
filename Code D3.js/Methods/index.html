@@ -42,6 +42,7 @@
 
     <nav class="section-nav" aria-label="Methods sections">
       <a href="#profile">File profile</a>
+      <a href="#trend-readiness">Trend readiness</a>
       <a href="#processing">Processing</a>
       <a href="#statistics">Chart methods</a>
       <a href="#provenance">Provenance &amp; limits</a>
@@ -79,8 +80,25 @@
       </div>
     </section>
 
+    <section class="content-section trend-section" id="trend-readiness" aria-labelledby="trend-title">
+      <div class="section-heading">
+        <div><p class="section-index">02 / LONGITUDINAL DATA READINESS</p><h2 id="trend-title">Trends need repeated measurements</h2></div>
+        <p class="section-intro">This CSV has no verified dates or participant-history key, so its temporal structure is unknown.</p>
+      </div>
+      <div class="trend-status panel">
+        <span class="trend-status-mark" aria-hidden="true">↗</span>
+        <div><strong>Not trend-ready</strong><p>The current CSV cannot show change within a person over time. No wearable or clinical measurements have been connected.</p></div>
+      </div>
+      <div class="trend-grid">
+        <article class="panel trend-card"><span class="trend-step">MISSING IN THIS FILE</span><h3>Time and continuity</h3><p>No verified measurement timestamp or stable pseudonymous participant identifier is available to order observations and link repeat records safely.</p></article>
+        <article class="panel trend-card"><span class="trend-step">MISSING IN THIS FILE</span><h3>Repeated measurements</h3><p>No time series of heart rate, HRV, sleep, activity, blood pressure, ECG, or heart sounds is supplied. A single snapshot cannot define a personal baseline or trend.</p></article>
+        <article class="panel trend-card"><span class="trend-step">REQUIRED BEFORE FUTURE USE</span><h3>Measurement context</h3><p>Document units, device and method, sampling cadence, valid ranges, missingness, consent and privacy controls, and a prespecified person-level summary plan.</p></article>
+      </div>
+      <div class="callout"><strong>Design reference, not integration:</strong> Oura presents multi-night trends against a personal baseline, while Eko describes encounter-based organization and playback for recordings made with its devices. Those workflows depend on longitudinal or recorded device data; this project has neither. See <a href="https://support.ouraring.com/hc/en-us/articles/52628245043859-Heart-Health-Hub" target="_blank" rel="noopener noreferrer">Oura Heart Health Hub</a> and <a href="https://support.ekohealth.com/hc/en-us/articles/10303967065883-Overview-of-the-Eko-App" target="_blank" rel="noopener noreferrer">Eko App overview</a>. No Oura/Eko data, scoring, diagnostic logic, or device connection is implemented here.</div>
+    </section>
+
     <section class="content-section" id="processing" aria-labelledby="processing-title">
-      <div class="section-heading"><div><p class="section-index">02 / PREPROCESSING DECISIONS</p><h2 id="processing-title">What happens to the records</h2></div></div>
+      <div class="section-heading"><div><p class="section-index">03 / PREPROCESSING DECISIONS</p><h2 id="processing-title">What happens to the records</h2></div></div>
       <div class="process-grid">
         <article class="process-step"><span>01</span><h3>Load the supplied CSV</h3><p>The dashboard reads the course-provided file from the repository. It contains 10 predictor fields and one Yes/No field named <code>Heart Disease Status</code>.</p></article>
         <article class="process-step"><span>02</span><h3>Preserve rows and blanks</h3><p>Whitespace is trimmed for summaries. Blank predictor values are not imputed; a chart excludes a row only when the variable it needs is missing or invalid.</p></article>
@@ -91,7 +109,7 @@
     </section>
 
     <section class="content-section" id="statistics" aria-labelledby="statistics-title">
-      <div class="section-heading"><div><p class="section-index">03 / HOW TO READ THE VIEWS</p><h2 id="statistics-title">Chart and uncertainty methods</h2></div></div>
+      <div class="section-heading"><div><p class="section-index">04 / HOW TO READ THE VIEWS</p><h2 id="statistics-title">Chart and uncertainty methods</h2></div></div>
       <div class="method-grid">
         <article class="panel method-card"><span class="method-number">A</span><h3>Counts and within-group shares</h3><p>Count charts show records with the required fields. Where a share is shown, it is the number marked <code>Yes</code> divided by the valid records in that group with a known outcome label.</p></article>
         <article class="panel method-card"><span class="method-number">B</span><h3>Proportion intervals</h3><p>Group outcome shares use nominal, pointwise 95% Wilson intervals. These are unadjusted summaries under independent-binomial assumptions; the source sampling design and record independence are undocumented.</p></article>
@@ -104,7 +122,7 @@
     </section>
 
     <section class="content-section provenance-section" id="provenance" aria-labelledby="provenance-title">
-      <div class="section-heading"><div><p class="section-index">04 / EVIDENCE BOUNDARIES</p><h2 id="provenance-title">Provenance, units, and intended use</h2></div></div>
+      <div class="section-heading"><div><p class="section-index">05 / EVIDENCE BOUNDARIES</p><h2 id="provenance-title">Provenance, units, and intended use</h2></div></div>
       <div class="provenance-grid">
         <article class="panel provenance-card"><span class="provenance-mark">01</span><h3>Source identity is provisional</h3><p>The repository records a probable upstream match to the <a href="https://www.kaggle.com/datasets/oktayrdeki/heart-disease" target="_blank" rel="noopener noreferrer">Kaggle “Heart Disease” listing</a> based on shared columns and missing counts. Row-level identity has not been verified against an original snapshot.</p></article>
         <article class="panel provenance-card"><span class="provenance-mark">02</span><h3>Original study details are unknown</h3><p>Population, collection dates, sites, sampling frame, record unit, outcome definition, and measurement procedures are not established in the project files.</p></article>

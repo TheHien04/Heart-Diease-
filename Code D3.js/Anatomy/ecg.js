@@ -87,4 +87,68 @@
   reducedMotion.addEventListener("change", stop);
   stop();
   update();
+
+  const rhythmWorkflow = document.getElementById("rhythm-care");
+  if (rhythmWorkflow) {
+    const pathButtons = [...rhythmWorkflow.querySelectorAll("[data-rhythm-path]")];
+    const stageButtons = [...rhythmWorkflow.querySelectorAll("[data-rhythm-stage]")];
+    const stageKicker = document.getElementById("rhythm-stage-kicker");
+    const stageTitle = document.getElementById("rhythm-stage-title");
+    const stageDescription = document.getElementById("rhythm-stage-description");
+    const workflows = {
+      spot: {
+        label: "PERSONAL ECG",
+        stages: [
+          { label: "Capture", title: "Capture a short ECG", description: "A compatible personal ECG device records a brief tracing when the person starts it. Device, lead count, and supported analysis vary." },
+          { label: "Save or send", title: "Save or share the tracing", description: "Some connected-care workflows transfer a recording to a clinician portal. This learning page does not store or transmit any ECG data." },
+          { label: "Clinical review", title: "Review the signal in context", description: "A product may provide automated labels for selected patterns. A clinician interprets an actual tracing with symptoms and medical context; this demo produces no rhythm label." },
+          { label: "Follow-up", title: "Decide on follow-up", description: "A care team determines any next step. A brief user-started recording samples a moment and is not continuous monitoring." }
+        ]
+      },
+      remote: {
+        label: "REMOTE DEVICE FOLLOW-UP",
+        stages: [
+          { label: "Monitor", title: "Monitor under a care plan", description: "An implanted cardiac monitor or heart device collects device-specific information under a clinician's plan. The data depend on the device and its intended use." },
+          { label: "Transmit", title: "Transmit through a compatible monitor", description: "A compatible phone app or home transmitter can send information to a clinic and show connection or transmission status. Setup varies by device and region." },
+          { label: "Clinic review", title: "Review transmitted information", description: "A clinic team reviews information through its workflow. Successful transmission does not mean a clinician has already reviewed it." },
+          { label: "Follow-up", title: "Continue clinician-directed follow-up", description: "Remote monitoring supports ongoing device care. This page has no live alerts, clinical routing, or emergency function." }
+        ]
+      }
+    };
+    let selectedPath = "spot";
+    let selectedStage = 0;
+
+    const renderWorkflow = () => {
+      const workflow = workflows[selectedPath];
+      const stage = workflow.stages[selectedStage];
+      rhythmWorkflow.dataset.path = selectedPath;
+      pathButtons.forEach((button) => {
+        button.setAttribute("aria-pressed", String(button.dataset.rhythmPath === selectedPath));
+      });
+      stageButtons.forEach((button, index) => {
+        const active = index === selectedStage;
+        button.setAttribute("aria-pressed", String(active));
+        button.setAttribute("aria-label", `${active ? "Selected step" : "Show step"} ${index + 1}: ${workflow.stages[index].label}`);
+        button.querySelector("strong").textContent = workflow.stages[index].label;
+      });
+      stageKicker.textContent = `${workflow.label} · STEP ${String(selectedStage + 1).padStart(2, "0")} / 04`;
+      stageTitle.textContent = stage.title;
+      stageDescription.textContent = stage.description;
+    };
+
+    pathButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        selectedPath = button.dataset.rhythmPath;
+        selectedStage = 0;
+        renderWorkflow();
+      });
+    });
+    stageButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        selectedStage = Number(button.dataset.rhythmStage);
+        renderWorkflow();
+      });
+    });
+    renderWorkflow();
+  }
 })();

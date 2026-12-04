@@ -1,0 +1,162 @@
+.cardiac-page { width: min(1560px, 100%); padding-top: 34px; }
+.cycle-hero { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 22px; }
+.cycle-hero h1 { max-width: 790px; margin-bottom: 8px; font-size: clamp(31px, 4.1vw, 52px); }
+.cycle-hero .hero-description { max-width: 760px; }
+.cycle-layout { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(310px, .72fr); align-items: stretch; gap: 16px; }
+.cycle-studio, .pv-panel { min-width: 0; padding: 22px; }
+.cycle-studio-heading, .pv-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.cycle-studio-heading h2, .pv-heading h2 { margin: 0; color: var(--ink); font-size: clamp(19px, 2vw, 24px); line-height: 1.25; letter-spacing: -.035em; }
+.cycle-studio-heading .panel-intro { margin: 7px 0 0; max-width: 680px; font-size: 11px; }
+.cycle-actions { display: flex; flex: 0 0 auto; align-items: center; gap: 8px; }
+.cycle-play-button, .cycle-reset-button, .cycle-share-button { display: inline-flex; min-height: 42px; align-items: center; justify-content: center; gap: 7px; padding: 0 13px; border: 1px solid #b7d7d2; border-radius: 10px; color: #236d68; background: #f3faf8; font: 800 10px var(--body); cursor: pointer; }
+.cycle-play-button { border-color: var(--teal); color: #fff; background: var(--teal); box-shadow: 0 8px 20px rgba(20, 125, 119, .16); }
+.cycle-play-button:hover { background: #106f6a; }
+.cycle-share-button:hover, .cycle-reset-button:hover { background: #eaf5f3; }
+.cycle-share-button > span:first-child { color: var(--coral); font-size: 14px; }
+.control-symbol { font-size: 11px; line-height: 1; }
+.cycle-legend { display: flex; flex-wrap: wrap; gap: 8px 15px; margin: 15px 0 10px; padding: 9px 11px; border: 1px solid #e2ebea; border-radius: 11px; background: #fbfdfd; }
+.cycle-legend > span { display: inline-flex; align-items: center; gap: 6px; color: #5e777d; font-size: 9px; font-weight: 800; }
+.legend-line { display: inline-block; width: 16px; border-top: 3px solid; border-radius: 99px; }
+.aortic-line { border-color: #1d8881; }
+.ventricular-line { border-color: #db7059; }
+.atrial-line { border-color: #6385a2; }
+.volume-line { border-color: #b88749; }
+.heart-sound-line { border-color: #df6d54; border-top-style: dotted; }
+.cycle-traces { display: grid; gap: 9px; }
+.trace-card { overflow: hidden; border: 1px solid #e1eaea; border-radius: 12px; background: #fff; }
+.trace-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 9px 12px 0; }
+.trace-heading h3 { margin: 0; color: #284653; font: 800 10px/1.4 var(--body); }
+.trace-heading span { color: #82969a; font-size: 8px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; }
+.cycle-chart { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; }
+.pressure-trace-card .cycle-chart { margin-top: -1px; }
+.phase-band { fill: #f3f8f7; opacity: .72; }
+.phase-band:nth-child(even) { fill: #fff8f4; }
+.phase-band.is-active { fill: #dff0ed; opacity: .94; }
+.chart-grid line { stroke: #e6eeee; stroke-width: 1; }
+.chart-axis path, .chart-axis line { stroke: #b7c7c9; }
+.chart-axis text { fill: #70868a; font: 700 8px var(--body); }
+.chart-y-label { fill: #627d82; font: 800 8px var(--body); letter-spacing: .04em; }
+.chart-x-label { fill: #7e9296; font: 700 8px var(--body); }
+.pressure-path, .volume-path, .ecg-path, .phonocardiogram-path { fill: none; stroke-width: 2.7; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.pressure-aorta { stroke: #1d8881; }
+.pressure-ventricle { stroke: #db7059; }
+.pressure-atrium { stroke: #6385a2; stroke-width: 2.3; }
+.volume-path { stroke: #b88749; }
+.ecg-path { stroke: #27485b; stroke-width: 2.4; }
+.phonocardiogram-path { stroke: #df6d54; stroke-width: 2.3; }
+.cycle-cursor { stroke: #193c4a; stroke-width: 1.6; stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; }
+.cycle-cursor-dot { stroke: #fff; stroke-width: 2; vector-effect: non-scaling-stroke; }
+.cursor-aorta { fill: #1d8881; }
+.cursor-ventricle { fill: #db7059; }
+.cursor-atrium { fill: #6385a2; }
+.cursor-ecg { fill: #27485b; }
+.cursor-volume { fill: #b88749; }
+.cursor-heart-sound { fill: #df6d54; }
+.sound-event-marker { stroke: #df6d54; stroke-width: 1.2; stroke-dasharray: 3 3; opacity: .75; }
+.sound-event-label { fill: #a14e3e; font: 900 9px var(--body); }
+.trace-caveat { margin: 0; padding: 0 12px 9px; color: #7b8584; font-size: 8px; line-height: 1.5; }
+.event-marker { stroke: #c5d4d5; stroke-width: 1; stroke-dasharray: 2 4; }
+.event-label { fill: #7c8f93; font: 800 8px var(--body); }
+.phase-controls { margin-top: 13px; }
+.phase-buttons { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.phase-button { display: flex; min-width: 0; min-height: 54px; flex-direction: column; align-items: flex-start; justify-content: center; gap: 3px; padding: 7px 8px; border: 1px solid #dbe7e7; border-radius: 10px; color: #49646f; background: #fff; text-align: left; cursor: pointer; }
+.phase-button > span { color: #879b9e; font-size: 7px; font-weight: 900; letter-spacing: .1em; }
+.phase-button strong { font: 800 8px/1.25 var(--body); }
+.phase-button:hover, .phase-button.is-current { border-color: #9ecbc4; color: #146e69; background: #edf7f5; }
+.phase-button.is-current > span { color: #177c75; }
+.cycle-scrub-label { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 13px; color: #4f6d77; font-size: 10px; font-weight: 800; }
+.cycle-scrub-label output { min-width: 45px; padding: 4px 7px; border-radius: 8px; color: #146e69; background: #eaf5f3; text-align: center; font-variant-numeric: tabular-nums; }
+.cycle-scrub { display: block; width: 100%; margin: 9px 0 0; accent-color: var(--teal); cursor: ew-resize; }
+.cycle-scrub:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; border-radius: 5px; }
+.cycle-scale { display: flex; justify-content: space-between; margin-top: 2px; color: #82969a; font-size: 8px; font-weight: 700; }
+.cycle-share-status { margin: 8px 0 0; color: #317771; font-size: 9px; font-weight: 800; }
+.cycle-share-status[hidden] { display: none; }
+.cycle-readout-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(220px, .75fr); gap: 9px; margin-top: 13px; }
+.cycle-phase-readout, .valve-state-card { min-width: 0; padding: 13px; border: 1px solid #dce9e7; border-radius: 12px; background: linear-gradient(120deg, #f3faf8, #fff); }
+.cycle-phase-readout h3, .valve-state-card h3 { margin: 0 0 5px; color: var(--ink); font: 800 13px/1.35 var(--heading); }
+.cycle-phase-readout .selected-kicker, .valve-state-card .selected-kicker { margin-bottom: 4px; }
+.cycle-phase-readout > p:last-child { margin: 0; color: var(--ink-soft); font-size: 9px; line-height: 1.6; }
+.valve-state-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 0; border-top: 1px solid #e5eeec; color: #5e777d; font-size: 9px; font-weight: 800; }
+.valve-state-row strong { min-width: 53px; padding: 4px 7px; border-radius: 7px; font-size: 8px; text-align: center; }
+.valve-open { color: #226d59; background: #e7f5ed; }
+.valve-closed { color: #775d56; background: #f7efec; }
+.heart-sound-note { margin: 5px 0 0; color: #788e91; font-size: 8px; line-height: 1.45; }
+.pv-panel { display: flex; flex-direction: column; }
+.pv-heading { align-items: center; }
+.pv-heading .section-index { margin-bottom: 6px; }
+.pv-heading h2 { font-size: 20px; }
+.pv-mark { display: grid; width: 36px; height: 36px; flex: 0 0 auto; place-items: center; border-radius: 12px; color: #d65e47; background: #fff0ec; font-size: 20px; }
+.pv-panel .panel-intro { margin: 8px 0 8px; font-size: 10px; }
+.pv-chart { display: block; width: min(100%, 430px); height: auto; margin: 3px auto 0; overflow: visible; }
+.pv-grid line { stroke: #e6eeee; stroke-width: 1; }
+.pv-axis path, .pv-axis line { stroke: #b7c7c9; }
+.pv-axis text { fill: #71868b; font: 700 8px var(--body); }
+.pv-axis-label { fill: #617b80; font: 800 9px var(--body); }
+.pv-loop-area { fill: rgba(20, 125, 119, .08); stroke: none; }
+.pv-loop-path { fill: none; stroke: #277f7b; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.pv-loop-arrow { fill: #277f7b; }
+.pv-current-point { fill: #db7059; stroke: #fff; stroke-width: 3; vector-effect: non-scaling-stroke; }
+.pv-point-halo { fill: rgba(219, 112, 89, .16); }
+.pv-stage-label { fill: #57747b; font: 800 8px var(--body); }
+.pv-phase-key { display: flex; flex-wrap: wrap; gap: 8px 13px; margin-top: 5px; }
+.pv-phase-key > span { display: inline-flex; align-items: center; gap: 5px; color: #627c82; font-size: 8px; font-weight: 800; }
+.phase-dot { width: 7px; height: 7px; border-radius: 50%; }
+.filling-dot { background: #b88749; }
+.contraction-dot { background: #db7059; }
+.ejection-dot { background: #1d8881; }
+.relaxation-dot { background: #6385a2; }
+.pv-caveat { margin-top: auto; padding: 10px 11px; border-left: 3px solid #dfa080; border-radius: 0 9px 9px 0; color: #705d56; background: #fff7f2; font-size: 8px; line-height: 1.55; }
+.pv-caveat strong { color: #71483d; }
+.anatomy-return-link { margin-top: 11px; color: #317771; font-size: 9px; font-weight: 800; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+.anatomy-return-link span { color: var(--coral); }
+.cycle-notes { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 12px; margin-top: 16px; padding: 16px 18px; border-color: #d5e8e4; background: linear-gradient(110deg, #f2faf8, #fff); }
+.cycle-note-icon { display: grid; width: 30px; height: 30px; place-items: center; border-radius: 10px; color: #317771; background: #e1f2ee; font: 800 13px var(--heading); }
+.cycle-notes h2 { margin: 0 0 4px; color: #285a58; font: 800 12px/1.4 var(--heading); }
+.cycle-notes p { margin: 0; color: #5b7479; font-size: 9px; line-height: 1.65; }
+.cycle-notes .cycle-reference-line { margin-top: 5px; }
+.cycle-notes a { color: #317771; font-weight: 800; }
+.cycle-error { margin: 8px 0; padding: 12px; border: 1px solid #ebd1c8; border-radius: 10px; color: #76534c; background: #fff7f3; font-size: 10px; }
+
+@media (max-width: 1080px) {
+  .cycle-layout { grid-template-columns: minmax(0, 1fr); }
+  .pv-panel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, .7fr); align-items: center; column-gap: 16px; }
+  .pv-heading, .pv-panel > .panel-intro { grid-column: 1 / -1; }
+  .pv-chart { grid-column: 1; grid-row: 3 / span 3; width: min(100%, 390px); }
+  .pv-phase-key, .pv-caveat, .anatomy-return-link { grid-column: 2; }
+  .pv-caveat { align-self: end; margin-top: 10px; }
+  .anatomy-return-link { align-self: start; }
+}
+@media (max-width: 760px) {
+  .cardiac-page { padding: 26px 14px 20px; }
+  .cycle-hero { align-items: flex-start; flex-direction: column; gap: 12px; margin-bottom: 15px; }
+  .cycle-hero h1 { font-size: clamp(29px, 8vw, 40px); }
+  .cycle-hero .scope-pill { white-space: normal; }
+  .cycle-studio, .pv-panel { padding: 16px; }
+  .cycle-studio-heading { flex-direction: column; gap: 12px; }
+  .cycle-actions { width: 100%; }
+  .cycle-play-button { flex: 1; }
+  .cycle-share-button, .cycle-reset-button { padding-inline: 10px; font-size: 9px; }
+  .cycle-legend { gap: 7px 11px; }
+  .cycle-legend > span { font-size: 8px; }
+  .phase-buttons { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .phase-button { min-height: 49px; }
+  .phase-button:last-child { grid-column: 1 / -1; }
+  .cycle-readout-grid { grid-template-columns: minmax(0, 1fr); }
+  .pv-panel { display: flex; }
+  .pv-chart { width: min(100%, 380px); }
+  .pv-caveat { margin-top: 11px; }
+  .cycle-notes { grid-template-columns: 28px minmax(0, 1fr); gap: 9px; padding: 13px; }
+  .cycle-notes p { font-size: 8px; }
+}
+@media (max-width: 420px) {
+  .cycle-studio, .pv-panel { padding: 13px; border-radius: 16px; }
+  .trace-heading { padding-inline: 9px; }
+  .trace-heading h3 { font-size: 9px; }
+  .trace-heading span { font-size: 7px; }
+  .phase-button strong { font-size: 7px; }
+  .cycle-scale { font-size: 7px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cycle-play-button, .cycle-reset-button, .phase-button { transition: none; }
+  .cycle-cursor, .pv-current-point { transition: none; }
+}

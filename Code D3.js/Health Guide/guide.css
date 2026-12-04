@@ -212,6 +212,13 @@ h1 em { color: var(--teal); font-style: normal; }
 .failure-classification-note a { font-weight: 900; }
 .clinical-note { margin: 12px 0 0; padding: 12px; border-left: 3px solid var(--coral); border-radius: 0 10px 10px 0; color: #6d5149; background: var(--coral-soft); font-size: 10px; line-height: 1.6; }
 .clinical-note strong { color: #593b33; }
+.guideline-note { margin-top: 10px; border: 1px solid var(--line); border-radius: 11px; background: #f7fbfa; color: var(--muted); font-size: 10px; line-height: 1.6; }
+.guideline-note summary { padding: 11px 12px; color: var(--teal-deep); cursor: pointer; font-weight: 900; }
+.guideline-note summary:focus-visible { outline: 3px solid var(--coral); outline-offset: 2px; border-radius: 8px; }
+.guideline-note > div { padding: 0 12px 11px; }
+.guideline-note p { margin: 0 0 8px; }
+.guideline-note p:last-child { margin-bottom: 0; }
+.guideline-note a { font-weight: 800; }
 
 .fields-section { padding-top: 5px; }
 .attribute-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; }

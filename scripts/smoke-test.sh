@@ -13,6 +13,12 @@ paths=(
   "/Code%20D3.js/Domain%206/index.html"
   "/Code%20D3.js/Domain%207/index.html"
   "/Code%20D3.js/Domain%208/index.html"
+  "/Code%20D3.js/Anatomy/index.html"
+  "/Code%20D3.js/Anatomy/case-studio.html"
+  "/Code%20D3.js/Anatomy/cardiac-cycle.html"
+  "/Code%20D3.js/Anatomy/flow-4d.html"
+  "/Code%20D3.js/Health%20Guide/index.html"
+  "/Code%20D3.js/Methods/index.html"
   "/Dataset%20%26%20Preprocessing/project_heart_disease.csv"
   "/Code%20D3.js/Preprocessing_project_heart_disease.csv"
 )

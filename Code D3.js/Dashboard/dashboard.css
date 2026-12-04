@@ -2097,6 +2097,8 @@ body.story-stepping .story-feature-card {
 .bar-group[role="button"]:focus-visible { outline: 3px solid #356f9d; outline-offset: 2px; }
 .ib-methods-link { margin-top: 0; margin-bottom: 14px; background: linear-gradient(105deg, rgba(32, 143, 139, .17), rgba(255,255,255,.055)); }
 .ib-methods-link:hover { background: linear-gradient(105deg, rgba(32, 143, 139, .3), rgba(255,255,255,.09)); }
+.ib-studio-link { margin-top: -10px; margin-bottom: 14px; background: linear-gradient(105deg, rgba(214, 94, 71, .16), rgba(32, 143, 139, .12)); }
+.ib-studio-link:hover { background: linear-gradient(105deg, rgba(214, 94, 71, .28), rgba(32, 143, 139, .22)); }
 
 @media (max-width: 1020px) {
   .dashboard-intro { align-items: flex-start; flex-direction: column; }

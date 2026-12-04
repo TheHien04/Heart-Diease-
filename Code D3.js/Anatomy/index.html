@@ -29,6 +29,8 @@
     <nav class="header-actions" aria-label="Related project pages">
       <a class="anatomy-guide-link" href="../Methods/index.html">Methods &amp; data</a>
       <a class="anatomy-guide-link" href="../Health%20Guide/index.html">Heart health guide</a>
+      <a class="anatomy-guide-link" href="case-studio.html">Guided learning studio</a>
+      <a class="anatomy-guide-link" href="cardiac-cycle.html">Cardiac cycle lab</a>
       <a class="back-link" href="../Dashboard/dashboard.html"><span aria-hidden="true">←</span> Back to data dashboard</a>
     </nav>
   </header>
@@ -38,7 +40,7 @@
       <div class="hero-copy">
         <p class="eyebrow"><span class="eyebrow-dot"></span> ANATOMY LEARNING COMPANION</p>
         <h1 id="page-title">A closer look at the heart.</h1>
-        <p class="hero-description">Explore selected heart structures in 3D, follow blood through the heart, then inspect simplified coronary artery and ECG learning models.</p>
+        <p class="hero-description">Explore selected heart structures in 3D, follow blood through the heart, and see how coronary imaging research connects vessel geometry with clinical validation.</p>
       </div>
       <div class="scope-pill"><span aria-hidden="true">◎</span> Learning only · no diagnosis or treatment</div>
     </section>
@@ -49,6 +51,8 @@
       <a class="section-nav-link" href="#flow-check"><span>03</span> Flow check</a>
       <a class="section-nav-link" href="#plaque-model"><span>04</span> Plaque model</a>
       <a class="section-nav-link" href="#ecg-model"><span>05</span> ECG lesson</a>
+      <a class="section-nav-link" href="#rhythm-care"><span>06</span> Rhythm workflows</a>
+      <a class="section-nav-link" href="#coronary-research"><span>07</span> Imaging research</a>
     </nav>
 
     <section class="explorer-grid" id="heart-model" aria-label="Interactive heart model and anatomy notes">
@@ -293,6 +297,183 @@
       </article>
     </section>
 
+    <section class="panel rhythm-workflow-panel" id="rhythm-care" aria-labelledby="rhythm-workflow-title">
+      <div class="rhythm-workflow-top">
+        <div>
+          <p class="section-index">CONNECTED CARE · EDUCATIONAL WORKFLOW</p>
+          <h2 id="rhythm-workflow-title">From a rhythm signal to a care-team review</h2>
+          <p class="panel-intro">Compare a brief, person-started ECG with remote follow-up for an implanted heart device. The data path, timing, and clinical roles differ.</p>
+        </div>
+        <div class="rhythm-path-choices" role="group" aria-label="Choose an educational rhythm-monitoring pathway">
+          <button type="button" data-rhythm-path="spot" aria-pressed="true">Personal ECG recording</button>
+          <button type="button" data-rhythm-path="remote" aria-pressed="false">Remote device follow-up</button>
+        </div>
+      </div>
+
+      <div class="rhythm-stage-list" role="group" aria-label="Choose a step in the selected pathway">
+        <button type="button" data-rhythm-stage="0" aria-pressed="true"><span>01</span><strong>Capture</strong></button>
+        <button type="button" data-rhythm-stage="1" aria-pressed="false"><span>02</span><strong>Transfer</strong></button>
+        <button type="button" data-rhythm-stage="2" aria-pressed="false"><span>03</span><strong>Review</strong></button>
+        <button type="button" data-rhythm-stage="3" aria-pressed="false"><span>04</span><strong>Follow-up</strong></button>
+      </div>
+
+      <div class="rhythm-stage-readout" role="status" aria-live="polite" aria-atomic="true">
+        <p class="selected-kicker" id="rhythm-stage-kicker">PERSONAL ECG · STEP 01 / 04</p>
+        <h3 id="rhythm-stage-title">Capture a short ECG</h3>
+        <p id="rhythm-stage-description">A compatible personal ECG device records a brief tracing when the person starts it. Device, lead count, and supported analysis vary.</p>
+      </div>
+
+      <div class="rhythm-workflow-boundary">
+        <strong>Prototype boundary</strong>
+        <p>This course dataset contains no ECG signals, device transmissions, alerts, or follow-up records. The controls explain workflow stages; they do not connect to a device, classify a rhythm, send data, or recommend care.</p>
+      </div>
+      <p class="rhythm-device-note"><strong>Device-specific limit:</strong> AliveCor states that KardiaMobile 6L is not tested or recommended for use with pacemakers or ICDs. These are separate workflow examples; follow each device's local labeling.</p>
+      <p class="source-note rhythm-source-note">Examples are based on product information from <a href="https://alivecor.com/products/kardiamobile6l" target="_blank" rel="noopener noreferrer">AliveCor KardiaMobile 6L</a>, <a href="https://alivecor.com/kardiapro" target="_blank" rel="noopener noreferrer">AliveCor KardiaPro</a>, <a href="https://www.medtronic.com/en-us/l/patients/treatments-therapies/remote-monitoring.html" target="_blank" rel="noopener noreferrer">Medtronic remote monitoring</a>, and <a href="https://www.medtronic.com/vn-vi/index.html" target="_blank" rel="noopener noreferrer">Medtronic Vietnam</a>. Features, indications, and availability vary by product and region; check local product labeling.</p>
+    </section>
+
+    <section class="panel research-panel" id="coronary-research" aria-labelledby="research-title">
+      <div class="research-heading">
+        <div>
+          <p class="section-index">07 / FROM IMAGING TO EVIDENCE</p>
+          <h2 id="research-title">Inside coronary imaging research</h2>
+          <p class="panel-intro">A simplified view of how researchers can turn coronary CT angiography into a 3D vessel model, estimate physiology with a validated method, and test whether the result agrees with clinical evidence.</p>
+        </div>
+        <span class="research-badge"><span aria-hidden="true">✳</span> RESEARCH METHODS</span>
+      </div>
+
+      <div class="research-grid">
+        <article class="lumen-card" aria-labelledby="lumen-title">
+          <div class="lumen-card-heading">
+            <div><p class="selected-kicker">INTERACTIVE GEOMETRY</p><h3 id="lumen-title">A vessel cross-section</h3></div>
+            <span class="schematic-tag">IDEALIZED · NOT TO SCALE</span>
+          </div>
+          <div class="lumen-visual-row">
+            <svg class="lumen-diagram" viewBox="0 0 250 230" role="img" aria-labelledby="lumen-svg-title lumen-svg-desc">
+              <title id="lumen-svg-title">Idealized coronary artery cross-section</title>
+              <desc id="lumen-svg-desc">Concentric circles represent an artery wall, a hypothetical plaque layer, and an open lumen. Use the diameter slider to change the illustrative narrowing.</desc>
+              <circle cx="125" cy="108" r="94" fill="#9b5752" />
+              <circle cx="125" cy="108" r="77" fill="#d78575" />
+              <circle cx="125" cy="108" r="62" fill="#d7a365" />
+              <circle id="research-lumen" cx="125" cy="108" r="62" fill="#743b45" />
+              <circle cx="125" cy="108" r="94" fill="none" stroke="#824844" stroke-width="2" />
+              <text x="125" y="214" text-anchor="middle" class="lumen-svg-caption">wall · plaque · open lumen</text>
+              <text id="lumen-svg-percent" x="125" y="113" text-anchor="middle" class="lumen-svg-value">0%</text>
+              <text x="125" y="130" text-anchor="middle" class="lumen-svg-label">diameter narrowing</text>
+            </svg>
+            <div class="lumen-metrics" aria-live="polite" aria-atomic="true">
+              <div class="lumen-metric"><span>Illustrative diameter narrowing</span><strong id="lumen-diameter-value">0%</strong></div>
+              <div class="lumen-metric"><span>Cross-sectional area remaining</span><strong id="lumen-area-value">100%</strong></div>
+              <div class="lumen-equation"><span>Idealized circular geometry</span><strong>A / A₀ = (1 − d)²</strong></div>
+            </div>
+          </div>
+          <label class="lumen-slider-label" for="lumen-narrowing">Adjust the hypothetical diameter narrowing <output id="lumen-slider-output" for="lumen-narrowing">0%</output></label>
+          <input id="lumen-narrowing" class="lumen-slider" type="range" min="0" max="70" step="1" value="0" aria-describedby="lumen-model-caveat" />
+          <div class="slider-scale" aria-hidden="true"><span>0%</span><span>35%</span><span>70%</span></div>
+          <p class="lumen-caveat" id="lumen-model-caveat"><strong>Geometry only.</strong> The area figure follows a simple concentric-circle formula. It does not model pressure, flow, plaque shape, CT image quality, or an individual artery; it is not CT‑FFR or a clinical measurement.</p>
+        </article>
+
+        <article class="research-pathway-card" aria-labelledby="pathway-title">
+          <div class="pathway-heading"><div><p class="selected-kicker">A REAL RESEARCH WORKFLOW</p><h3 id="pathway-title">From scan to tested estimate</h3></div><span class="pathway-icon" aria-hidden="true">↗</span></div>
+          <ol class="research-steps">
+            <li><span class="research-step-number">01</span><div><h4>Acquire coronary CT angiography</h4><p>Use a patient’s gated CT images with documented acquisition quality and clinical context.</p></div></li>
+            <li><span class="research-step-number">02</span><div><h4>Reconstruct and segment vessels</h4><p>Review image quality and create a patient-specific 3D coronary anatomy; artifacts and plaque characterization matter.</p></div></li>
+            <li><span class="research-step-number">03</span><div><h4>Estimate physiology with a validated method</h4><p>Research systems combine anatomy with computational or learned methods to estimate coronary physiology; the exact method and intended use must be stated.</p></div></li>
+            <li><span class="research-step-number">04</span><div><h4>Validate, monitor, and report uncertainty</h4><p>Compare with an appropriate reference standard, assess performance in external populations, and monitor the system after deployment.</p></div></li>
+          </ol>
+          <div class="digital-twin-note"><span class="digital-twin-mark" aria-hidden="true">3D</span><p><strong>What a cardiovascular digital twin needs:</strong> patient-specific, often longitudinal measurements plus verification, validation, and uncertainty analysis. A static anatomy model or this course CSV is not a digital twin.</p></div>
+        </article>
+      </div>
+
+      <section class="coronary-lens" id="coronary-analysis-lens" data-mode="anatomy" aria-labelledby="coronary-lens-title">
+        <div class="coronary-lens-heading">
+          <div>
+            <p class="selected-kicker">INTERACTIVE CCTA EXPLAINER</p>
+            <h3 id="coronary-lens-title">Three questions from a coronary CT</h3>
+            <p>Explore how commercial systems separate vessel mapping, plaque analysis, and modeled physiology. This original teaching view borrows the workflow idea; it does not reproduce either company’s software.</p>
+          </div>
+          <span class="schematic-tag">CONCEPT MODEL · NO PATIENT DATA</span>
+        </div>
+
+        <div class="coronary-lens-grid">
+          <article class="coronary-tree-card" aria-labelledby="coronary-tree-heading">
+            <div class="coronary-tree-topline">
+              <h4 id="coronary-tree-heading">Select a vessel branch</h4>
+              <span>SIMPLIFIED ANTERIOR VIEW</span>
+            </div>
+            <svg class="coronary-tree" id="coronary-tree" viewBox="0 0 560 300" role="img" aria-labelledby="coronary-tree-title coronary-tree-desc" data-vessel="LAD" data-mode="anatomy">
+              <title id="coronary-tree-title">Schematic coronary artery branches</title>
+              <desc id="coronary-tree-desc">A simplified, not-to-scale drawing of the left anterior descending, left circumflex, and right coronary artery. Buttons below select a branch for the educational explanation.</desc>
+              <path class="tree-aorta" d="M259 56 C244 35 248 19 264 13 C286 4 311 18 300 54" />
+              <path class="tree-trunk" d="M280 48 C281 64 279 78 278 94" />
+              <path class="artery-route" data-vessel="LAD" d="M278 91 C273 116 276 139 277 164 C279 192 274 225 278 262" />
+              <path class="artery-branch" d="M276 133 C257 142 246 153 235 170 M277 159 C297 169 308 181 318 197 M277 193 C254 206 244 220 235 238 M278 222 C295 232 302 244 306 257" />
+              <path class="artery-route" data-vessel="LCx" d="M279 91 C257 85 238 82 218 86 C194 90 178 103 164 119 C150 135 145 151 130 163" />
+              <path class="artery-branch" d="M214 87 C205 70 194 61 181 56 M184 99 C171 88 158 84 144 84 M159 123 C142 114 129 113 115 117" />
+              <path class="artery-route" data-vessel="RCA" d="M282 65 C310 72 327 88 339 108 C353 130 360 155 358 181 C357 207 366 230 383 247" />
+              <path class="artery-branch" d="M342 117 C360 111 375 113 390 122 M356 153 C376 146 391 148 407 157 M359 189 C377 184 391 188 405 199 M367 222 C381 218 395 223 407 235" />
+              <path class="flow-overlay" data-vessel="LAD" d="M278 91 C273 116 276 139 277 164 C279 192 274 225 278 262" />
+              <path class="flow-overlay" data-vessel="LCx" d="M279 91 C257 85 238 82 218 86 C194 90 178 103 164 119 C150 135 145 151 130 163" />
+              <path class="flow-overlay" data-vessel="RCA" d="M282 65 C310 72 327 88 339 108 C353 130 360 155 358 181 C357 207 366 230 383 247" />
+              <ellipse class="plaque-marker" data-vessel="LAD" cx="277" cy="164" rx="11" ry="5" />
+              <ellipse class="plaque-marker" data-vessel="LCx" cx="177" cy="103" rx="11" ry="5" />
+              <ellipse class="plaque-marker" data-vessel="RCA" cx="355" cy="149" rx="11" ry="5" />
+              <text class="tree-label" x="280" y="286" text-anchor="middle">LAD</text>
+              <text class="tree-label" x="111" y="178" text-anchor="middle">LCx</text>
+              <text class="tree-label" x="415" y="256" text-anchor="middle">RCA</text>
+              <text class="tree-root-label" x="315" y="31">Aorta</text>
+            </svg>
+            <div class="coronary-branch-controls" role="group" aria-label="Choose a coronary artery branch">
+              <button type="button" data-coronary-branch="LAD" aria-pressed="true" aria-label="Select left anterior descending artery, LAD">LAD <span>Left anterior descending</span></button>
+              <button type="button" data-coronary-branch="LCx" aria-pressed="false" aria-label="Select left circumflex artery, LCx">LCx <span>Left circumflex</span></button>
+              <button type="button" data-coronary-branch="RCA" aria-pressed="false" aria-label="Select right coronary artery, RCA">RCA <span>Right coronary artery</span></button>
+            </div>
+            <p class="coronary-tree-caption" id="coronary-branch-caption" aria-live="polite">Selected branch: LAD · left anterior descending. The route is a simplified teaching schematic.</p>
+          </article>
+
+          <article class="coronary-question-card" aria-labelledby="coronary-question-title">
+            <div class="coronary-mode-tabs" role="group" aria-label="Choose the analysis question">
+              <button type="button" data-coronary-mode="anatomy" aria-pressed="true">Anatomy</button>
+              <button type="button" data-coronary-mode="plaque" aria-pressed="false">Plaque</button>
+              <button type="button" data-coronary-mode="physiology" aria-pressed="false">Physiology</button>
+            </div>
+            <p class="selected-kicker" id="coronary-mode-kicker">ROADMAP / VESSEL MAPPING</p>
+            <h4 id="coronary-question-title">Where is the vessel or finding?</h4>
+            <p class="coronary-mode-description" id="coronary-mode-description">A CCTA-derived vessel map helps a trained reader orient branches and localize findings. The selected LAD here is illustrative only.</p>
+            <div class="coronary-result-concept">
+              <span id="coronary-result-label">Typical analysis focus</span>
+              <strong id="coronary-result-text">Vessel route · branch · location</strong>
+            </div>
+            <p class="coronary-tech-note" id="coronary-tech-note">Technology lens: image quality review, vessel segmentation, and interactive 3D anatomy.</p>
+            <div class="course-imaging-boundary">
+              <h5>Available in this course dataset?</h5>
+              <ul>
+                <li>CCTA / DICOM images <strong>No</strong></li>
+                <li>Coronary segments or plaque measurements <strong>No</strong></li>
+                <li>FFR<sub>CT</sub>, pressure, or clinical follow-up <strong>No</strong></li>
+              </ul>
+            </div>
+          </article>
+        </div>
+        <p class="coronary-lens-boundary"><strong>Educational interaction only.</strong> The selected artery, plaque marker, and moving flow dash are authored schematic cues. They are not outputs from AI, CFD, CCTA, or the project CSV; no lesion severity, ischemia, FFR<sub>CT</sub>, or patient result is calculated.</p>
+      </section>
+
+      <div class="research-source-row" aria-label="Research references">
+        <span>Research context</span>
+        <a href="https://www.ahajournals.org/doi/epdf/10.1161/CIR.0000000000001202" target="_blank" rel="noopener noreferrer">AHA scientific statement · cardiovascular imaging AI <span aria-hidden="true">↗</span></a>
+        <a href="https://pubmed.ncbi.nlm.nih.gov/42236373/" target="_blank" rel="noopener noreferrer">SCCT/SCAI · 2026 FFR-CT consensus, ACC-endorsed <span aria-hidden="true">↗</span></a>
+        <a href="https://scct.org/page/SCIDOC_InterpretationReporting" target="_blank" rel="noopener noreferrer">SCCT · 2026 CCTA interpretation &amp; reporting <span aria-hidden="true">↗</span></a>
+        <a href="https://www.heartflow.com/" target="_blank" rel="noopener noreferrer">HeartFlow · product overview <span aria-hidden="true">↗</span></a>
+        <a href="https://www.heartflow.com/indications/" target="_blank" rel="noopener noreferrer">HeartFlow · intended use &amp; limitations <span aria-hidden="true">↗</span></a>
+        <a href="https://cleerly.com/what-is-cleerly" target="_blank" rel="noopener noreferrer">Cleerly · product overview <span aria-hidden="true">↗</span></a>
+        <a href="https://cleerly.com/indications-for-use" target="_blank" rel="noopener noreferrer">Cleerly · indications &amp; limitations <span aria-hidden="true">↗</span></a>
+        <a href="https://www.accessdata.fda.gov/cdrh_docs/pdf26/K260588.pdf" target="_blank" rel="noopener noreferrer">FDA · Cleerly LABS 3.0 510(k) summary <span aria-hidden="true">↗</span></a>
+        <a href="https://pubmed.ncbi.nlm.nih.gov/39087582/" target="_blank" rel="noopener noreferrer">Digital twins in cardiovascular health <span aria-hidden="true">↗</span></a>
+      </div>
+      <p class="research-boundary"><strong>Project boundary.</strong> The course file has no coronary CT images, vessel measurements, ECG traces, pressure data, or clinical follow-up. This section teaches the research workflow; it does not calculate CT‑FFR, produce a patient-specific model, or infer disease from the dashboard records.</p>
+      <a class="research-cycle-link" href="cardiac-cycle.html">Explore the synchronized cardiac-cycle studio <span aria-hidden="true">→</span></a>
+      <a class="research-cycle-link" href="flow-4d.html">Explore the 4D/5D Flow CMR concept studio <span aria-hidden="true">→</span></a>
+    </section>
+
     <section class="education-boundary" aria-label="Scope and model attribution">
       <div class="boundary-icon" aria-hidden="true">i</div>
       <div>
@@ -310,6 +491,7 @@
   <script src="anatomy.js"></script>
   <script src="flow-quiz.js"></script>
   <script src="ecg.js"></script>
+  <script src="coronary-research.js"></script>
   <script type="module" src="anatomy-3d.js"></script>
   <script type="module" src="coronary-3d.js"></script>
 </body>

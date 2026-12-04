@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#102f3a" />
+  <meta name="description" content="A guided heart-learning studio with a synthetic cardiac cycle, a locally imported ECG CSV signal lab, and an explicitly synthetic 30-day trend." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="anatomy.css" />
+  <link rel="stylesheet" href="case-studio.css" />
+  <title>Heart Learning Studio | Guided case, ECG and trends</title>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to learning studio</a>
+  <header class="site-header">
+    <a class="brand" href="../Dashboard/dashboard.html" aria-label="Back to Heart Disease Dashboard">
+      <span class="brand-mark" aria-hidden="true">♥</span>
+      <span>Heart Disease <span class="brand-light">/ Learning Studio</span></span>
+    </a>
+    <nav class="header-actions" aria-label="Related project pages">
+      <a class="anatomy-guide-link" href="index.html">3D anatomy</a>
+      <a class="anatomy-guide-link" href="cardiac-cycle.html">Cardiac cycle</a>
+      <a class="anatomy-guide-link" href="flow-4d.html">4D/5D Flow CMR</a>
+      <a class="back-link" href="../Dashboard/dashboard.html"><span aria-hidden="true">←</span> Data dashboard</a>
+    </nav>
+  </header>
+
+  <main id="main-content" class="case-page">
+    <section class="case-hero" aria-labelledby="page-title">
+      <div>
+        <p class="eyebrow"><span class="eyebrow-dot"></span> MULTIMODAL HEART LEARNING</p>
+        <h1 id="page-title">One story. Signals in context.</h1>
+        <p class="hero-description">Move through an idealized heartbeat, inspect an ECG recording you choose, then explore a separate simulated month of wearable-style measurements.</p>
+      </div>
+      <span class="scope-pill"><span aria-hidden="true">◎</span> Education only · no clinical decisions</span>
+    </section>
+
+    <p id="studio-error" class="case-error" role="status" hidden></p>
+
+    <nav class="case-jump-nav" aria-label="Learning studio sections">
+      <a href="#guided-case"><span>01</span> Guided case</a>
+      <a href="#signal-lab"><span>02</span> ECG signal lab</a>
+      <a href="#trend-lab"><span>03</span> 30-day trend sandbox</a>
+      <a href="#provenance"><span>04</span> Sources &amp; limits</a>
+    </nav>
+
+    <section id="guided-case" class="panel case-section" aria-labelledby="guided-title">
+      <div class="section-heading-row">
+        <div>
+          <p class="section-index">01 / SYNCHRONIZED TEACHING CASE</p>
+          <h2 id="guided-title">Follow one idealized cardiac cycle</h2>
+          <p class="panel-intro">The cursor links an illustrative ECG and pressure traces to valve state and the matching region of the circulation map.</p>
+        </div>
+        <span class="data-badge data-badge-simulated"><i></i> SYNTHETIC TEACHING MODEL</span>
+      </div>
+
+      <div class="guided-grid">
+        <div class="guided-visuals">
+          <article class="visual-card">
+            <div class="visual-card-heading"><h3>Electrical activation</h3><span>relative signal scale</span></div>
+            <svg id="case-ecg" class="case-chart" viewBox="0 0 1000 190" role="img" aria-label="Illustrative P, QRS, and T waveform across one normalized cardiac cycle"></svg>
+          </article>
+          <article class="visual-card">
+            <div class="visual-card-heading"><h3>Pressure and volume</h3><span>relative scale · not measured</span></div>
+            <svg id="case-pressure" class="case-chart" viewBox="0 0 1000 240" role="img" aria-label="Illustrative left-heart pressure and ventricular-volume traces across one normalized cardiac cycle"></svg>
+            <div class="trace-legend" aria-label="Trace legend">
+              <span><i class="legend-aorta"></i>Aorta</span>
+              <span><i class="legend-ventricle"></i>Left ventricle</span>
+              <span><i class="legend-atrium"></i>Left atrium</span>
+              <span><i class="legend-volume"></i>Ventricular volume</span>
+            </div>
+          </article>
+          <article class="visual-card flow-card">
+            <div class="visual-card-heading"><h3>Circulation map</h3><span>the highlighted step follows the lesson</span></div>
+            <svg id="case-flow-map" class="case-flow-map" viewBox="0 0 1200 240" role="img" aria-label="Simplified blood-flow route through the body, four heart chambers, and lungs; the active chamber or valve is highlighted">
+              <defs>
+                <marker id="case-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#9bbab8"></path></marker>
+              </defs>
+              <path class="case-route" data-route="body-return" d="M148 120H178" marker-end="url(#case-arrow)"></path>
+              <path class="case-route" data-route="right-heart" d="M313 120H343" marker-end="url(#case-arrow)"></path>
+              <path class="case-route" data-route="lung-flow" d="M478 120H508" marker-end="url(#case-arrow)"></path>
+              <path class="case-route" data-route="pulmonary-return" d="M643 120H673" marker-end="url(#case-arrow)"></path>
+              <path class="case-route" data-route="mitral" d="M808 120H838" marker-end="url(#case-arrow)"></path>
+              <path class="case-route" data-route="aortic" d="M973 120H1003" marker-end="url(#case-arrow)"></path>
+              <g class="case-node" data-node="body" transform="translate(16 82)"><rect width="132" height="76" rx="16"></rect><text x="66" y="34">BODY</text><text class="node-small" x="66" y="53">systemic veins</text></g>
+              <g class="case-node" data-node="right-atrium" transform="translate(181 82)"><rect width="132" height="76" rx="16"></rect><text x="66" y="34">RIGHT ATRIUM</text><text class="node-small" x="66" y="53">receives blood</text></g>
+              <g class="case-node" data-node="right-ventricle" transform="translate(346 82)"><rect width="132" height="76" rx="16"></rect><text x="66" y="34">RIGHT VENTRICLE</text><text class="node-small" x="66" y="53">pumps to lungs</text></g>
+              <g class="case-node" data-node="lungs" transform="translate(511 82)"><rect width="132" height="76" rx="16"></rect><text x="66" y="34">LUNGS</text><text class="node-small" x="66" y="53">oxygen exchange</text></g>
+              <g class="case-node" data-node="left-atrium" transform="translate(676 82)"><rect width="132" height="76" rx="16"></rect><text x="66" y="34">LEFT ATRIUM</text><text class="node-small" x="66" y="53">receives blood</text></g>
+              <g class="case-node" data-node="left-ventricle" transform="translate(841 82)"><rect width="132" height="76" rx="16"></rect><text x="66" y="34">LEFT VENTRICLE</text><text class="node-small" x="66" y="53">pumps to body</text></g>
+              <g class="case-node" data-node="body-output" transform="translate(1006 82)"><rect width="132" height="76" rx="16"></rect><text x="66" y="34">BODY</text><text class="node-small" x="66" y="53">aorta</text></g>
+              <text class="case-flow-caption" x="600" y="205" text-anchor="middle">Simplified route · schematic, not to scale · arrows show direction through the normal circulation</text>
+            </svg>
+          </article>
+        </div>
+
+        <aside class="case-readout panel-inset" aria-labelledby="phase-title">
+          <p class="section-index">CASE GUIDE</p>
+          <h3 id="phase-title">Ventricular filling</h3>
+          <p id="phase-description" class="phase-description">As ventricular pressure falls below atrial pressure, the mitral valve opens and the ventricle fills. The aortic valve remains closed.</p>
+          <div class="valve-readout">
+            <div><span>Mitral valve</span><strong id="mitral-state">Open</strong></div>
+            <div><span>Aortic valve</span><strong id="aortic-state">Closed</strong></div>
+          </div>
+          <div class="case-phase-controls" role="group" aria-label="Choose a cardiac phase">
+            <button type="button" data-case-phase="atrial" aria-pressed="false"><span>01</span><strong>Atrial systole</strong></button>
+            <button type="button" data-case-phase="contraction" aria-pressed="false"><span>02</span><strong>Contraction</strong></button>
+            <button type="button" data-case-phase="ejection" aria-pressed="false"><span>03</span><strong>Ejection</strong></button>
+            <button type="button" data-case-phase="relaxation" aria-pressed="false"><span>04</span><strong>Relaxation</strong></button>
+            <button type="button" data-case-phase="filling" aria-pressed="true"><span>05</span><strong>Filling</strong></button>
+          </div>
+          <div class="case-playback">
+            <button id="case-play" class="primary-action" type="button" aria-pressed="false">Play cycle</button>
+            <label for="case-time">Cycle position <output id="case-time-output" for="case-time">86%</output></label>
+            <input id="case-time" type="range" min="0" max="1000" value="860" aria-label="Position in the illustrative cardiac cycle" />
+            <div class="range-scale"><span>Start</span><span>One normalized cycle</span><span>End</span></div>
+          </div>
+          <p class="studio-note">This synchronized case is code-generated for teaching. It is not a patient recording; the cycle traces are conceptual and do not share measured units.</p>
+          <a class="case-related-link" href="cardiac-cycle.html">Open the full cardiac-cycle lab <span aria-hidden="true">→</span></a>
+        </aside>
+      </div>
+    </section>
+
+    <section id="signal-lab" class="panel case-section" aria-labelledby="signal-title">
+      <div class="section-heading-row">
+        <div>
+          <p class="section-index">02 / ECG SIGNAL LAB</p>
+          <h2 id="signal-title">Inspect a waveform, not a diagnosis</h2>
+          <p class="panel-intro">Load a local CSV export from PhysioNet or use the clearly labeled teaching trace. The selected file stays in this browser page.</p>
+        </div>
+        <span id="signal-source-badge" class="data-badge data-badge-simulated"><i></i> SYNTHETIC EXAMPLE</span>
+      </div>
+
+      <div class="signal-toolbar">
+        <div class="file-control">
+          <label for="signal-file">Import CSV waveform</label>
+          <input id="signal-file" type="file" accept=".csv,.txt,text/csv,text/plain" />
+        </div>
+        <div class="signal-control">
+          <label for="signal-channel">Signal column</label>
+          <select id="signal-channel" disabled><option>Teaching signal</option></select>
+        </div>
+        <div class="signal-control">
+          <label for="signal-rate">Sampling rate (Hz)</label>
+          <input id="signal-rate" type="number" min="1" max="10000" step="1" value="250" />
+        </div>
+        <div class="signal-control">
+          <label for="signal-window">Visible window</label>
+          <select id="signal-window">
+            <option value="2">2 seconds</option>
+            <option value="5" selected>5 seconds</option>
+            <option value="10">10 seconds</option>
+          </select>
+        </div>
+        <button id="signal-reset" class="secondary-action" type="button">Use teaching trace</button>
+      </div>
+      <div class="signal-chart-wrap">
+        <div class="signal-chart-heading"><div><strong id="signal-record-name">Synthetic teaching trace</strong><span id="signal-meta">Generated waveform · arbitrary relative scale</span></div><span id="signal-visible-range">0–5 s</span></div>
+        <svg id="signal-plot" class="signal-plot" viewBox="0 0 1100 360" role="img" aria-label="ECG waveform plot with time and recorded-value axes"></svg>
+        <label class="window-position-label" for="signal-position">Move through recording <output id="signal-position-output" for="signal-position">0 s</output></label>
+        <input id="signal-position" class="signal-range" type="range" min="0" max="0" value="0" aria-label="Starting time of the visible waveform window" />
+        <p id="signal-status" class="signal-status" role="status" aria-live="polite">Synthetic example loaded. Import a PhysioNet CSV to inspect a source waveform.</p>
+      </div>
+
+      <div class="signal-detail-grid">
+        <article class="metric-tile"><span>Visible samples</span><strong id="signal-samples">—</strong><small>Rows with numeric signal values</small></article>
+        <article class="metric-tile"><span>Recorded range</span><strong id="signal-range">—</strong><small>Values as supplied by the file</small></article>
+        <article class="metric-tile"><span>Time spacing</span><strong id="signal-spacing">—</strong><small>From the supplied time column or selected Hz</small></article>
+        <article class="metric-tile source-tile"><span>Suggested open source</span><strong>MIT-BIH · record 100</strong><small>Export a short CSV from the PhysioBank ATM, then import it here.</small></article>
+      </div>
+
+      <details class="source-instructions">
+        <summary>How to load a PhysioNet sample</summary>
+        <ol>
+          <li>Open the <a href="https://physionet.org/cgi-bin/atm/ATM" target="_blank" rel="noopener noreferrer">official PhysioBank ATM</a>.</li>
+          <li>Select the MIT-BIH Arrhythmia Database and record 100; choose one ECG signal and a short interval such as 10 seconds.</li>
+          <li>Choose “Export signals as CSV”, save the file, and import that CSV above. MIT-BIH recordings use 360 Hz; enter 360 if the export contains neither elapsed time nor a sample-index column.</li>
+        </ol>
+        <p class="source-attribution">MIT-BIH Arrhythmia Database, version 1.0.0 · George Moody and Roger Mark · DOI <a href="https://doi.org/10.13026/C2F305" target="_blank" rel="noopener noreferrer">10.13026/C2F305</a> · ODC Attribution License v1.0. Keep attribution with any redistributed extract.</p>
+      </details>
+      <p class="studio-note">Signal display only. This page does not detect or classify rhythm, mark beats, estimate risk, or confirm any condition. Real ECG records have their own subject, sampling, and acquisition context; they are not linked to the synthetic cycle above or to the course CSV.</p>
+    </section>
+
+    <section id="trend-lab" class="panel case-section" aria-labelledby="trend-title">
+      <div class="section-heading-row">
+        <div>
+          <p class="section-index">03 / LONGITUDINAL TREND SANDBOX</p>
+          <h2 id="trend-title">See how a month of measurements can look</h2>
+          <p class="panel-intro">Choose a metric and inspect its baseline, recent average, and missing days. The entire series is generated in the browser.</p>
+        </div>
+        <span class="data-badge data-badge-simulated"><i></i> SIMULATED · 30 DAYS</span>
+      </div>
+      <div class="trend-toolbar">
+        <div class="signal-control">
+          <label for="trend-metric">Illustrative measure</label>
+          <select id="trend-metric">
+            <option value="restingHeartRate">Resting heart rate · bpm</option>
+            <option value="hrv">Heart-rate variability · ms</option>
+            <option value="sleep">Sleep duration · hours</option>
+            <option value="steps">Daily steps · count</option>
+          </select>
+        </div>
+        <div class="trend-summary" aria-live="polite">
+          <div><span>Available days</span><strong id="trend-coverage">—</strong></div>
+          <div><span>First 7-day mean</span><strong id="trend-baseline">—</strong></div>
+          <div><span>Last 7-day mean</span><strong id="trend-recent">—</strong></div>
+        </div>
+      </div>
+      <div class="trend-chart-wrap">
+        <div class="signal-chart-heading"><div><strong id="trend-chart-title">Resting heart rate</strong><span>Generated daily values · missing days remain blank</span></div><span>Day 1–30</span></div>
+        <svg id="trend-plot" class="trend-plot" viewBox="0 0 1100 340" role="img" aria-label="Simulated 30-day trend chart"></svg>
+        <div class="trend-legend" aria-label="Trend chart legend">
+          <span><i></i> Daily value</span>
+          <span><i class="mean-key"></i> Last 7-day mean · days 24–30</span>
+          <span><i class="missing-key"></i> No measurement</span>
+        </div>
+      </div>
+      <p class="studio-note">These values are artificial and do not represent a person, reference range, device output, or medical recommendation. Differences between generated metrics are not causal or clinically meaningful. The Oura and Medtronic links below are product-design references; this sandbox is not connected to them or to a health device.</p>
+    </section>
+
+    <section id="provenance" class="panel case-section provenance-section" aria-labelledby="provenance-title">
+      <div class="section-heading-row">
+        <div>
+          <p class="section-index">04 / DATA TRACEABILITY</p>
+          <h2 id="provenance-title">Know what each view represents</h2>
+          <p class="panel-intro">The studio keeps the course cohort, public waveforms, and generated teaching examples separate.</p>
+        </div>
+        <button id="download-provenance" class="secondary-action" type="button">Download session note</button>
+      </div>
+      <div class="provenance-grid">
+        <article class="provenance-card"><span class="data-badge data-badge-simulated"><i></i> GENERATED</span><h3>Guided cycle</h3><p>Code-defined synchronized traces and a simplified circulation diagram. No measured physiology or patient data.</p></article>
+        <article class="provenance-card"><span class="data-badge data-badge-imported"><i></i> USER-IMPORTED</span><h3>ECG signal lab</h3><p>The synthetic trace is generated locally. An imported CSV remains in this browser session and is not sent to a server by this page. MIT-BIH extracts require source attribution and license terms.</p></article>
+        <article class="provenance-card"><span class="data-badge data-badge-simulated"><i></i> GENERATED</span><h3>30-day timeline</h3><p>Deterministic simulated values with deliberate missing days. These observations are not records from the dashboard dataset or a connected wearable.</p></article>
+        <article class="provenance-card"><span class="data-badge data-badge-course"><i></i> COURSE FILE</span><h3>Dashboard cohort</h3><p>The separate CSV contains 10,000 cross-sectional rows and 10 predictors plus an undocumented Yes/No field. It has no ECG, imaging, wearable, or dated longitudinal observations.</p></article>
+      </div>
+      <div class="design-reference-list">
+        <span>Design references:</span>
+        <a href="https://www.heartflow.com/heartflow-one/" target="_blank" rel="noopener noreferrer">Heartflow</a>
+        <a href="https://cleerly.com/" target="_blank" rel="noopener noreferrer">Cleerly</a>
+        <a href="https://alivecor.com/data-integration" target="_blank" rel="noopener noreferrer">AliveCor</a>
+        <a href="https://www.ekohealth.com/pages/software" target="_blank" rel="noopener noreferrer">Eko</a>
+        <a href="https://ouraring.com/heart-health" target="_blank" rel="noopener noreferrer">Oura</a>
+        <a href="https://www.medtronic.com/en-us/l/patients/treatments-therapies/remote-monitoring/mycarelink-heart.html" target="_blank" rel="noopener noreferrer">Medtronic</a>
+      </div>
+      <p class="scope-note">The referenced commercial systems use their own devices, imaging, validated algorithms, and clinical workflows. This coursework interface does not reproduce those medical functions.</p>
+    </section>
+
+    <footer class="page-footer">
+      <a href="../Dashboard/dashboard.html">← Return to the descriptive dashboard</a>
+      <span>Heart Disease Data Analytics · guided learning studio</span>
+    </footer>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.2/dist/d3.min.js" integrity="sha384-LxfWGZyh6PaLjBRPf7NWiEYs9Mn0UQ6ZmqbLLZhxlOBBNWF2a2K0Pfc5efkrNnhQ" crossorigin="anonymous"></script>
+  <script src="case-studio.js"></script>
+</body>
+</html>

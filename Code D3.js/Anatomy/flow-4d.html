@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#102f3a" />
+  <meta name="description" content="An educational 4D/5D cardiovascular flow concept lesson with cardiac and respiratory phase controls, acquisition workflow, and clear validation limits." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="anatomy.css" />
+  <link rel="stylesheet" href="flow-4d.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+      }
+    }
+  </script>
+  <title>4D/5D Flow Studio | Heart Disease Learning Companion</title>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to the 4D and 5D flow lesson</a>
+  <header class="site-header">
+    <a class="brand" href="../Dashboard/dashboard.html" aria-label="Back to Heart Disease Dashboard">
+      <span class="brand-mark" aria-hidden="true">♥</span>
+      <span>Heart Disease <span class="brand-light">/ 4D + 5D Flow</span></span>
+    </a>
+    <nav class="header-actions" aria-label="Related project pages">
+      <a class="anatomy-guide-link" href="index.html">3D anatomy</a>
+      <a class="anatomy-guide-link" href="cardiac-cycle.html">Cardiac cycle</a>
+      <a class="back-link" href="../Dashboard/dashboard.html"><span aria-hidden="true">←</span> Data dashboard</a>
+    </nav>
+  </header>
+
+  <main id="main-content" class="flow4d-page">
+    <section class="flow4d-hero" aria-labelledby="flow4d-title">
+      <div>
+        <p class="eyebrow"><span class="eyebrow-dot"></span> CARDIOVASCULAR IMAGING LEARNING LAB</p>
+        <h1 id="flow4d-title">Flow across heartbeats and breaths.</h1>
+        <p class="hero-description">Explore a 3D circulation map across two time axes: the cardiac cycle and breathing. Research 5D Flow CMR adds respiratory-resolved states to 4D Flow—this studio demonstrates that idea with an abstract, hand-authored model.</p>
+      </div>
+      <span class="scope-pill"><span aria-hidden="true">◎</span> Concept demo · no MRI data</span>
+    </section>
+
+    <section class="flow4d-layout" aria-label="Interactive 3D blood-flow concept and explanation">
+      <article class="panel flow4d-view-panel" aria-labelledby="flow-view-title">
+        <div class="flow4d-panel-heading">
+          <div><p class="section-index">01 / 3D + TWO TIME AXES</p><h2 id="flow-view-title">Trace the circulation</h2></div>
+          <span class="flow-live-tag"><i></i> THREE.JS</span>
+        </div>
+        <p class="flow4d-intro">Rotate the schematic, choose a cardiac phase and breathing phase, then compare the stationary route with moving illustrative particles.</p>
+
+        <div id="flow3d-stage" class="flow3d-stage" role="img" aria-label="Abstract 3D schematic of circulation from the body through the right heart and lungs to the left heart and body. Blue-green routes indicate lower relative oxygen content and coral routes indicate higher relative oxygen content. It is not to anatomical scale.">
+          <div class="flow3d-loading" id="flow3d-loading" role="status">Loading the interactive 3D flow view…</div>
+          <svg class="flow3d-fallback" id="flow3d-fallback" viewBox="0 0 820 470" aria-hidden="true">
+            <defs><marker id="fallback-arrow-low" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#287a82"/></marker><marker id="fallback-arrow-high" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#d65e47"/></marker></defs>
+            <path class="fallback-low" d="M86 235C155 235 177 145 282 145M282 145C300 220 300 270 282 335M282 335C360 340 360 170 407 92" marker-end="url(#fallback-arrow-low)"/>
+            <path class="fallback-high" d="M407 92C458 95 500 145 548 145M548 145C560 225 560 280 548 335M548 335C665 340 672 235 738 235" marker-end="url(#fallback-arrow-high)"/>
+            <g class="fallback-node"><circle cx="86" cy="235" r="42"/><text x="86" y="231">BODY</text><text x="86" y="248" class="fallback-sub">return</text></g>
+            <g class="fallback-node"><ellipse cx="282" cy="145" rx="58" ry="47"/><text x="282" y="149">RIGHT ATRIUM</text></g>
+            <g class="fallback-node"><ellipse cx="282" cy="335" rx="58" ry="49"/><text x="282" y="339">RIGHT VENTRICLE</text></g>
+            <g class="fallback-node fallback-lungs"><ellipse cx="407" cy="92" rx="58" ry="42"/><text x="407" y="96">LUNGS</text></g>
+            <g class="fallback-node fallback-warm"><ellipse cx="548" cy="145" rx="58" ry="47"/><text x="548" y="149">LEFT ATRIUM</text></g>
+            <g class="fallback-node fallback-warm"><ellipse cx="548" cy="335" rx="58" ry="49"/><text x="548" y="339">LEFT VENTRICLE</text></g>
+            <g class="fallback-node"><circle cx="738" cy="235" r="42"/><text x="738" y="231">BODY</text><text x="738" y="248" class="fallback-sub">delivery</text></g>
+          </svg>
+          <div class="flow3d-hint"><span aria-hidden="true">↻</span> Drag to rotate <i>·</i> Scroll or pinch to zoom</div>
+        </div>
+
+        <ol class="flow-route-key" aria-label="Normal circulation route">
+          <li><span>01</span>Body</li><li><span>02</span>Right atrium</li><li><span>03</span>Right ventricle</li><li><span>04</span>Lungs</li><li><span>05</span>Left atrium</li><li><span>06</span>Left ventricle</li><li><span>07</span>Body</li>
+        </ol>
+
+        <div class="flow4d-controls">
+          <div class="flow-control-topline">
+            <div class="flow-mode-toggle" role="group" aria-label="Choose flow visualization mode">
+              <button type="button" class="flow-mode-button is-active" data-flow-mode="routes" aria-pressed="true">Flow routes</button>
+              <button type="button" class="flow-mode-button" data-flow-mode="particles" aria-pressed="false">Moving particles</button>
+            </div>
+            <div class="flow-play-controls">
+              <button id="flow-play" class="flow-play-button" type="button" aria-pressed="false"><span aria-hidden="true">▶</span> Play one cycle</button>
+              <button id="flow-reset-view" class="flow-icon-button" type="button" aria-label="Reset 3D camera view" title="Reset 3D camera">Reset view</button>
+            </div>
+          </div>
+          <div class="flow-phase-row"><label for="flow-time">Cardiac-cycle position</label><output id="flow-time-output" for="flow-time">Ventricular filling · 86%</output></div>
+          <input id="flow-time" class="flow-time-slider" type="range" min="0" max="1000" value="860" aria-describedby="flow-time-note" />
+          <div class="flow-phase-row respiratory-row"><label for="flow-breathing">Respiratory-cycle position</label><output id="flow-breath-output" for="flow-breathing">Inspiration · 25%</output></div>
+          <input id="flow-breathing" class="flow-time-slider respiratory-slider" type="range" min="0" max="100" value="25" aria-describedby="flow-breath-note" />
+          <div class="respiratory-scale" aria-hidden="true"><span>End-expiration</span><span>Inhale</span><span>End-inspiration</span><span>Exhale</span><span>End-expiration</span></div>
+          <p class="flow-time-note" id="flow-breath-note">The lung marker changes size to distinguish breathing phases; it does not represent a measured lung volume.</p>
+          <div class="flow-phase-buttons" role="group" aria-label="Jump to a cardiac-cycle phase">
+            <button type="button" data-flow-phase="atrial" aria-pressed="false">Atrial systole</button>
+            <button type="button" data-flow-phase="contraction" aria-pressed="false">Contraction</button>
+            <button type="button" data-flow-phase="ejection" aria-pressed="false">Ejection</button>
+            <button type="button" data-flow-phase="relaxation" aria-pressed="false">Relaxation</button>
+            <button type="button" data-flow-phase="filling" aria-pressed="true">Filling</button>
+          </div>
+          <p class="flow-time-note" id="flow-time-note">Cardiac and respiratory sliders are independent teaching coordinates, not ECG-gated or respiratory-gated MRI frames.</p>
+          <div class="phase-pair-panel">
+            <div class="phase-pair-heading"><strong>5D phase coordinates</strong><output id="flow-phase-pair-output">Cardiac 86% · breathing 25%</output></div>
+            <svg id="flow-phase-pair" class="phase-pair-chart" viewBox="0 0 400 132" role="img" aria-label="Selected phase pair: cardiac cycle 86 percent and respiratory cycle 25 percent. No measured flow data are shown." aria-labelledby="phase-pair-title phase-pair-description">
+              <title id="phase-pair-title">Cardiac and respiratory phase pair</title>
+              <desc id="phase-pair-description">The dot shows the selected position on two independent normalized phase controls. It is a coordinate display, not a flow measurement.</desc>
+              <rect class="phase-pair-plot" x="32" y="12" width="350" height="88" rx="9" />
+              <g class="phase-pair-grid" aria-hidden="true"><path d="M124 12V100M216 12V100M308 12V100M32 34H382M32 56H382M32 78H382" /></g>
+              <line class="phase-pair-axis" x1="32" y1="100" x2="382" y2="100" />
+              <line class="phase-pair-axis" x1="32" y1="12" x2="32" y2="100" />
+              <circle id="flow-phase-pair-halo" class="phase-pair-halo" cx="324.1" cy="73" r="11" />
+              <circle id="flow-phase-pair-marker" class="phase-pair-marker" cx="324.1" cy="73" r="5.5" />
+              <text class="phase-pair-end-label" x="34" y="111">0%</text><text class="phase-pair-end-label" x="380" y="111" text-anchor="end">100%</text>
+              <text class="phase-pair-axis-label" x="207" y="128" text-anchor="middle">Cardiac-cycle position →</text>
+              <text class="phase-pair-axis-label" transform="translate(12 56) rotate(-90)" text-anchor="middle">Breathing-cycle position</text>
+              <text class="phase-pair-end-label" x="27" y="19" text-anchor="end">100%</text><text class="phase-pair-end-label" x="27" y="100" text-anchor="end">0%</text>
+            </svg>
+            <p class="flow-time-note">The dot pairs the two selected phases. It does not encode measured flow, pressure, or patient data.</p>
+          </div>
+          <p id="flow-view-status" class="flow-view-status" aria-live="polite" aria-atomic="true"></p>
+        </div>
+      </article>
+
+      <aside class="flow4d-side-column">
+        <section class="panel flow-phase-card" aria-live="polite" aria-atomic="true">
+          <p class="section-index">02 / FOLLOW THE PHASE</p>
+          <div class="flow-phase-number" id="flow-phase-number">05</div>
+          <h2 id="flow-phase-title">Ventricular filling</h2>
+          <p id="flow-phase-description">The mitral valve is open as blood moves from the left atrium into the left ventricle. The aortic valve remains closed.</p>
+          <div class="flow-valve-status"><span>Mitral valve</span><strong id="flow-mitral" class="flow-valve-open">Open</strong></div>
+          <div class="flow-valve-status"><span>Aortic valve</span><strong id="flow-aortic" class="flow-valve-closed">Closed</strong></div>
+        </section>
+
+        <section class="panel flow-color-card" aria-labelledby="flow-color-title">
+          <p class="section-index">03 / COLOR KEY</p>
+          <h2 id="flow-color-title">Relative oxygen content</h2>
+          <div class="oxygen-key-row"><span class="oxygen-swatch oxygen-lower"></span><strong>Lower O<sub>2</sub></strong><small>Body return · right heart · pulmonary arteries</small></div>
+          <div class="oxygen-key-row"><span class="oxygen-swatch oxygen-higher"></span><strong>Higher O<sub>2</sub></strong><small>Pulmonary veins · left heart · systemic arteries</small></div>
+          <p class="flow-color-note">The colours describe the teaching pathway; they do not represent MRI velocity magnitude.</p>
+        </section>
+
+        <section class="flow4d-meaning-card" aria-labelledby="meaning-title">
+          <p class="section-index">WHY “5D”?</p>
+          <h2 id="meaning-title">3D space + two time axes</h2>
+          <p>4D Flow CMR resolves velocity through 3D space and cardiac time. Respiratory-resolved 5D Flow adds breathing state. This page illustrates those coordinates; its geometry, particles, and lung marker are not reconstructed MRI or measured physiology.</p>
+          <a class="flow-cycle-link" href="cardiac-cycle.html">Open the ECG and pressure-cycle lesson <span aria-hidden="true">→</span></a>
+        </section>
+      </aside>
+    </section>
+
+    <section class="panel flow-workflow" aria-labelledby="workflow-title">
+      <div class="flow-workflow-heading"><div><p class="section-index">04 / RESEARCH WORKFLOW</p><h2 id="workflow-title">From motion encoding to a reviewed flow map</h2><p>Real 4D/5D Flow CMR depends on acquisition settings, preprocessing, segmentation, and validation. A visually convincing animation alone is not evidence of measurement quality.</p></div><a href="https://doi.org/10.1186/s12968-023-00942-z" target="_blank" rel="noopener noreferrer">Read the 2023 consensus <span aria-hidden="true">↗</span></a></div>
+      <ol class="flow-workflow-steps">
+        <li><span>01</span><h3>Acquire</h3><p>Collect 3D velocity data and resolve cardiac timing; 5D methods also resolve respiratory state.</p></li>
+        <li><span>02</span><h3>Correct &amp; check</h3><p>Inspect image quality, phase offsets, noise, and velocity aliasing before analysis.</p></li>
+        <li><span>03</span><h3>Segment &amp; visualize</h3><p>Define anatomy and choose an appropriate view, such as velocity maps, streamlines, or tracked particle paths.</p></li>
+        <li><span>04</span><h3>Validate</h3><p>Use application-specific comparisons and quality checks; validation needs depend on the measure.</p></li>
+      </ol>
+    </section>
+
+    <section class="flow4d-boundary" aria-label="Interpretation limits">
+      <span class="flow-boundary-mark" aria-hidden="true">i</span>
+      <div><h2>Educational visualization, not medical imaging</h2><p>This scene contains no MRI voxels, patient anatomy, measured velocity, pressure, turbulence, or disease labels. Its path, timing, breathing control, and particle motion are illustrative. The course CSV also contains no cardiac imaging or flow measurements, so nothing here is estimated from the dashboard records. A 2024 study evaluated respiratory-resolved 5D Flow CMR against real-time 2D phase-contrast MRI in a specific research sample; that does not validate this illustration or establish performance in other populations. See the <a href="https://doi.org/10.1186/s12968-023-00942-z" target="_blank" rel="noopener noreferrer">SCMR consensus update</a> and <a href="https://doi.org/10.1016/j.jocmr.2024.101077" target="_blank" rel="noopener noreferrer">2024 in-vivo validation study</a>.</p></div>
+    </section>
+
+    <footer class="page-footer"><a href="index.html">← Return to heart anatomy</a><span>4D/5D Flow CMR concept lesson · no patient data</span></footer>
+  </main>
+  <script type="module" src="flow-4d.js"></script>
+</body>
+</html>

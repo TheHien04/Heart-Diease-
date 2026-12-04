@@ -13,7 +13,7 @@ except ImportError:  # Keep local dependency setup actionable.
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Run browser smoke test for dashboard and domains")
+    parser = argparse.ArgumentParser(description="Run browser smoke checks for project pages")
     parser.add_argument("--base-url", default="http://127.0.0.1:5500", help="Base URL for static server")
     return parser.parse_args()
 
@@ -26,15 +26,22 @@ def main() -> int:
     base = args.base_url.rstrip("/")
 
     pages = [
-        "/Code D3.js/Dashboard/dashboard.html",
-        "/Code D3.js/Domain 1/index.html",
-        "/Code D3.js/Domain 2/index.html",
-        "/Code D3.js/Domain 3/index.html",
-        "/Code D3.js/Domain 4/index.html",
-        "/Code D3.js/Domain 5/index.html",
-        "/Code D3.js/Domain 6/index.html",
-        "/Code D3.js/Domain 7/index.html",
-        "/Code D3.js/Domain 8/index.html",
+        {"path": "/Code D3.js/Dashboard/dashboard.html", "d3": True, "svg": True},
+        *[
+            {
+                "path": f"/Code D3.js/Domain {domain}/index.html",
+                "d3": True,
+                "svg": True,
+                "status": "#domain-status",
+            }
+            for domain in range(1, 9)
+        ],
+        {"path": "/Code D3.js/Anatomy/index.html", "d3": False, "svg": True, "required": "#heart-canvas"},
+        {"path": "/Code D3.js/Anatomy/case-studio.html", "d3": True, "svg": True, "required": "#signal-plot"},
+        {"path": "/Code D3.js/Anatomy/cardiac-cycle.html", "d3": True, "svg": True, "required": "#pressure-chart"},
+        {"path": "/Code D3.js/Anatomy/flow-4d.html", "d3": False, "svg": True, "required": "#flow-phase-pair"},
+        {"path": "/Code D3.js/Health Guide/index.html", "d3": True, "svg": True, "required": "#condition-map"},
+        {"path": "/Code D3.js/Methods/index.html", "d3": True, "svg": False, "required": "#profile-records"},
     ]
 
     failures: list[str] = []
@@ -44,7 +51,8 @@ def main() -> int:
         context = browser.new_context()
         page = context.new_page()
 
-        for rel_path in pages:
+        for page_spec in pages:
+            rel_path = page_spec["path"]
             url = base + quote(rel_path, safe="/")
             errors: list[str] = []
 
@@ -61,22 +69,25 @@ def main() -> int:
             response = page.goto(url, wait_until="networkidle", timeout=30_000)
             status_ok = response is not None and response.status == 200
             d3_version = page.evaluate("window.d3?.version || null")
-            if d3_version != "7.9.2":
+            if page_spec["d3"] and d3_version != "7.9.2":
                 errors.append(f"expected D3 7.9.2, loaded {d3_version or 'no D3 global'}")
 
             svg_count = page.locator("svg").count()
-            has_status = page.locator("#domain-status").count() > 0
+            status_selector = page_spec.get("status")
 
-            # Dashboard has its own structure; domains should expose status text.
-            if "Dashboard" not in rel_path and not has_status:
-                errors.append("missing #domain-status element")
+            if page_spec["svg"] and svg_count == 0:
+                errors.append("no svg element rendered")
+            if not page_spec["svg"] and svg_count != 0:
+                errors.append("unexpected svg element on a non-chart page")
+            if status_selector and page.locator(status_selector).count() == 0:
+                errors.append(f"missing {status_selector} element")
+            required_selector = page_spec.get("required")
+            if required_selector and page.locator(required_selector).count() == 0:
+                errors.append(f"missing expected page element {required_selector}")
 
             if not status_ok:
                 status = "no-response" if response is None else str(response.status)
                 errors.append(f"http status {status}")
-
-            if svg_count == 0:
-                errors.append("no svg element rendered")
 
             domain_chart = {
                 "/Domain 2/": ("#gender-rate-chart", "valid gender"),

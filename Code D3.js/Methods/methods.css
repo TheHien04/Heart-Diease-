@@ -84,6 +84,16 @@ code { padding: 1px 4px; border-radius: 4px; color: #32666a; background: #eff7f6
 .callout { margin-top: 12px; padding: 13px 15px; border-left: 3px solid var(--teal); border-radius: 0 11px 11px 0; color: #45646b; background: #eaf5f3; font-size: 10px; line-height: 1.65; }
 .callout strong { color: var(--ink); }
 .callout-coral { border-color: var(--coral); color: #72544c; background: #fff2ee; }
+.trend-status { display: flex; align-items: flex-start; gap: 13px; margin-bottom: 11px; padding: 16px 18px; border-color: #e9cfc4; background: linear-gradient(110deg,#fff7f3,#fff); }
+.trend-status-mark { display: grid; width: 34px; height: 34px; flex: 0 0 auto; place-items: center; border-radius: 11px; color: #a05242; background: #fde9e1; font-size: 17px; font-weight: 900; }
+.trend-status strong { color: #8a493d; font: 900 13px var(--display); }
+.trend-status p { margin: 3px 0 0; color: var(--muted); font-size: 10px; }
+.trend-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 11px; }
+.trend-card { min-height: 160px; padding: 17px; }
+.trend-step { display: inline-flex; margin-bottom: 10px; color: var(--teal-deep); font-size: 8px; font-weight: 900; letter-spacing: .1em; }
+.trend-card:nth-child(3) .trend-step { color: #9d5b49; }
+.trend-card h3 { margin: 0 0 7px; font-size: 14px; }
+.trend-card p { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.65; }
 .method-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 11px; }
 .method-card { position: relative; min-height: 175px; padding: 18px; }
 .method-number { position: absolute; top: 16px; right: 16px; color: #99604f; background: #fff0ea; }
@@ -116,8 +126,8 @@ code { padding: 1px 4px; border-radius: 4px; color: #32666a; background: #eff7f6
   .section-heading { align-items: flex-start; flex-direction: column; gap: 7px; }
   .metric-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
   .metric-card { min-height: 106px; padding: 13px; }
-  .process-grid,.method-grid,.provenance-grid { grid-template-columns: minmax(0,1fr); }
-  .process-step,.method-card,.provenance-card { min-height: 0; }
+  .process-grid,.method-grid,.provenance-grid,.trend-grid { grid-template-columns: minmax(0,1fr); }
+  .process-step,.method-card,.provenance-card,.trend-card { min-height: 0; }
   .closing-row { align-items: flex-start; flex-direction: column; }
   .page-footer { flex-direction: column; }
 }

@@ -41,7 +41,7 @@ jobs:
 
       - name: Check notebook hygiene
         run: |
-          bash scripts/check_notebook_hygiene.sh Report/statistical_validation_wilson_risk_diff.ipynb
+          bash scripts/check_notebook_hygiene.sh Report/statistical_validation_wilson_newcombe_observed_shares.ipynb
 
       - name: Install browser smoke dependencies
         run: |

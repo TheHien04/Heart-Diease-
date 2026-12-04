@@ -33,7 +33,7 @@ python3 scripts/check_statistical_sanity.py \
 echo "[3/8] Checking notebook hygiene and Python syntax"
 bash scripts/check_notebook_hygiene.sh \
   "Dataset & Preprocessing/Preprocessing.ipynb" \
-  Report/statistical_validation_wilson_risk_diff.ipynb
+  Report/statistical_validation_wilson_newcombe_observed_shares.ipynb
 python3 -c 'import ast; from pathlib import Path; [ast.parse(p.read_text(encoding="utf-8"), filename=str(p)) for p in Path("scripts").glob("*.py")]'
 
 echo "[4/8] Checking JavaScript syntax"

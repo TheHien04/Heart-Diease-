@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#102f3a" />
+  <meta name="description" content="An educational, interactive cardiac-cycle explorer linking ECG timing, chamber pressure, ventricular volume, valve states, and a pressure-volume loop." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="anatomy.css" />
+  <link rel="stylesheet" href="cardiac-cycle.css" />
+  <title>Cardiac Cycle Studio | Educational companion</title>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to the cardiac-cycle explorer</a>
+  <header class="site-header">
+    <a class="brand" href="../Dashboard/dashboard.html" aria-label="Back to Heart Disease Dashboard">
+      <span class="brand-mark" aria-hidden="true">♥</span>
+      <span>Heart Disease <span class="brand-light">/ Cardiac Cycle</span></span>
+    </a>
+    <nav class="header-actions" aria-label="Related project pages">
+      <a class="anatomy-guide-link" href="index.html">3D anatomy</a>
+      <a class="anatomy-guide-link" href="case-studio.html">Guided learning studio</a>
+      <a class="anatomy-guide-link" href="../Health%20Guide/index.html">Heart health guide</a>
+      <a class="back-link" href="../Dashboard/dashboard.html"><span aria-hidden="true">←</span> Data dashboard</a>
+    </nav>
+  </header>
+
+  <main id="main-content" class="cardiac-page">
+    <section class="cycle-hero" aria-labelledby="cycle-title">
+      <div>
+        <p class="eyebrow"><span class="eyebrow-dot"></span> SYNCHRONIZED PHYSIOLOGY EXPLORER</p>
+        <h1 id="cycle-title">One heartbeat, connected.</h1>
+        <p class="hero-description">Scrub one idealized left-heart cycle and see electrical timing, pressure, ventricular volume, valve state, and the pressure–volume loop move together.</p>
+      </div>
+      <span class="scope-pill"><span aria-hidden="true">◎</span> Teaching model · no patient data</span>
+    </section>
+
+    <section class="cycle-layout" aria-label="Interactive cardiac-cycle visualizations">
+      <article class="panel cycle-studio" aria-labelledby="studio-title">
+        <div class="cycle-studio-heading">
+          <div>
+            <p class="section-index">01 / LINKED VIEWS</p>
+            <h2 id="studio-title">Follow the cycle in time</h2>
+            <p class="panel-intro">The vertical cursor marks the same moment in every plot. Choose a phase, drag the timeline, or play a slow loop.</p>
+          </div>
+          <div class="cycle-actions">
+            <button id="cycle-play" class="cycle-play-button" type="button" aria-pressed="false"><span class="control-symbol" aria-hidden="true">▶</span><span>Play one cycle</span></button>
+            <button id="cycle-share" class="cycle-share-button" type="button" aria-label="Copy a link to the current cardiac-cycle position"><span aria-hidden="true">↗</span><span>Share view</span></button>
+            <button id="cycle-reset" class="cycle-reset-button" type="button">Reset</button>
+          </div>
+        </div>
+
+        <div class="cycle-legend" aria-label="Pressure trace legend">
+          <span><i class="legend-line aortic-line"></i>Aortic pressure</span>
+          <span><i class="legend-line ventricular-line"></i>Left ventricular pressure</span>
+          <span><i class="legend-line atrial-line"></i>Left atrial pressure</span>
+          <span><i class="legend-line volume-line"></i>Left ventricular volume</span>
+        <span><i class="legend-line heart-sound-line"></i>Illustrative S1 / S2 waveform</span>
+        </div>
+        <p id="cycle-error" class="cycle-error" role="status" hidden>The interactive plots need D3.js to load. The phase descriptions and learning notes remain available.</p>
+
+        <div class="cycle-traces">
+          <section class="trace-card pressure-trace-card" aria-labelledby="pressure-heading">
+            <div class="trace-heading"><h3 id="pressure-heading">Pressure through one cycle</h3><span>relative scale</span></div>
+            <svg id="pressure-chart" class="cycle-chart" viewBox="0 0 900 228" role="img" aria-label="Schematic aortic, left ventricular, and left atrial pressure curves across one cardiac cycle"></svg>
+          </section>
+          <section class="trace-card ecg-trace-card" aria-labelledby="ecg-heading">
+            <div class="trace-heading"><h3 id="ecg-heading">Electrical activation</h3><span>schematic ECG</span></div>
+            <svg id="cycle-ecg-chart" class="cycle-chart" viewBox="0 0 900 132" role="img" aria-label="Schematic P wave, QRS complex, and T wave aligned with the cardiac-cycle timeline"></svg>
+          </section>
+          <section class="trace-card volume-trace-card" aria-labelledby="volume-heading">
+            <div class="trace-heading"><h3 id="volume-heading">Left ventricular filling and ejection</h3><span>relative volume</span></div>
+            <svg id="volume-chart" class="cycle-chart" viewBox="0 0 900 150" role="img" aria-label="Schematic left ventricular volume rising during filling and falling during ejection"></svg>
+          </section>
+          <section class="trace-card sound-trace-card" aria-labelledby="sound-heading">
+            <div class="trace-heading"><h3 id="sound-heading">Heart sounds across the cycle</h3><span>synthetic shape · relative amplitude</span></div>
+            <svg id="phonocardiogram-chart" class="cycle-chart" viewBox="0 0 900 150" role="img" aria-label="Synthetic schematic waveform marking S1 near atrioventricular valve closure and S2 near semilunar valve closure"></svg>
+            <p class="trace-caveat">Conceptual waveform only; not recorded audio, a patient signal, or a clinical phonocardiogram.</p>
+          </section>
+        </div>
+
+        <div class="phase-controls">
+          <div class="phase-buttons" role="group" aria-label="Choose a cardiac-cycle phase">
+            <button type="button" class="phase-button" data-phase="atrial" aria-pressed="false"><span>01</span><strong>Atrial systole</strong></button>
+            <button type="button" class="phase-button" data-phase="contraction" aria-pressed="false"><span>02</span><strong>Isovolumetric contraction</strong></button>
+            <button type="button" class="phase-button" data-phase="ejection" aria-pressed="false"><span>03</span><strong>Ejection</strong></button>
+            <button type="button" class="phase-button" data-phase="relaxation" aria-pressed="false"><span>04</span><strong>Isovolumetric relaxation</strong></button>
+            <button type="button" class="phase-button" data-phase="filling" aria-pressed="false"><span>05</span><strong>Ventricular filling</strong></button>
+          </div>
+          <label class="cycle-scrub-label" for="cycle-scrub">Scrub through the normalized cycle <output id="cycle-scrub-output" for="cycle-scrub">0%</output></label>
+          <input id="cycle-scrub" class="cycle-scrub" type="range" min="0" max="1000" value="0" aria-describedby="cycle-scale-note" />
+          <div class="cycle-scale" id="cycle-scale-note"><span>One schematic cycle</span><span>Keyboard: ← / →</span></div>
+          <p id="cycle-share-status" class="cycle-share-status" role="status" aria-live="polite" hidden></p>
+        </div>
+
+        <div class="cycle-readout-grid">
+          <section class="cycle-phase-readout" aria-live="polite" aria-atomic="true">
+            <p class="selected-kicker" id="cycle-stage-kicker">PHASE 05 / 05</p>
+            <h3 id="cycle-stage-title">Ventricular filling</h3>
+            <p id="cycle-stage-description">As ventricular pressure falls below atrial pressure, the mitral valve opens and the ventricle fills. The aortic valve remains closed.</p>
+          </section>
+          <section class="valve-state-card" aria-labelledby="valve-state-title">
+            <p class="selected-kicker">VALVE STATE</p>
+            <h3 id="valve-state-title">One-way gates</h3>
+            <div class="valve-state-row"><span>Mitral valve</span><strong id="mitral-state" class="valve-open">Open</strong></div>
+            <div class="valve-state-row"><span>Aortic valve</span><strong id="aortic-state" class="valve-closed">Closed</strong></div>
+            <p class="heart-sound-note" id="heart-sound-note">Relaxed filling · no heart sound marker at this point</p>
+          </section>
+        </div>
+      </article>
+
+      <aside class="panel pv-panel" aria-labelledby="pv-title">
+        <div class="pv-heading">
+          <div><p class="section-index">02 / PRESSURE × VOLUME</p><h2 id="pv-title">The loop behind the beat</h2></div>
+          <span class="pv-mark" aria-hidden="true">↻</span>
+        </div>
+        <p class="panel-intro">The moving point uses the same time cursor as the traces. Follow filling, pressure rise, ejection, and relaxation around the loop.</p>
+        <svg id="pv-chart" class="pv-chart" viewBox="0 0 430 390" role="img" aria-label="Schematic left ventricular pressure-volume loop with a moving point synchronized to the cycle timeline"></svg>
+        <div class="pv-phase-key" aria-label="Pressure-volume loop phases">
+          <span><i class="phase-dot filling-dot"></i>Filling</span>
+          <span><i class="phase-dot contraction-dot"></i>Contraction</span>
+          <span><i class="phase-dot ejection-dot"></i>Ejection</span>
+          <span><i class="phase-dot relaxation-dot"></i>Relaxation</span>
+        </div>
+        <div class="pv-caveat"><strong>Conceptual loop.</strong> Axes are relative and intentionally uncalibrated; no pressure or volume values are implied.</div>
+        <a class="anatomy-return-link" href="index.html#heart-model">Open the rotatable 3D anatomy model <span aria-hidden="true">↗</span></a>
+      </aside>
+    </section>
+
+    <section class="cycle-notes panel" aria-label="Learning scope and references">
+      <div class="cycle-note-icon" aria-hidden="true">i</div>
+      <div>
+        <h2>Read this as a physiology teaching diagram</h2>
+        <p>The pressure traces, ECG, volume curve, loop, timing, and S1/S2 waveform are original schematic teaching shapes. They have no measured units, do not represent a person or clinical recording, and are not used to assess disease. S1 is placed near atrioventricular valve closure at the start of ventricular systole; S2 is placed near semilunar valve closure at the end of systole. The visual connects electrical events, pressure gradients, valve action, chamber volume, and heart-sound timing.</p>
+        <p class="cycle-reference-line">Learning references: <a href="https://pubmed.ncbi.nlm.nih.gov/36201306/" target="_blank" rel="noopener noreferrer">Silverthorn, <em>Advances in Physiology Education</em> (2022)</a> · <a href="https://www.ncbi.nlm.nih.gov/sites/books/NBK459327/" target="_blank" rel="noopener noreferrer">NCBI Bookshelf, Cardiac Cycle</a> · <a href="https://www.ncbi.nlm.nih.gov/sites/books/NBK541010/" target="_blank" rel="noopener noreferrer">NCBI Bookshelf, Heart Sounds</a>.</p>
+      </div>
+    </section>
+
+    <footer class="page-footer">
+      <a href="../Dashboard/dashboard.html">← Return to the descriptive dashboard</a>
+      <span>Heart Disease Data Analytics · Cardiac-cycle learning companion</span>
+    </footer>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.2/dist/d3.min.js" integrity="sha384-LxfWGZyh6PaLjBRPf7NWiEYs9Mn0UQ6ZmqbLLZhxlOBBNWF2a2K0Pfc5efkrNnhQ" crossorigin="anonymous"></script>
+  <script src="cardiac-cycle.js"></script>
+</body>
+</html>

@@ -328,7 +328,7 @@ def profile_markdown(path: Path, fields: list[str], rows: list[dict[str, str]]) 
         "## Interpretation boundary",
         "",
         "- The source match is probable from schema and missing-count concordance, not row-by-row verified. The upstream population, collection period, sampling frame, row-level observational unit, heart-disease case definition, measurement units, and reuse license remain undocumented in the supplied course file.",
-        "- Cholesterol is displayed as mg/dL in the project, but the unit is not encoded in the course CSV header. Verify the upstream data dictionary before external use. Blood Pressure's measurement type and unit are also unspecified.",
+        "- Cholesterol and Blood Pressure are shown as recorded numeric values without assigned units. Their measurement units (and, for Blood Pressure, measurement type) are not encoded in the course CSV header. Verify the upstream data dictionary before external use.",
         "- Outcome shares describe this file. They are not population prevalence, individual risk estimates, causal effects, or clinical evidence.",
         "- Group-rate charts show nominal pointwise Wilson intervals. The age-band audit additionally reports approximate 95% family-wise Bonferroni-Newcombe intervals across all pairwise contrasts among populated bands; no p-values or omnibus tests are run. The point estimates remain an exploratory ranking.",
         "- Do not fit a predictive or causal model for real-world use from this file without provenance, case-definition, sampling, measurement, authorization, and external-validation evidence.",
